@@ -4,7 +4,7 @@ import yfinance as yf
 HOLDINGS_BASE = [
     {"id": "00919", "code": "00919", "name": "群益台灣精選高息", "group": "核心地基", "shares": 25450, "avgCost": 23.64, "currentPrice": 23.70, "market": "TW", "kVal": 54.2, "dVal": 48.6, "trend": "up", "trendNote": "黃金交叉"},
     {"id": "009816", "code": "009816", "name": "凱基台灣TOP50", "group": "核心地基", "shares": 42125, "avgCost": 11.62, "currentPrice": 12.15, "market": "TW", "kVal": 61.5, "dVal": 55.1, "trend": "up", "trendNote": "沿5MA上攻"},
-    {"id": "00878", "code": "00878", "name": "國泰永續高股息", "group": "核心地基", "shares: 6020, "avgCost": 21.01, "currentPrice": 22.35, "market": "TW", "kVal": 58.0, "dVal": 52.3, "trend": "up", "trendNote": "K>D偏多"},
+    {"id": "00878", "code": "00878", "name": "國泰永續高股息", "group": "核心地基", "shares": 6020, "avgCost": 21.01, "currentPrice": 22.35, "market": "TW", "kVal": 58.0, "dVal": 52.3, "trend": "up", "trendNote": "K>D偏多"},
     {"id": "0050", "code": "0050", "name": "元大台灣50", "group": "核心地基", "shares": 1199, "avgCost": 75.77, "currentPrice": 256.80, "market": "TW", "kVal": 64.8, "dVal": 59.0, "trend": "up", "trendNote": "多頭排列"},
     {"id": "00918", "code": "00918", "name": "大華優利高填息30", "group": "核心地基", "shares": 2931, "avgCost": 33.09, "currentPrice": 24.13, "market": "TW", "kVal": 42.1, "dVal": 45.8, "trend": "down", "trendNote": "K<D整理"},
     {"id": "00981A", "code": "00981A", "name": "主動統一台股增長", "group": "加速器", "shares": 24580, "avgCost": 21.43, "currentPrice": 18.25, "market": "TW", "kVal": 48.5, "dVal": 41.2, "trend": "up", "trendNote": "低檔翻揚"},
