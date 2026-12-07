@@ -2,7 +2,7 @@ name: Update TW Stock Troops KD & Close
 
 on:
   schedule:
-    # UTC 06:30 = 台灣時間每天 14:30（台股收盤後自動更新收盤價與 9,3,3 KD）
+    # 台灣時間每天 14:30（UTC 06:30）自動跑一次，抓收盤價與算 9,3,3 KD
     - cron: '30 6 * * *'
   workflow_dispatch: {}
 
