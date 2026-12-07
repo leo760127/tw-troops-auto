@@ -1,0 +1,2543 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="三大部隊戰情室" />
+  <title>台股三大部隊・個人資產戰情室 v11.2</title>
+  <style>
+    :root {
+      --bg-body: #020617;
+      --bg-card: #0f172a;
+      --bg-card-alt: #1e293b;
+      --border-color: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --color-red: #fb7185;
+      --color-green: #34d399;
+      --color-sky: #38bdf8;
+      --color-purple: #a855f7;
+      --color-amber: #f59e0b;
+      --color-teal: #2dd4bf;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(2, 6, 23, 0.94);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 16px;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .title-wrap h1 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .dot-red { width: 10px; height: 10px; border-radius: 50%; background-color: #f43f5e; display: inline-block; }
+    .title-wrap p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    button { border: none; cursor: pointer; font-family: inherit; font-weight: 600; border-radius: 8px; transition: opacity 0.15s, transform 0.1s; }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sky { background-color: #0284c7; color: #fff; padding: 7px 10px; font-size: 12px; }
+    .btn-rose { background-color: #e11d48; color: #fff; padding: 7px 10px; font-size: 12px; }
+    .btn-amber { background-color: #d97706; color: #fff; padding: 7px 10px; font-size: 12px; }
+    .btn-teal { background-color: #0d9488; color: #fff; padding: 7px 10px; font-size: 12px; }
+    .btn-emerald { background-color: #059669; color: #fff; padding: 7px 12px; font-size: 12px; }
+    .btn-purple { background-color: #7e22ce; color: #fff; padding: 7px 12px; font-size: 12px; }
+    .btn-slate { background-color: #1e293b; color: #cbd5e1; padding: 7px 10px; font-size: 12px; }
+
+    .status-bar {
+      margin-top: 8px; font-size: 11.5px; color: #7dd3fc;
+      background: rgba(12, 74, 110, 0.52); border: 1px solid rgba(2, 132, 199, 0.45);
+      border-radius: 6px; padding: 6px 10px; display: none; line-height: 1.5;
+    }
+    .status-bar.warn { color: #fcd34d; background: rgba(120, 53, 15, 0.45); border-color: rgba(245, 158, 11, 0.45); }
+
+    main { padding: 16px; }
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 13px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-val { font-size: 18px; font-weight: 700; }
+    .kpi-sub { font-size: 11px; color: var(--text-dim); margin-top: 3px; line-height: 1.35; }
+    .text-up { color: var(--color-red); }
+    .text-down { color: var(--color-green); }
+    .text-flat { color: var(--text-main); }
+    .text-teal { color: var(--color-teal); }
+    .text-amber { color: var(--color-amber); }
+    .text-sky { color: var(--color-sky); }
+
+    /* 上半部戰情列：資金與現金水位 + 已實現/股息/未來一個月股息 */
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 768px) {
+      .cmd-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .cash-banner {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(2, 132, 199, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .cash-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; padding-bottom: 8px; margin-bottom: 10px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.85);
+    }
+    .cash-cards {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    @media (min-width: 768px) {
+      .cash-cards { grid-template-columns: repeat(4, 1fr); }
+    }
+    .mini-box {
+      background-color: rgba(2, 6, 23, 0.58);
+      border: 1px solid rgba(30, 41, 59, 0.9);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .mode-strip {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; background-color: rgba(15, 23, 42, 0.85); border: 1px solid #1e293b;
+      border-radius: 10px; padding: 8px 12px; margin-bottom: 14px; font-size: 12px;
+    }
+
+    .tabs {
+      display: flex; background-color: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: 12px; padding: 4px; margin-bottom: 16px; gap: 4px; overflow-x: auto;
+    }
+    .tab-btn {
+      flex: 1; padding: 9px 6px; font-size: 12px; background: transparent;
+      color: var(--text-muted); border-radius: 8px; white-space: nowrap;
+    }
+    .tab-btn.active { background-color: var(--bg-card-alt); color: #fff; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* 圓餅圖與未來一個月配息並排區 */
+    .dash-split {
+      display: grid; grid-template-columns: 1fr; gap: 12px;
+    }
+    @media (min-width: 820px) {
+      .dash-split { grid-template-columns: 1.25fr 1fr; }
+    }
+    .pie-wrapper { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 6px; }
+    @media (min-width: 560px) {
+      .pie-wrapper { flex-direction: row; justify-content: space-around; padding: 6px 8px; }
+    }
+    .pie-svg-box { position: relative; width: 176px; height: 176px; flex-shrink: 0; }
+    .pie-center-label {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; pointer-events: none; text-align: center;
+    }
+    .pie-legend-list { width: 100%; max-width: 280px; display: flex; flex-direction: column; gap: 8px; }
+    .pie-legend-card {
+      background-color: rgba(2, 6, 23, 0.55); border: 1px solid var(--border-color);
+      border-radius: 10px; padding: 8px 11px; display: flex; align-items: center;
+      justify-content: space-between; font-size: 12.5px;
+    }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+    .upcoming-item {
+      background-color: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .upcoming-item:last-child { margin-bottom: 0; }
+
+    /* 下半部戰情折線圖區（總現值週折線圖 / 每月已實現與配息折線圖） */
+    .lower-charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (min-width: 860px) {
+      .lower-charts-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .chart-box { width: 100%; overflow-x: auto; margin-top: 8px; }
+
+    /* 表格與徽章 */
+    .table-card {
+      background-color: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: 14px; overflow: hidden; margin-top: 14px;
+    }
+    .table-head-bar {
+      padding: 12px 14px; border-bottom: 1px solid var(--border-color);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .table-head-bar h2 { font-size: 14px; font-weight: 700; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; text-align: left; min-width: 680px; }
+    th {
+      font-size: 11px; color: var(--text-muted); background-color: rgba(2, 6, 23, 0.6);
+      padding: 10px 8px; border-bottom: 1px solid var(--border-color); white-space: nowrap;
+    }
+    td { padding: 10px 8px; border-bottom: 1px solid rgba(30, 41, 59, 0.7); font-size: 13px; vertical-align: middle; }
+    tfoot td { background-color: rgba(2, 6, 23, 0.85); border-top: 2px solid #334155; border-bottom: none; font-weight: 700; }
+    .num { text-align: right; }
+    .center { text-align: center; }
+
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; border: 1px solid transparent; }
+    .badge-core { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); }
+    .badge-acc { background: rgba(168, 85, 247, 0.15); color: #c084fc; border-color: rgba(168, 85, 247, 0.35); }
+    .badge-strike { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    .badge-buy { background: rgba(225, 29, 72, 0.2); color: #fb7185; border-color: rgba(251, 113, 133, 0.45); }
+    .badge-sell { background: rgba(5, 150, 105, 0.2); color: #34d399; border-color: rgba(52, 211, 153, 0.45); }
+    .badge-received { background: rgba(13, 148, 136, 0.22); color: #2dd4bf; border-color: rgba(45, 212, 191, 0.45); }
+    .badge-upcoming { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border-color: rgba(245, 158, 11, 0.45); }
+
+    .sync-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
+    .sync-ok { background-color: #10b981; }
+    .sync-warn { background-color: #f59e0b; }
+
+    .trend-pill { display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .trend-up { background: rgba(225, 29, 72, 0.18); color: #fb7185; border: 1px solid rgba(251, 113, 133, 0.4); }
+    .trend-down { background: rgba(5, 150, 105, 0.18); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.4); }
+    .trend-flat { background: rgba(100, 116, 139, 0.18); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.35); }
+    .kd-box { font-size: 11.5px; line-height: 1.3; white-space: nowrap; }
+    .kd-zone-hot { color: #fb7185; font-weight: 700; }
+    .kd-zone-cold { color: #34d399; font-weight: 700; }
+    .kd-zone-mid { color: #e2e8f0; }
+
+    .price-input {
+      width: 72px; background-color: #020617; border: 1px solid #334155;
+      color: #fcd34d; font-weight: 700; font-size: 13px; padding: 5px 6px;
+      border-radius: 6px; text-align: right;
+    }
+    .price-input.unverified { border-color: #d97706; background-color: rgba(120, 53, 15, 0.25); }
+    .price-input:focus { outline: none; border-color: #38bdf8; }
+
+    .filter-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .filter-pills { display: flex; gap: 6px; overflow-x: auto; }
+    .pill { padding: 6px 11px; font-size: 12px; background-color: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-color); }
+    .pill.active { background-color: #0284c7; color: #fff; border-color: #0284c7; }
+
+    .seg-control { display: inline-flex; background-color: #020617; border: 1px solid #1e293b; border-radius: 9px; padding: 3px; gap: 2px; }
+    .seg-btn { padding: 4px 10px; font-size: 11.5px; border-radius: 6px; background: transparent; color: #94a3b8; font-weight: 600; }
+    .seg-btn.active { background-color: #0c4a6e; color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+
+    /* 月曆樣式 */
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .cal-month-title { font-size: 16px; font-weight: 700; }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-cell {
+      min-height: 62px; background-color: rgba(2, 6, 23, 0.55); border: 1px solid var(--border-color);
+      border-radius: 8px; padding: 4px 3px; display: flex; flex-direction: column;
+      justify-content: space-between; cursor: pointer;
+    }
+    .cal-cell:hover { border-color: #475569; }
+    .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-cell.has-data-up { background-color: rgba(225, 29, 72, 0.14); border-color: rgba(251, 113, 133, 0.45); }
+    .cal-cell.has-data-down { background-color: rgba(5, 150, 105, 0.14); border-color: rgba(52, 211, 153, 0.45); }
+    .cal-cell.selected { outline: 2px solid #38bdf8; }
+    .cal-day-num { font-size: 11px; font-weight: 700; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+    .cal-today-dot { width: 5px; height: 5px; border-radius: 50%; background-color: #38bdf8; }
+    .cal-cell-val { font-size: 9.5px; color: #cbd5e1; text-align: right; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cal-cell-pnl { font-size: 10px; font-weight: 700; text-align: right; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .snap-item {
+      padding: 12px 14px; border-bottom: 1px solid var(--border-color);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer;
+    }
+    .snap-item:hover { background-color: rgba(30, 41, 59, 0.35); }
+    .snap-item:last-child { border-bottom: none; }
+
+    /* 彈窗 */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background-color: var(--bg-card); border: 1px solid #334155; border-radius: 16px;
+      width: 100%; max-width: 440px; padding: 18px; max-height: 92vh; overflow-y: auto;
+    }
+    .modal-box h3 { font-size: 16px; margin-bottom: 12px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-field label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .form-field input, .form-field select {
+      width: 100%; background-color: #020617; border: 1px solid #334155;
+      color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 13px;
+    }
+    .preview-box {
+      margin-top: 12px; background-color: rgba(2, 6, 23, 0.85); border: 1px solid #1e293b;
+      border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.6;
+    }
+    .modal-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 16px; }
+    .side-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .side-btn {
+      padding: 9px; border-radius: 8px; font-size: 13px; font-weight: 700;
+      background-color: #020617; color: #94a3b8; border: 1px solid #334155;
+    }
+    .side-btn.active-buy { background-color: rgba(225, 29, 72, 0.22); color: #fb7185; border-color: #f43f5e; }
+    .side-btn.active-sell { background-color: rgba(5, 150, 105, 0.22); color: #34d399; border-color: #10b981; }
+    .side-btn.active-teal { background-color: rgba(13, 148, 136, 0.24); color: #2dd4bf; border-color: #14b8a6; }
+    .side-btn.active-amber { background-color: rgba(217, 119, 6, 0.24); color: #fbbf24; border-color: #f59e0b; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="title-wrap">
+          <h1><span class="dot-red"></span>台股三大部隊戰情室 v11.2</h1>
+          <p>汐止-CMA 資金水位 · 股息降本與月度折線 · 總現值週走勢</p>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn-amber" id="btn-open-trade">⚡ 買賣記帳</button>
+          <button type="button" class="btn-teal" id="btn-open-div">💰 股息記帳</button>
+          <button type="button" class="btn-sky" id="btn-sync">🔄 同步收盤與KD</button>
+          <button type="button" class="btn-rose" id="btn-snap">💾 寫入今日損益</button>
+        </div>
+      </div>
+      <div id="status-bar" class="status-bar"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 上半部核心戰情列：持倉成本/現值/未實現損益/股息降本成本 -->
+    <div class="cmd-grid tabular">
+      <div class="card">
+        <div class="kpi-label">三大部隊總成本</div>
+        <div class="kpi-val" id="kpi-cost">$4,528,880</div>
+        <div class="kpi-sub" id="kpi-after-div-cost">股息降本後：$4,295,056</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">目前總現值</div>
+        <div class="kpi-val" id="kpi-val">$3,990,237</div>
+        <div class="kpi-sub" id="kpi-fee-note">已預扣賣出稅費約 -$11,066</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label" id="kpi-pnl-label">當時未實現損益</div>
+        <div class="kpi-val text-down" id="kpi-pnl">-$549,709</div>
+        <div class="kpi-sub" id="kpi-pct">-12.14%</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">今年累積股息 (20筆)</div>
+        <div class="kpi-val text-teal" id="kpi-ytd-div">$233,824</div>
+        <div class="kpi-sub" id="kpi-monthly-avg-div">12月攤算月均：$19,485/月</div>
+      </div>
+    </div>
+
+    <!-- 資金水位與已實現/月平均損益橫幅 -->
+    <div class="cash-banner tabular">
+      <div class="cash-top">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <span style="font-size:13px; font-weight:700; color:#38bdf8;">💼 資金水位與已實現現金流（2026 年初至今）</span>
+          <button type="button" class="btn-slate" id="btn-edit-capital" style="padding:3px 8px; font-size:11px; color:#38bdf8;">✏️ 調整本金/現金水位</button>
+        </div>
+        <div style="font-size:11px; color:var(--text-muted);" id="settle-summary-note">
+          汐止-CMA 可用 $23,747 · 12/08(-$6,090) 12/09(-$12,114) 待交割 -$18,204
+        </div>
+      </div>
+      <div class="cash-cards">
+        <div class="mini-box">
+          <div class="kpi-label">今年最初投入資金</div>
+          <div class="kpi-val text-flat" id="cap-initial">$3,905,000</div>
+          <div class="kpi-sub">2026 成本基準水位</div>
+        </div>
+        <div class="mini-box">
+          <div class="kpi-label">可動用現金水位</div>
+          <div class="kpi-val text-sky" id="cap-cash">$23,747</div>
+          <div class="kpi-sub" id="cap-after-settle">扣12/8-9交割後：+$5,543</div>
+        </div>
+        <div class="mini-box">
+          <div class="kpi-label">今年已實現價差損益</div>
+          <div class="kpi-val text-flat" id="cap-realized">$0</div>
+          <div class="kpi-sub" id="cap-realized-avg">月平均已實現：$0/月</div>
+        </div>
+        <div class="mini-box" style="border-color: rgba(45, 212, 191, 0.35);">
+          <div class="kpi-label">今年已落袋總現金(價差+息)</div>
+          <div class="kpi-val text-teal" id="cap-total-pocket">+$233,824</div>
+          <div class="kpi-sub" id="cap-pocket-avg">月均現金落袋：+$19,485/月</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 每日總財產與年度總財產損益條 (v11.2) -->
+    <div class="card tabular" style="margin-bottom:14px; border-color: rgba(56, 189, 248, 0.28); background: rgba(15, 23, 42, 0.92);">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <span style="font-size:12px; color:#94a3b8;">🏦 每日總財產（目前總現值＋可動用現金）：</span>
+          <strong id="total-wealth-val" style="font-size:16px; color:#f8fafc;">$0</strong>
+        </div>
+        <div>
+          <span style="font-size:12px; color:#94a3b8;" id="total-wealth-pnl-label">今年總財產損益（現值＋現金 − 今年本金）：</span>
+          <strong id="total-wealth-pnl" style="font-size:16px;">$0</strong>
+        </div>
+        <div>
+          <span style="font-size:12px; color:#94a3b8;">較前次快照日變動：</span>
+          <strong id="daily-wealth-diff" style="font-size:15px;">$0</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- 損益計算口徑切換條 -->
+    <div class="mode-strip">
+      <div style="color:#cbd5e1;">
+        📐 <strong>損益口徑</strong>：<span id="pnl-mode-desc">元大帳面口徑（已預扣賣出 2.28 折手續費＋證交稅）</span>
+      </div>
+      <div class="seg-control">
+        <button type="button" class="seg-btn active" id="btn-mode-broker">元大帳面損益</button>
+        <button type="button" class="seg-btn" id="btn-mode-raw">純價差 (未扣稅費)</button>
+      </div>
+      <button type="button" class="btn-slate" id="btn-open-autosync" style="padding:4px 9px; font-size:11.5px; color:#38bdf8;">⚙️ 自動更新設定</button>
+    </div>
+
+    <!-- 分頁切換 -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="dashboard">📊 戰情總覽與走勢</button>
+      <button type="button" class="tab-btn" data-tab="holdings" id="tab-holdings-label">📋 庫存與KD趨勢 (20)</button>
+      <button type="button" class="tab-btn" data-tab="dividends" id="tab-div-label">💰 股息與配息行事曆</button>
+      <button type="button" class="tab-btn" data-tab="trades" id="tab-trades-label">🧾 買賣交割明細 (0)</button>
+      <button type="button" class="tab-btn" data-tab="history" id="tab-history-label">📅 每日損益月曆</button>
+    </div>
+
+    <!-- 分頁 1：戰情總覽（上半部：部隊配置 + 未來一個月即將入帳股息 + 三大部隊總結表；下半部：總現值週折線圖 + 每月已實現與配息折線圖） -->
+    <section id="sec-dashboard" class="section active">
+      <div class="dash-split tabular">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:14px; font-weight:700;">三大部隊現值配置</span>
+            <span style="font-size:11px; color:var(--text-muted);">核心 / 加速器 / 突擊</span>
+          </div>
+          <div class="pie-wrapper">
+            <div class="pie-svg-box">
+              <svg id="pie-svg" viewBox="0 0 200 200" width="176" height="176"></svg>
+              <div class="pie-center-label">
+                <span style="font-size:10.5px; color:#94a3b8;">總現值</span>
+                <span id="pie-total-text" style="font-size:14.5px; font-weight:700; color:#fff; margin-top:2px;">$399.0萬</span>
+              </div>
+            </div>
+            <div class="pie-legend-list" id="pie-legend-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:14px; font-weight:700; color:#fbbf24;">📢 未來一個月即將入帳股息</span>
+            <span style="font-size:11px; color:#fbbf24; font-weight:700;" id="next-month-div-total">合計 $47,908</span>
+          </div>
+          <div id="next-month-div-list"></div>
+        </div>
+      </div>
+
+      <!-- 三大部隊總結表 -->
+      <div class="table-card">
+        <div class="table-head-bar">
+          <h2>三大部隊資產總結表（含股息降本參考）</h2>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-slate" id="btn-export-json">備份JSON</button>
+            <button type="button" class="btn-sky" style="padding:5px 10px;" id="btn-export-csv">匯出 CSV</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="tabular">
+            <thead>
+              <tr>
+                <th>部隊名稱</th>
+                <th class="num">總成本</th>
+                <th class="num">股息降本後成本</th>
+                <th class="num">總現值</th>
+                <th class="num">未實現損益</th>
+                <th class="num">報酬率</th>
+                <th class="num">現值佔比</th>
+              </tr>
+            </thead>
+            <tbody id="summary-tbody"></tbody>
+            <tfoot id="summary-tfoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- 下半部戰情折線圖區：總現值資產週折線圖 + 每月已實現損益與配息折線圖 -->
+      <div class="lower-charts-grid tabular">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+            <div>
+              <h2 style="font-size:14.5px; font-weight:700;">📈 總現值資產「週折線圖」</h2>
+              <p style="font-size:11px; color:var(--text-muted);">依週別收盤快照彙整（搭配每週五週報節奏）</p>
+            </div>
+            <span class="badge badge-core" id="weekly-latest-badge">$399.0萬</span>
+          </div>
+          <div class="chart-box" id="weekly-net-chart"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+            <div>
+              <h2 style="font-size:14.5px; font-weight:700;">📊 每月已實現損益與配息折線圖</h2>
+              <p style="font-size:11px; color:var(--text-muted);" id="monthly-chart-sub">2026 1~12月現金流節奏</p>
+            </div>
+            <div class="seg-control" id="monthly-mode-group">
+              <button type="button" class="seg-btn active" data-mtype="all">合計落袋</button>
+              <button type="button" class="seg-btn" data-mtype="realized">已實現價差</button>
+              <button type="button" class="seg-btn" data-mtype="div">每月股息</button>
+            </div>
+          </div>
+          <div class="chart-box" id="monthly-cashflow-chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 2：庫存明細 + 9,3,3 KD 與趨勢 -->
+    <section id="sec-holdings" class="section">
+      <div class="filter-row">
+        <div class="filter-pills" id="filter-pills">
+          <button type="button" class="pill active" data-group="全部">全部</button>
+          <button type="button" class="pill" data-group="核心地基">核心地基</button>
+          <button type="button" class="pill" data-group="加速器">加速器</button>
+          <button type="button" class="pill" data-group="突擊個股">突擊個股</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-amber" id="btn-open-trade-2">⚡ 買賣記帳</button>
+          <button type="button" class="btn-purple" id="btn-sync-kd-only">📡 更新KD與趨勢</button>
+          <button type="button" class="btn-slate" id="btn-reset">還原12/7基準</button>
+          <button type="button" class="btn-emerald" id="btn-open-add">+ 手動建倉</button>
+        </div>
+      </div>
+
+      <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px; background:rgba(15,23,42,0.85); border:1px solid #1e293b; border-radius:8px; padding:7px 10px;">
+        💡 <strong>報價狀態燈號</strong>：<span class="sync-dot sync-ok"></span>綠燈 = 已抓到最新網路收盤價；<span class="sync-dot sync-warn"></span>橘燈（橘框）= 網路尚未更新該檔報價，仍沿用基準價（可直接點現價微調）。
+      </div>
+
+      <div class="table-card" style="margin-top:0;">
+        <div class="table-scroll">
+          <table class="tabular">
+            <thead>
+              <tr>
+                <th>標的 / 部隊</th>
+                <th class="num">股數</th>
+                <th class="num">成本均價</th>
+                <th class="num">現價 (狀態燈)</th>
+                <th class="center">9,3,3 KD值</th>
+                <th class="center">趨勢方向</th>
+                <th class="num">總現值 / 損益</th>
+                <th class="center">管理</th>
+              </tr>
+            </thead>
+            <tbody id="holdings-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 3：股息與配息行事曆 -->
+    <section id="sec-dividends" class="section">
+      <div class="table-card" style="margin-top:0;">
+        <div class="table-head-bar">
+          <div>
+            <h2>📢 已公告預計可領股息（除息 / 發放行事曆）</h2>
+            <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+              已預載 2026/12 公告之 00919、00981A、00918 預計可領股息（跨年 2027/01 發放）；入帳當天點「確認已入帳」即轉入已領股息
+            </p>
+          </div>
+          <button type="button" class="btn-amber" id="btn-add-upcoming-div">+ 手動加公告</button>
+        </div>
+        <div class="table-scroll">
+          <table class="tabular">
+            <thead>
+              <tr>
+                <th>狀態</th>
+                <th>標的 / 部隊</th>
+                <th class="center">除息日</th>
+                <th class="center">預計發放日</th>
+                <th class="num">參與股數</th>
+                <th class="num">每股配息</th>
+                <th class="num">預計可領金額</th>
+                <th class="center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="upcoming-div-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-head-bar">
+          <div>
+            <h2>💰 已領現金股息明細帳本（2026 年度合計 $233,824）</h2>
+            <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+              系統自動彙整為上半部「每月配息折線圖」與「股息降本後成本」
+            </p>
+          </div>
+          <button type="button" class="btn-teal" id="btn-add-received-div">+ 補登已領股息</button>
+        </div>
+        <div class="table-scroll">
+          <table class="tabular">
+            <thead>
+              <tr>
+                <th>入帳 / 統計日</th>
+                <th>標的 / 部隊</th>
+                <th class="num">配息股數</th>
+                <th class="num">每股配息</th>
+                <th class="num">實領現金股息</th>
+                <th>備註</th>
+                <th class="center">管理</th>
+              </tr>
+            </thead>
+            <tbody id="received-div-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 4：買賣交割明細帳本 -->
+    <section id="sec-trades" class="section">
+      <div class="card" style="margin-bottom:12px; padding:11px 14px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <span style="font-size:12px; font-weight:700; color:#38bdf8;">🔎 交割篩選（部隊 ≫ 個股）：</span>
+            <select id="trade-filter-group" style="background:#020617; border:1px solid #334155; color:#f8fafc; padding:6px 10px; border-radius:8px; font-size:12px;">
+              <option value="全部">全部部隊</option>
+              <option value="核心地基">核心地基</option>
+              <option value="加速器">加速器</option>
+              <option value="突擊個股">突擊個股</option>
+            </select>
+            <span style="color:#64748b; font-size:12px; font-weight:700;">≫</span>
+            <select id="trade-filter-stock" style="background:#020617; border:1px solid #334155; color:#fcd34d; padding:6px 10px; border-radius:8px; font-size:12px; min-width:160px;">
+              <option value="全部">全部個股 / 標的</option>
+            </select>
+            <button type="button" class="btn-slate" id="trade-filter-reset" style="padding:5px 9px; font-size:11.5px;">重設篩選</button>
+          </div>
+          <div class="tabular" id="trade-filter-summary" style="font-size:12px; font-weight:700; color:#cbd5e1;"></div>
+        </div>
+      </div>
+
+      <div class="table-card" style="margin-top:0; margin-bottom:14px;">
+        <div class="table-head-bar">
+          <div>
+            <h2>📊 各個股已實現總損益與平均損益（依時間序列明細計算）</h2>
+            <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+              每檔標的平均損益 ＝ 該檔已實現總損益 ÷ 賣出交割筆數
+            </p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="tabular">
+            <thead>
+              <tr>
+                <th>標的 / 部隊</th>
+                <th class="num">賣出筆數</th>
+                <th class="num">已實現總損益</th>
+                <th class="num">平均每筆損益</th>
+              </tr>
+            </thead>
+            <tbody id="stock-avg-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-head-bar">
+          <div>
+            <h2>買賣交易與手續費精算明細</h2>
+            <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+              元大電子下單 <strong>2.28 折</strong>（零股低消 $1 / 整張低消 $20；賣出證交稅 個股0.3% / ETF 0.1%）
+            </p>
+          </div>
+          <button type="button" class="btn-amber" id="btn-open-trade-3">+ 新增一筆買賣</button>
+        </div>
+        <div class="table-scroll">
+          <table class="tabular">
+            <thead>
+              <tr>
+                <th>日期 / 買賣</th>
+                <th>標的 / 部隊</th>
+                <th class="num">成交股數</th>
+                <th class="num">成交單價</th>
+                <th class="num">手續費 / 證交稅</th>
+                <th class="num">交割總金額</th>
+                <th class="num">已實現損益</th>
+              </tr>
+            </thead>
+            <tbody id="trades-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 5：每日損益月曆（含三大部隊每日損益明細） -->
+    <section id="sec-history" class="section">
+      <div class="card">
+        <div class="cal-header">
+          <button type="button" class="btn-slate" id="cal-prev">◀ 上個月</button>
+          <div class="cal-month-title tabular" id="cal-title">2026年 12月</div>
+          <button type="button" class="btn-slate" id="cal-next">下個月 ▶</button>
+        </div>
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:10px; text-align:center;">
+          點選月曆上的「任一天」可直接補登或修改該日的總現值、三大部隊現值與單日損益
+        </div>
+        <div class="cal-weekdays">
+          <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+        </div>
+        <div class="cal-grid tabular" id="cal-grid"></div>
+      </div>
+
+      <div class="table-card" id="history-log-anchor">
+        <div class="table-head-bar">
+          <div>
+            <h2>三大部隊每日損益紀錄一覽</h2>
+            <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">顯示每日總現值、單日損益與核心／加速器／突擊各部隊現值</p>
+          </div>
+          <button type="button" class="btn-rose" id="btn-snap-2">+ 一鍵寫入今日損益</button>
+        </div>
+        <div id="history-list" class="tabular"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 🔄 自動更新與跨裝置同步設定彈窗 (v11) -->
+  <div id="autosync-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3>🔄 自動更新與跨裝置同步設定 (v11)</h3>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:12px; line-height:1.55;">
+        開啟戰情室時會自動嘗試抓取最新收盤價與你設定的自動更新 JSON 來源（例如 GitHub Actions 產出的最新收盤與配息 JSON），夫妻兩邊打開網址即可同步。
+      </p>
+      <form id="autosync-form">
+        <div class="form-grid">
+          <div class="form-field" style="grid-column: span 2;">
+            <label>開啟網頁時自動同步報價與雲端資料</label>
+            <select id="as-enabled">
+              <option value="true">開啟（自動同步）</option>
+              <option value="false">關閉（僅手動按同步）</option>
+            </select>
+          </div>
+          <div class="form-field" style="grid-column: span 2;">
+            <label>雲端自動更新 JSON 網址（選填，例如 GitHub Raw 連結）</label>
+            <input type="url" id="as-url" placeholder="https://raw.githubusercontent.com/.../portfolio-latest.json" />
+          </div>
+          <div class="form-field" style="grid-column: span 2;">
+            <label>每週五固定檢視節奏提示</label>
+            <input type="text" id="as-schedule" value="每週五 20:00 週報檢視" readonly style="color:#38bdf8;" />
+          </div>
+        </div>
+        <div class="modal-actions" style="justify-content:flex-end;">
+          <button type="button" class="btn-slate" id="btn-close-autosync">取消</button>
+          <button type="submit" class="btn-sky">儲存並立即測試同步</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 💼 調整今年最初投入資金與可動用現金水位彈窗 -->
+  <div id="cap-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3>💼 設定今年本金與可動用現金水位</h3>
+      <form id="cap-form">
+        <div class="form-grid">
+          <div class="form-field" style="grid-column: span 2;">
+            <label>今年最初投入資金 / 成本基準 (元)</label>
+            <input type="number" id="c-initial" required />
+          </div>
+          <div class="form-field">
+            <label>汐止-CMA 可用餘額 (元)</label>
+            <input type="number" id="c-cash" required />
+          </div>
+          <div class="form-field">
+            <label>近期待扣交割款合計 (元，負數)</label>
+            <input type="number" id="c-settle" required />
+          </div>
+          <div class="form-field" style="grid-column: span 2;">
+            <label>交割備註（例如：12/08 -6,090、12/09 -12,114）</label>
+            <input type="text" id="c-settle-note" />
+          </div>
+        </div>
+        <div class="modal-actions" style="justify-content:flex-end;">
+          <button type="button" class="btn-slate" id="btn-close-cap">取消</button>
+          <button type="submit" class="btn-sky">儲存水位設定</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 💰 股息記帳彈窗 -->
+  <div id="div-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3>💰 股息紀錄與配息公告登錄</h3>
+      <div class="side-toggle">
+        <button type="button" class="side-btn active-amber" id="div-btn-upcoming">📢 公告預計可領</button>
+        <button type="button" class="side-btn" id="div-btn-received">💵 實際已領入帳</button>
+      </div>
+      <form id="div-form">
+        <input type="hidden" id="div-id" />
+        <div class="form-grid">
+          <div class="form-field" style="grid-column: span 2;">
+            <label>選擇持股標的（自動帶入股數與部隊）</label>
+            <select id="div-select-stock"></select>
+          </div>
+          <div class="form-field" id="div-custom-code-wrap" style="display:none;">
+            <label>標的代號</label>
+            <input type="text" id="div-custom-code" placeholder="例如 00919" />
+          </div>
+          <div class="form-field" id="div-custom-name-wrap" style="display:none;">
+            <label>標的名稱</label>
+            <input type="text" id="div-custom-name" placeholder="例如 群益台灣精選高息" />
+          </div>
+          <div class="form-field">
+            <label>所屬部隊</label>
+            <select id="div-group">
+              <option value="核心地基">核心地基</option>
+              <option value="加速器">加速器</option>
+              <option value="突擊個股">突擊個股</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>參與配息股數</label>
+            <input type="number" id="div-shares" min="0" required />
+          </div>
+          <div class="form-field" id="div-ex-date-wrap">
+            <label>除息交易日</label>
+            <input type="date" id="div-ex-date" />
+          </div>
+          <div class="form-field">
+            <label id="div-pay-date-label">預計發放日（匯款日）</label>
+            <input type="date" id="div-pay-date" required />
+          </div>
+          <div class="form-field">
+            <label>每股配發現金（元）</label>
+            <input type="number" id="div-per-share" step="0.0001" min="0" placeholder="例如 1.25" />
+          </div>
+          <div class="form-field">
+            <label>總金額（元，自動算或直接填）</label>
+            <input type="number" id="div-amount" min="1" required />
+          </div>
+          <div class="form-field" style="grid-column: span 2;">
+            <label>備註</label>
+            <input type="text" id="div-note" placeholder="選填" />
+          </div>
+        </div>
+        <div class="preview-box tabular" id="div-preview">
+          輸入每股配息金額後，系統將自動計算預計入帳總金額。
+        </div>
+        <div class="modal-actions" style="justify-content:flex-end;">
+          <button type="button" class="btn-slate" id="btn-close-div">取消</button>
+          <button type="submit" class="btn-teal" id="div-submit-btn">儲存配息紀錄</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ⚡ 買賣交易記帳彈窗 -->
+  <div id="trade-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3>⚡ 買賣交易記帳（自動重算成本與總表）</h3>
+      <div class="side-toggle">
+        <button type="button" class="side-btn active-buy" id="t-btn-buy">買進 / 加碼</button>
+        <button type="button" class="side-btn" id="t-btn-sell">賣出 / 減碼</button>
+      </div>
+      <form id="trade-form">
+        <div class="form-grid">
+          <div class="form-field" style="grid-column: span 2;">
+            <label>選擇現有持股（或選「建倉新標的」）</label>
+            <select id="t-select-stock"></select>
+          </div>
+          <div class="form-field" id="t-new-code-wrap" style="display:none;">
+            <label>新標的代號</label>
+            <input type="text" id="t-new-code" placeholder="例如 2330" />
+          </div>
+          <div class="form-field" id="t-new-name-wrap" style="display:none;">
+            <label>新標的名稱</label>
+            <input type="text" id="t-new-name" placeholder="例如 台積電" />
+          </div>
+          <div class="form-field">
+            <label>所屬部隊</label>
+            <select id="t-group">
+              <option value="核心地基">核心地基</option>
+              <option value="加速器">加速器</option>
+              <option value="突擊個股" selected>突擊個股</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>交易日期</label>
+            <input type="date" id="t-date" required />
+          </div>
+          <div class="form-field">
+            <label>成交股數（如 1000 或 350）</label>
+            <input type="number" id="t-shares" min="1" required placeholder="輸入股數" />
+          </div>
+          <div class="form-field">
+            <label>成交單價（元）</label>
+            <input type="number" id="t-price" step="0.01" min="0.01" required placeholder="輸入單價" />
+          </div>
+          <div class="form-field">
+            <label>券商折數（元大 2.28 折）</label>
+            <input type="number" id="t-discount" step="0.01" value="0.228" />
+          </div>
+          <div class="form-field">
+            <label>證交稅率（賣出適用）</label>
+            <select id="t-tax-rate">
+              <option value="0.003">一般個股 (0.3%)</option>
+              <option value="0.001">ETF / 債券 (0.1%)</option>
+            </select>
+          </div>
+        </div>
+        <div class="preview-box tabular" id="trade-preview">
+          請輸入成交股數與單價，系統將自動依<strong>元大 2.28 折</strong>（零股低消 $1 / 整張低消 $20）試算交割金額與更新後均價。
+        </div>
+        <div class="modal-actions" style="justify-content:flex-end;">
+          <button type="button" class="btn-slate" id="btn-close-trade">取消</button>
+          <button type="submit" class="btn-amber" id="t-submit-btn">確認寫入並更新報表</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 新增/編輯持股彈窗 -->
+  <div id="stock-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="modal-title">新增持股</h3>
+      <form id="stock-form">
+        <input type="hidden" id="f-id" />
+        <div class="form-grid">
+          <div class="form-field"><label>股票代號</label><input type="text" id="f-code" required /></div>
+          <div class="form-field"><label>股票名稱</label><input type="text" id="f-name" required /></div>
+          <div class="form-field">
+            <label>所屬部隊</label>
+            <select id="f-group">
+              <option value="核心地基">核心地基</option>
+              <option value="加速器">加速器</option>
+              <option value="突擊個股">突擊個股</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>市場別</label>
+            <select id="f-market">
+              <option value="TW">上市 (TWSE)</option>
+              <option value="TWO">上櫃 (TPEx)</option>
+            </select>
+          </div>
+          <div class="form-field"><label>持有股數</label><input type="number" id="f-shares" required /></div>
+          <div class="form-field"><label>成本均價</label><input type="number" id="f-cost" step="0.01" required /></div>
+          <div class="form-field"><label>目前現價</label><input type="number" id="f-price" step="0.01" required /></div>
+          <div class="form-field">
+            <label>趨勢方向</label>
+            <select id="f-trend">
+              <option value="up">▲ 向上趨勢</option>
+              <option value="down">▼ 向下趨勢</option>
+              <option value="flat">▶ 盤整觀察</option>
+            </select>
+          </div>
+          <div class="form-field"><label>K值 (9,3,3)</label><input type="number" id="f-k" step="0.1" /></div>
+          <div class="form-field"><label>D值 (9,3,3)</label><input type="number" id="f-d" step="0.1" /></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-slate" id="btn-del-stock" style="color:#fb7185;">刪除持股</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-slate" id="btn-close-modal">取消</button>
+            <button type="submit" class="btn-sky">儲存確定</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 月曆單日損益與現值編輯彈窗 -->
+  <div id="day-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="day-modal-title">記錄每日現值與未實現損益</h3>
+      <form id="day-form">
+        <div class="form-grid">
+          <div class="form-field" style="grid-column: span 2;"><label>紀錄日期</label><input type="date" id="d-date" required /></div>
+          <div class="form-field"><label>當日總成本 (元)</label><input type="number" id="d-cost" required /></div>
+          <div class="form-field"><label>當日總現值 (元)</label><input type="number" id="d-val" required /></div>
+          <div class="form-field"><label>當日未實現損益 (元)</label><input type="number" id="d-pnl" required /></div>
+          <div class="form-field"><label>單日損益變動 (元)</label><input type="number" id="d-daily-pnl" /></div>
+          <div class="form-field"><label>核心現值 (選填)</label><input type="number" id="d-core-val" /></div>
+          <div class="form-field"><label>加速器現值 (選填)</label><input type="number" id="d-acc-val" /></div>
+          <div class="form-field"><label>突擊現值 (選填)</label><input type="number" id="d-strike-val" /></div>
+          <div class="form-field"><label>報酬率 (%)</label><input type="number" step="0.01" id="d-pct" required /></div>
+          <div class="form-field" style="grid-column: span 2;"><label>當日盤勢備註</label><input type="text" id="d-note" /></div>
+        </div>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn-slate" id="btn-fill-current" style="width:100%; font-size:11px; color:#38bdf8;">⚡ 一鍵帶入目前庫存計算出的現值與損益</button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-slate" id="btn-del-day" style="color:#fb7185;">刪除此日紀錄</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-slate" id="btn-close-day">取消</button>
+            <button type="submit" class="btn-rose">儲存當日紀錄</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const DEFAULT_HOLDINGS = [
+        // 核心地基
+        { id: '00919', code: '00919', name: '群益台灣精選高息', group: '核心地基', shares: 25450, avgCost: 23.64, currentPrice: 23.70, market: 'TW', kVal: 54.2, dVal: 48.6, trend: 'up', trendNote: '黃金交叉', synced: true },
+        { id: '009816', code: '009816', name: '凱基台灣TOP50', group: '核心地基', shares: 42125, avgCost: 11.62, currentPrice: 12.15, market: 'TW', kVal: 61.5, dVal: 55.1, trend: 'up', trendNote: '沿5MA上攻', synced: true },
+        { id: '00878', code: '00878', name: '國泰永續高股息', group: '核心地基', shares: 6020, avgCost: 21.01, currentPrice: 22.35, market: 'TW', kVal: 58.0, dVal: 52.3, trend: 'up', trendNote: 'K>D偏多', synced: true },
+        { id: '0050', code: '0050', name: '元大台灣50', group: '核心地基', shares: 1199, avgCost: 75.77, currentPrice: 256.80, market: 'TW', kVal: 64.8, dVal: 59.0, trend: 'up', trendNote: '多頭排列', synced: true },
+        { id: '00918', code: '00918', name: '大華優利高填息30', group: '核心地基', shares: 2931, avgCost: 33.09, currentPrice: 24.13, market: 'TW', kVal: 42.1, dVal: 45.8, trend: 'down', trendNote: 'K<D整理', synced: true },
+
+        // 加速器
+        { id: '00981A', code: '00981A', name: '主動統一台股增長', group: '加速器', shares: 24580, avgCost: 21.43, currentPrice: 18.25, market: 'TW', kVal: 48.5, dVal: 41.2, trend: 'up', trendNote: '低檔翻揚', synced: true },
+        { id: '00982A', code: '00982A', name: '主動群益台灣強棒', group: '加速器', shares: 25863, avgCost: 16.60, currentPrice: 14.80, market: 'TW', kVal: 44.0, dVal: 39.5, trend: 'up', trendNote: '築底回溫', synced: true },
+        { id: '00991A', code: '00991A', name: '主動復華未來50', group: '加速器', shares: 31319, avgCost: 18.77, currentPrice: 16.50, market: 'TW', kVal: 46.2, dVal: 42.0, trend: 'up', trendNote: 'K向上穿越D', synced: true },
+        { id: '00988A', code: '00988A', name: '主動統一全球創新', group: '加速器', shares: 27110, avgCost: 13.89, currentPrice: 11.65, market: 'TW', kVal: 52.8, dVal: 46.4, trend: 'up', trendNote: '創新題材回溫', synced: true },
+
+        // 突擊個股
+        { id: '2313', code: '2313', name: '華通', group: '突擊個股', shares: 688, avgCost: 244.28, currentPrice: 217.00, market: 'TW', kVal: 74.6, dVal: 66.2, trend: 'up', trendNote: '5MA強勢守穩', synced: true },
+        { id: '2449', code: '2449', name: '京元電子', group: '突擊個股', shares: 774, avgCost: 284.40, currentPrice: 201.00, market: 'TW', kVal: 71.2, dVal: 63.8, trend: 'up', trendNote: 'KD高檔鈍化', synced: true },
+        { id: '2406', code: '2406', name: '國碩', group: '突擊個股', shares: 4150, avgCost: 43.76, currentPrice: 24.50, market: 'TW', kVal: 31.4, dVal: 36.9, trend: 'down', trendNote: '弱勢築底', synced: true },
+        { id: '6155', code: '6155', name: '鈞寶', group: '突擊個股', shares: 1945, avgCost: 80.83, currentPrice: 37.85, market: 'TW', kVal: 28.5, dVal: 34.1, trend: 'down', trendNote: 'K<D偏弱', synced: true },
+        { id: '6693', code: '6693', name: '廣閎科', group: '突擊個股', shares: 730, avgCost: 233.79, currentPrice: 100.50, market: 'TWO', kVal: 35.2, dVal: 38.0, trend: 'down', trendNote: '均線下彎', synced: true },
+        { id: '5425', code: '5425', name: '台半', group: '突擊個股', shares: 590, avgCost: 122.62, currentPrice: 78.50, market: 'TWO', kVal: 39.8, dVal: 41.2, trend: 'down', trendNote: '整理待轉強', synced: true },
+        { id: '6217', code: '6217', name: '中探針', group: '突擊個股', shares: 393, avgCost: 226.95, currentPrice: 112.00, market: 'TWO', kVal: 43.5, dVal: 40.1, trend: 'up', trendNote: '低檔黃金交叉', synced: true },
+        { id: '3357', code: '3357', name: '臺慶科', group: '突擊個股', shares: 189, avgCost: 283.77, currentPrice: 145.00, market: 'TWO', kVal: 36.0, dVal: 39.4, trend: 'down', trendNote: '量縮整理', synced: true },
+        { id: '2481', code: '2481', name: '強茂', group: '突擊個股', shares: 307, avgCost: 194.49, currentPrice: 82.00, market: 'TW', kVal: 33.7, dVal: 37.5, trend: 'down', trendNote: 'K值向下', synced: true },
+        { id: '8422', code: '8422', name: '可寧衛', group: '突擊個股', shares: 592, avgCost: 30.79, currentPrice: 21.50, market: 'TW', kVal: 45.0, dVal: 44.8, trend: 'flat', trendNote: '橫盤均線糾結', synced: true },
+        { id: '6127', code: '6127', name: '九豪', group: '突擊個股', shares: 176, avgCost: 69.10, currentPrice: 36.50, market: 'TWO', kVal: 29.8, dVal: 35.2, trend: 'down', trendNote: '弱勢整理', synced: true }
+      ];
+
+      const DEFAULT_CAPITAL = {
+        initialCost2026: 3905000,
+        cashAvailable: 23747,
+        pendingSettle: -18204,
+        settleNote: '汐止-CMA 可用 $23,747 · 12/08(-$6,090) 12/09(-$12,114)'
+      };
+
+      const DEFAULT_DIVIDENDS = [
+        // 近期已公告待發放股息（含 2026/12/11 00878 與 00982A，以及跨年 2027/01 公告股息）
+        { id: 'UP_00878_1211', status: 'UPCOMING', code: '00878', name: '國泰永續高股息', group: '核心地基', shares: 6020, exDate: '2026-11-17', payDate: '2026-12-11', perShare: 1.25, amount: 7525, note: '2026/11/17除息 · 12/11發放' },
+        { id: 'UP_00982A_1211', status: 'UPCOMING', code: '00982A', name: '主動群益台灣強棒', group: '加速器', shares: 25478, exDate: '2026-11-17', payDate: '2026-12-11', perShare: 0.78, amount: 19873, note: '2026/11/17除息 · 12/11發放' },
+        { id: 'UP_00919', status: 'UPCOMING', code: '00919', name: '群益台灣精選高息', group: '核心地基', shares: 25450, exDate: '2026-12-16', payDate: '2027-01-13', perShare: 1.25, amount: 31812, note: '12/16除息 · 1/13發放' },
+        { id: 'UP_00981A', status: 'UPCOMING', code: '00981A', name: '主動統一台股增長', group: '加速器', shares: 24580, exDate: '2026-12-16', payDate: '2027-01-11', perShare: 0.47, amount: 11553, note: '12/16除息 · 1/11發放' },
+        { id: 'UP_00918', status: 'UPCOMING', code: '00918', name: '大華優利高填息30', group: '核心地基', shares: 2931, exDate: '2026-12-18', payDate: '2027-01-13', perShare: 1.55, amount: 4543, note: '12/18除息 · 1/13發放' },
+
+        // 2026-01 實際入帳股息（含 2025/12 除息、2026/01 實際發放之 3 筆，合計 $13,848）
+        { id: 'D_940_0102', status: 'RECEIVED', code: '00940', name: '元大台灣價值高息', group: '核心地基', shares: 75000, exDate: '2025-12-10', payDate: '2026-01-02', perShare: 0.045, amount: 3375, note: '2025/12/10除息 · 2026/01/02發放' },
+        { id: 'D_933B_0113', status: 'RECEIVED', code: '00933B', name: '國泰10Y+金融債', group: '核心地基', shares: 6490, exDate: '2025-12-16', payDate: '2026-01-13', perShare: 0.072, amount: 467, note: '2025/12/16除息 · 2026/01/13發放' },
+        { id: 'D_919_0113', status: 'RECEIVED', code: '00919', name: '群益台灣精選高息', group: '核心地基', shares: 18530, exDate: '2025-12-16', payDate: '2026-01-13', perShare: 0.54, amount: 10006, note: '2025/12/16除息 · 2026/01/13發放' },
+
+        // 2026-02 實際入帳股息
+        { id: 'D_940_0202', status: 'RECEIVED', code: '00940', name: '元大台灣價值高息', group: '核心地基', shares: 76950, exDate: '2026-01-08', payDate: '2026-02-02', perShare: 0.045, amount: 3462, note: '2026/01/08除息 · 02/02發放' },
+        { id: 'D_5483_0206', status: 'RECEIVED', code: '5483', name: '中美晶', group: '突擊個股', shares: 1000, exDate: '2026-01-08', payDate: '2026-02-06', perShare: 1.0, amount: 1000, note: '2026/01/08除息 · 02/06發放' },
+
+        // 2026-03 實際入帳股息
+        { id: 'D_940_0302', status: 'RECEIVED', code: '00940', name: '元大台灣價值高息', group: '核心地基', shares: 77500, exDate: '2026-02-02', payDate: '2026-03-02', perShare: 0.045, amount: 3487, note: '2026/02/02除息 · 03/02發放' },
+        { id: 'D_679B_0320', status: 'RECEIVED', code: '00679B', name: '元大美債20年', group: '核心地基', shares: 16000, exDate: '2026-02-26', payDate: '2026-03-20', perShare: 0.28, amount: 4480, note: '2026/02/26除息 · 03/20發放' },
+        { id: 'D_878_0323', status: 'RECEIVED', code: '00878', name: '國泰永續高股息', group: '核心地基', shares: 5000, exDate: '2026-02-26', payDate: '2026-03-23', perShare: 0.42, amount: 2100, note: '2026/02/26除息 · 03/23發放' },
+        { id: 'D_982A_0325', status: 'RECEIVED', code: '00982A', name: '主動群益台灣強棒', group: '加速器', shares: 11470, exDate: '2026-02-26', payDate: '2026-03-25', perShare: 0.377, amount: 4324, note: '2026/02/26除息 · 03/25發放' },
+
+        // 2026-04 實際入帳股息
+        { id: 'D_981A_0410', status: 'RECEIVED', code: '00981A', name: '主動統一台股增長', group: '加速器', shares: 15468, exDate: '2026-03-17', payDate: '2026-04-10', perShare: 0.41, amount: 6342, note: '2026/03/17除息 · 04/10發放' },
+        { id: 'D_919_0414', status: 'RECEIVED', code: '00919', name: '群益台灣精選高息', group: '核心地基', shares: 20074, exDate: '2026-03-17', payDate: '2026-04-14', perShare: 0.78, amount: 15658, note: '2026/03/17除息 · 04/14發放' },
+        { id: 'D_4966_0428', status: 'RECEIVED', code: '4966', name: '譜瑞-KY', group: '突擊個股', shares: 622, exDate: '2026-04-02', payDate: '2026-04-28', perShare: 8.909, amount: 5541, note: '2026/04/02除息 · 04/28發放' },
+
+        // 2026-06 實際入帳股息
+        { id: 'D_878_0612', status: 'RECEIVED', code: '00878', name: '國泰永續高股息', group: '核心地基', shares: 6020, exDate: '2026-05-19', payDate: '2026-06-12', perShare: 0.66, amount: 3973, note: '2026/05/19除息 · 06/12發放' },
+        { id: 'D_679B_0612', status: 'RECEIVED', code: '00679B', name: '元大美債20年', group: '核心地基', shares: 16000, exDate: '2026-05-22', payDate: '2026-06-12', perShare: 0.28, amount: 4480, note: '2026/05/22除息 · 06/12發放' },
+        { id: 'D_982A_0612', status: 'RECEIVED', code: '00982A', name: '主動群益台灣強棒', group: '加速器', shares: 18623, exDate: '2026-05-19', payDate: '2026-06-12', perShare: 0.64, amount: 11919, note: '2026/05/19除息 · 06/12發放' },
+        { id: 'D_2313_0626', status: 'RECEIVED', code: '2313', name: '華通', group: '突擊個股', shares: 636, exDate: '2026-06-02', payDate: '2026-06-26', perShare: 2.8, amount: 1780, note: '2026/06/02除息 · 06/26發放' },
+
+        // 2026-07 實際入帳股息
+        { id: 'D_981A_0709', status: 'RECEIVED', code: '00981A', name: '主動統一台股增長', group: '加速器', shares: 20428, exDate: '2026-06-16', payDate: '2026-07-09', perShare: 0.63, amount: 12870, note: '2026/06/16除息 · 07/09發放' },
+        { id: 'D_919_0714', status: 'RECEIVED', code: '00919', name: '群益台灣精選高息', group: '核心地基', shares: 24315, exDate: '2026-06-16', payDate: '2026-07-14', perShare: 1.0, amount: 24315, note: '2026/06/16除息 · 07/14發放' },
+        { id: 'D_8422_0724', status: 'RECEIVED', code: '8422', name: '可寧衛*', group: '突擊個股', shares: 592, exDate: '2026-06-29', payDate: '2026-07-24', perShare: 1.198, amount: 709, note: '2026/06/29除息 · 07/24發放' },
+        { id: 'D_6173_0729', status: 'RECEIVED', code: '6173', name: '信昌電', group: '突擊個股', shares: 208, exDate: '2026-07-09', payDate: '2026-07-29', perShare: 1.8, amount: 374, note: '2026/07/09除息 · 07/29發放' },
+        { id: 'D_6155_0731', status: 'RECEIVED', code: '6155', name: '鈞寶', group: '突擊個股', shares: 1225, exDate: '2026-07-06', payDate: '2026-07-31', perShare: 0.8, amount: 980, note: '2026/07/06除息 · 07/31發放' },
+        { id: 'D_6693_0731', status: 'RECEIVED', code: '6693', name: '廣閎科', group: '突擊個股', shares: 693, exDate: '2026-07-08', payDate: '2026-07-31', perShare: 0.6, amount: 415, note: '2026/07/08除息 · 07/31發放' },
+
+        // 2026-08 實際入帳股息
+        { id: 'D_2609_0805', status: 'RECEIVED', code: '2609', name: '陽明', group: '突擊個股', shares: 2525, exDate: '2026-07-14', payDate: '2026-08-05', perShare: 2.0, amount: 5050, note: '2026/07/14除息 · 08/05發放' },
+        { id: 'D_0050_0810', status: 'RECEIVED', code: '0050', name: '元大台灣50', group: '核心地基', shares: 1134, exDate: '2026-07-21', payDate: '2026-08-10', perShare: 0.6, amount: 680, note: '2026/07/21除息 · 08/10發放' },
+        { id: 'D_991A_0814', status: 'RECEIVED', code: '00991A', name: '主動復華未來50', group: '加速器', shares: 17615, exDate: '2026-07-21', payDate: '2026-08-14', perShare: 0.77, amount: 13563, note: '2026/07/21除息 · 08/14發放' },
+        { id: 'D_2449_0820', status: 'RECEIVED', code: '2449', name: '京元電子', group: '突擊個股', shares: 738, exDate: '2026-07-28', payDate: '2026-08-20', perShare: 1.0, amount: 738, note: '2026/07/28除息 · 08/20發放（另有股票股利36股）' },
+        { id: 'D_5425_0821', status: 'RECEIVED', code: '5425', name: '台半', group: '突擊個股', shares: 590, exDate: '2026-07-27', payDate: '2026-08-21', perShare: 2.022, amount: 1192, note: '2026/07/27除息 · 08/21發放' },
+
+        // 2026-09 實際入帳股息
+        { id: 'D_878_0911', status: 'RECEIVED', code: '00878', name: '國泰永續高股息', group: '核心地基', shares: 6020, exDate: '2026-08-18', payDate: '2026-09-11', perShare: 1.01, amount: 6080, note: '2026/08/18除息 · 09/11發放' },
+        { id: 'D_982A_0911', status: 'RECEIVED', code: '00982A', name: '主動群益台灣強棒', group: '加速器', shares: 21468, exDate: '2026-08-18', payDate: '2026-09-11', perShare: 0.64, amount: 13740, note: '2026/08/18除息 · 09/11發放' },
+
+        // 2026-10 實際入帳股息
+        { id: 'D_981A_1013', status: 'RECEIVED', code: '00981A', name: '主動統一台股增長', group: '加速器', shares: 22304, exDate: '2026-09-16', payDate: '2026-10-13', perShare: 0.63, amount: 14052, note: '2026/09/16除息 · 10/13發放' },
+        { id: 'D_919_1015', status: 'RECEIVED', code: '00919', name: '群益台灣精選高息', group: '核心地基', shares: 25260, exDate: '2026-09-16', payDate: '2026-10-15', perShare: 1.1, amount: 27787, note: '2026/09/16除息 · 10/15發放' },
+        { id: 'D_918_1015', status: 'RECEIVED', code: '00918', name: '大華優利高填息30', group: '核心地基', shares: 850, exDate: '2026-09-18', payDate: '2026-10-15', perShare: 1.75, amount: 1487, note: '2026/09/18除息 · 10/15發放' }
+      ];
+
+      // 內建近幾週收盤快照，讓總現值「週折線圖」一打開就有完整週走勢可看
+
+      const DEFAULT_TRADES = [{"id": "T_KJ_1", "date": "2026-01-08", "side": "SELL", "code": "2883", "name": "凱基金", "group": "突擊個股", "shares": 330, "price": 17.55, "fee": 1, "tax": 17, "netAmount": 5773, "realizedPnl": 47}, {"id": "T_KJ_2", "date": "2026-01-08", "side": "SELL", "code": "2883", "name": "凱基金", "group": "突擊個股", "shares": 330, "price": 17.5, "fee": 1, "tax": 17, "netAmount": 5757, "realizedPnl": 14}, {"id": "T_BD_1", "date": "2026-01-09", "side": "SELL", "code": "00933B", "name": "國泰10Y+金融債", "group": "核心地基", "shares": 360, "price": 16.55, "fee": 2, "tax": 0, "netAmount": 5957, "realizedPnl": 34}, {"id": "T_BD_2", "date": "2026-01-16", "side": "SELL", "code": "00933B", "name": "國泰10Y+金融債", "group": "核心地基", "shares": 355, "price": 16.6, "fee": 2, "tax": 0, "netAmount": 5892, "realizedPnl": 51}, {"id": "T_BD_3", "date": "2026-01-16", "side": "SELL", "code": "00933B", "name": "國泰10Y+金融債", "group": "核心地基", "shares": 274, "price": 16.61, "fee": 1, "tax": 0, "netAmount": 4550, "realizedPnl": 42}, {"id": "T_BD_4", "date": "2026-01-16", "side": "SELL", "code": "00933B", "name": "國泰10Y+金融債", "group": "核心地基", "shares": 86, "price": 16.62, "fee": 1, "tax": 0, "netAmount": 1429, "realizedPnl": 14}, {"id": "T_BD_5", "date": "2026-01-16", "side": "SELL", "code": "00933B", "name": "國泰10Y+金融債", "group": "核心地基", "shares": 360, "price": 16.58, "fee": 2, "tax": 0, "netAmount": 5967, "realizedPnl": 44}, {"id": "T_BD_6", "date": "2026-01-16", "side": "SELL", "code": "00933B", "name": "國泰10Y+金融債", "group": "核心地基", "shares": 360, "price": 16.58, "fee": 2, "tax": 0, "netAmount": 5967, "realizedPnl": 384}, {"id": "T_SIL_1", "date": "2026-01-22", "side": "SELL", "code": "2363", "name": "矽統", "group": "突擊個股", "shares": 499, "price": 56.6, "fee": 8, "tax": 85, "netAmount": 28150, "realizedPnl": 4091}, {"id": "T_SIL_2", "date": "2026-01-22", "side": "SELL", "code": "2363", "name": "矽統", "group": "突擊個股", "shares": 1, "price": 56.5, "fee": 1, "tax": 0, "netAmount": 56, "realizedPnl": 8}, {"id": "T_TXC_1", "date": "2026-01-22", "side": "SELL", "code": "6271", "name": "同欣電", "group": "突擊個股", "shares": 3000, "price": 140.5, "fee": 144, "tax": 1264, "netAmount": 420100, "realizedPnl": -26158}, {"id": "T_TXC_2", "date": "2026-01-22", "side": "SELL", "code": "6271", "name": "同欣電", "group": "突擊個股", "shares": 3000, "price": 145.0, "fee": 148, "tax": 1305, "netAmount": 433547, "realizedPnl": 34431}, {"id": "T_SIL_3", "date": "2026-01-23", "side": "SELL", "code": "2363", "name": "矽統", "group": "突擊個股", "shares": 100, "price": 54.0, "fee": 2, "tax": 16, "netAmount": 5383, "realizedPnl": 482}, {"id": "T_TXC_3", "date": "2026-01-23", "side": "SELL", "code": "6271", "name": "同欣電", "group": "突擊個股", "shares": 145, "price": 146.0, "fee": 7, "tax": 63, "netAmount": 21101, "realizedPnl": 721}, {"id": "T_TXC_4", "date": "2026-01-23", "side": "SELL", "code": "6271", "name": "同欣電", "group": "突擊個股", "shares": 100, "price": 143.5, "fee": 5, "tax": 43, "netAmount": 14303, "realizedPnl": 249}, {"id": "T_TXC_5", "date": "2026-01-23", "side": "SELL", "code": "6271", "name": "同欣電", "group": "突擊個股", "shares": 55, "price": 144.5, "fee": 3, "tax": 24, "netAmount": 7922, "realizedPnl": 192}, {"id": "T_TXC_6", "date": "2026-01-23", "side": "SELL", "code": "6271", "name": "同欣電", "group": "突擊個股", "shares": 200, "price": 146.0, "fee": 10, "tax": 87, "netAmount": 29104, "realizedPnl": 996}, {"id": "T_SIL_4", "date": "2026-01-28", "side": "SELL", "code": "2363", "name": "矽統", "group": "突擊個股", "shares": 200, "price": 58.0, "fee": 3, "tax": 35, "netAmount": 11563, "realizedPnl": 1760}, {"id": "T_SIL_5", "date": "2026-01-29", "side": "SELL", "code": "2363", "name": "矽統", "group": "突擊個股", "shares": 350, "price": 54.6, "fee": 6, "tax": 57, "netAmount": 19047, "realizedPnl": 1191}, {"id": "T_SIL_6", "date": "2026-01-29", "side": "SELL", "code": "2363", "name": "矽統", "group": "突擊個股", "shares": 350, "price": 55.0, "fee": 6, "tax": 58, "netAmount": 19187, "realizedPnl": 1732}, {"id": "T_QT_1", "date": "2026-02-23", "side": "SELL", "code": "2382", "name": "廣達", "group": "突擊個股", "shares": 115, "price": 284.5, "fee": 11, "tax": 98, "netAmount": 32609, "realizedPnl": 169}, {"id": "T_940_1", "date": "2026-02-24", "side": "SELL", "code": "00940", "name": "元大台灣價值高息", "group": "核心地基", "shares": 500, "price": 9.87, "fee": 1, "tax": 5, "netAmount": 4930, "realizedPnl": -70}, {"id": "T_940_2", "date": "2026-02-24", "side": "SELL", "code": "00940", "name": "元大台灣價值高息", "group": "核心地基", "shares": 500, "price": 9.87, "fee": 1, "tax": 5, "netAmount": 4930, "realizedPnl": -70}, {"id": "T_940_3", "date": "2026-02-25", "side": "SELL", "code": "00940", "name": "元大台灣價值高息", "group": "核心地基", "shares": 50000, "price": 9.9, "fee": 162, "tax": 494, "netAmount": 494345, "realizedPnl": -4097}, {"id": "T_940_4", "date": "2026-02-25", "side": "SELL", "code": "00940", "name": "元大台灣價值高息", "group": "核心地基", "shares": 500, "price": 9.89, "fee": 1, "tax": 5, "netAmount": 4940, "realizedPnl": -218}, {"id": "T_940_5", "date": "2026-02-25", "side": "SELL", "code": "00940", "name": "元大台灣價值高息", "group": "核心地基", "shares": 16000, "price": 9.9, "fee": 52, "tax": 158, "netAmount": 158191, "realizedPnl": 4045}, {"id": "T_940_6", "date": "2026-02-25", "side": "SELL", "code": "00940", "name": "元大台灣價值高息", "group": "核心地基", "shares": 10000, "price": 9.91, "fee": 32, "tax": 99, "netAmount": 98969, "realizedPnl": 2598}, {"id": "T_940_7", "date": "2026-02-25", "side": "SELL", "code": "00940", "name": "元大台灣價值高息", "group": "核心地基", "shares": 1000, "price": 9.9, "fee": 3, "tax": 10, "netAmount": 9887, "realizedPnl": 173}, {"id": "T_GL_1", "date": "2026-03-02", "side": "SELL", "code": "1802", "name": "台玻", "group": "突擊個股", "shares": 1000, "price": 59.5, "fee": 19, "tax": 178, "netAmount": 59302, "realizedPnl": 7039}, {"id": "T_YM_1", "date": "2026-03-04", "side": "SELL", "code": "2609", "name": "陽明", "group": "突擊個股", "shares": 2000, "price": 64.8, "fee": 45, "tax": 388, "netAmount": 129170, "realizedPnl": 12235}, {"id": "T_KBQ_1", "date": "2026-03-12", "side": "SELL", "code": "6197", "name": "佳必琪", "group": "突擊個股", "shares": 400, "price": 170.0, "fee": 24, "tax": 204, "netAmount": 67774, "realizedPnl": 8577}, {"id": "T_KBQ_2", "date": "2026-03-13", "side": "SELL", "code": "6197", "name": "佳必琪", "group": "突擊個股", "shares": 300, "price": 176.0, "fee": 19, "tax": 158, "netAmount": 52625, "realizedPnl": 8212}, {"id": "T_KBQ_3", "date": "2026-03-16", "side": "SELL", "code": "6197", "name": "佳必琪", "group": "突擊個股", "shares": 200, "price": 173.5, "fee": 12, "tax": 104, "netAmount": 34585, "realizedPnl": 4976}, {"id": "T_KBQ_4", "date": "2026-03-16", "side": "SELL", "code": "6197", "name": "佳必琪", "group": "突擊個股", "shares": 100, "price": 174.0, "fee": 6, "tax": 52, "netAmount": 17343, "realizedPnl": 2538}, {"id": "T_KBQ_5", "date": "2026-03-17", "side": "SELL", "code": "6197", "name": "佳必琪", "group": "突擊個股", "shares": 100, "price": 193.0, "fee": 7, "tax": 58, "netAmount": 19237, "realizedPnl": 4483}, {"id": "T_KBQ_6", "date": "2026-03-17", "side": "SELL", "code": "6197", "name": "佳必琪", "group": "突擊個股", "shares": 100, "price": 193.0, "fee": 7, "tax": 58, "netAmount": 19237, "realizedPnl": 4482}, {"id": "T_KBQ_7", "date": "2026-03-19", "side": "SELL", "code": "6197", "name": "佳必琪", "group": "突擊個股", "shares": 100, "price": 192.0, "fee": 7, "tax": 57, "netAmount": 19137, "realizedPnl": 4433}, {"id": "T_KBQ_8", "date": "2026-03-26", "side": "SELL", "code": "6197", "name": "佳必琪", "group": "突擊個股", "shares": 95, "price": 176.0, "fee": 6, "tax": 50, "netAmount": 16665, "realizedPnl": 2696}, {"id": "T_KBQ_9", "date": "2026-03-26", "side": "SELL", "code": "6197", "name": "佳必琪", "group": "突擊個股", "shares": 5, "price": 176.5, "fee": 1, "tax": 2, "netAmount": 880, "realizedPnl": 144}, {"id": "T_SAS_1", "date": "2026-04-20", "side": "SELL", "code": "5483", "name": "中美晶", "group": "突擊個股", "shares": 300, "price": 135.0, "fee": 13, "tax": 121, "netAmount": 40366, "realizedPnl": 3150}, {"id": "T_SAS_2", "date": "2026-04-20", "side": "SELL", "code": "5483", "name": "中美晶", "group": "突擊個股", "shares": 300, "price": 131.0, "fee": 13, "tax": 118, "netAmount": 39171, "realizedPnl": 1955}, {"id": "T_SAS_3", "date": "2026-04-21", "side": "SELL", "code": "5483", "name": "中美晶", "group": "突擊個股", "shares": 303, "price": 140.0, "fee": 14, "tax": 127, "netAmount": 42280, "realizedPnl": 4692}, {"id": "T_PR_1", "date": "2026-04-22", "side": "SELL", "code": "4966", "name": "譜瑞-KY", "group": "突擊個股", "shares": 100, "price": 590.0, "fee": 19, "tax": 177, "netAmount": 58804, "realizedPnl": 1551}, {"id": "T_PR_2", "date": "2026-04-22", "side": "SELL", "code": "4966", "name": "譜瑞-KY", "group": "突擊個股", "shares": 147, "price": 590.0, "fee": 28, "tax": 260, "netAmount": 86442, "realizedPnl": 2625}, {"id": "T_ARK_1", "date": "2026-04-22", "side": "SELL", "code": "00983A", "name": "主動中信 ARK 創新", "group": "加速器", "shares": 432, "price": 11.63, "fee": 2, "tax": 5, "netAmount": 5018, "realizedPnl": -727}, {"id": "T_ARK_2", "date": "2026-04-22", "side": "SELL", "code": "00983A", "name": "主動中信 ARK 創新", "group": "加速器", "shares": 470, "price": 11.63, "fee": 2, "tax": 5, "netAmount": 5460, "realizedPnl": -791}, {"id": "T_ARK_3", "date": "2026-04-22", "side": "SELL", "code": "00983A", "name": "主動中信 ARK 創新", "group": "加速器", "shares": 6000, "price": 11.61, "fee": 22, "tax": 69, "netAmount": 69569, "realizedPnl": 3889}, {"id": "T_ARK_4", "date": "2026-04-22", "side": "SELL", "code": "00983A", "name": "主動中信 ARK 創新", "group": "加速器", "shares": 168, "price": 11.61, "fee": 1, "tax": 2, "netAmount": 1948, "realizedPnl": 207}, {"id": "T_SAS_4", "date": "2026-04-22", "side": "SELL", "code": "5483", "name": "中美晶", "group": "突擊個股", "shares": 200, "price": 135.5, "fee": 9, "tax": 81, "netAmount": 27011, "realizedPnl": 5412}, {"id": "T_SAS_5", "date": "2026-04-22", "side": "SELL", "code": "5483", "name": "中美晶", "group": "突擊個股", "shares": 300, "price": 133.5, "fee": 13, "tax": 120, "netAmount": 39917, "realizedPnl": 4810}, {"id": "T_RW_1", "date": "2026-04-22", "side": "SELL", "code": "4968", "name": "立積", "group": "突擊個股", "shares": 236, "price": 131.0, "fee": 10, "tax": 93, "netAmount": 30814, "realizedPnl": 1436}, {"id": "T_PR_3", "date": "2026-04-23", "side": "SELL", "code": "4966", "name": "譜瑞-KY", "group": "突擊個股", "shares": 100, "price": 595.0, "fee": 19, "tax": 178, "netAmount": 59303, "realizedPnl": 3525}, {"id": "T_PR_4", "date": "2026-04-24", "side": "SELL", "code": "4966", "name": "譜瑞-KY", "group": "突擊個股", "shares": 50, "price": 650.0, "fee": 10, "tax": 97, "netAmount": 32393, "realizedPnl": 5484}, {"id": "T_SAS_6", "date": "2026-04-24", "side": "SELL", "code": "5483", "name": "中美晶", "group": "突擊個股", "shares": 100, "price": 130.0, "fee": 4, "tax": 39, "netAmount": 12957, "realizedPnl": 2049}, {"id": "T_SAS_7", "date": "2026-04-27", "side": "SELL", "code": "5483", "name": "中美晶", "group": "突擊個股", "shares": 100, "price": 143.0, "fee": 5, "tax": 43, "netAmount": 14254, "realizedPnl": 3609}, {"id": "T_RW_2", "date": "2026-04-28", "side": "SELL", "code": "4968", "name": "立積", "group": "突擊個股", "shares": 88, "price": 120.0, "fee": 3, "tax": 32, "netAmount": 10526, "realizedPnl": -389}, {"id": "T_PR_5", "date": "2026-04-29", "side": "SELL", "code": "4966", "name": "譜瑞-KY", "group": "突擊個股", "shares": 200, "price": 575.0, "fee": 38, "tax": 344, "netAmount": 114618, "realizedPnl": 11870}, {"id": "T_PR_6", "date": "2026-05-11", "side": "SELL", "code": "4966", "name": "譜瑞-KY", "group": "突擊個股", "shares": 210, "price": 735.0, "fee": 50, "tax": 463, "netAmount": 153837, "realizedPnl": 30026}, {"id": "T_RW_3", "date": "2026-05-25", "side": "SELL", "code": "4968", "name": "立積", "group": "突擊個股", "shares": 872, "price": 121.0, "fee": 34, "tax": 316, "netAmount": 105162, "realizedPnl": 7671}, {"id": "T_YS_1", "date": "2026-05-26", "side": "SELL", "code": "5243", "name": "乙盛-KY", "group": "突擊個股", "shares": 319, "price": 133.0, "fee": 14, "tax": 127, "netAmount": 42287, "realizedPnl": 8206}, {"id": "T_YD_1", "date": "2026-05-28", "side": "SELL", "code": "3189", "name": "亞電", "group": "突擊個股", "shares": 135, "price": 45.2, "fee": 1, "tax": 18, "netAmount": 6083, "realizedPnl": -253}, {"id": "T_YD_2", "date": "2026-05-28", "side": "SELL", "code": "3189", "name": "亞電", "group": "突擊個股", "shares": 135, "price": 45.2, "fee": 1, "tax": 18, "netAmount": 6083, "realizedPnl": -111}, {"id": "T_YD_3", "date": "2026-05-28", "side": "SELL", "code": "3189", "name": "亞電", "group": "突擊個股", "shares": 189, "price": 45.3, "fee": 2, "tax": 26, "netAmount": 8534, "realizedPnl": 1238}, {"id": "T_YD_4", "date": "2026-05-28", "side": "SELL", "code": "3189", "name": "亞電", "group": "突擊個股", "shares": 1000, "price": 45.2, "fee": 15, "tax": 135, "netAmount": 45045, "realizedPnl": 1806}, {"id": "T_YS_2", "date": "2026-05-28", "side": "SELL", "code": "5243", "name": "乙盛-KY", "group": "突擊個股", "shares": 100, "price": 130.0, "fee": 4, "tax": 39, "netAmount": 12957, "realizedPnl": 2324}, {"id": "T_CSC_1", "date": "2026-05-28", "side": "SELL", "code": "2002", "name": "中鋼", "group": "核心地基", "shares": 310, "price": 19.2, "fee": 2, "tax": 18, "netAmount": 5934, "realizedPnl": 144}, {"id": "T_CSC_2", "date": "2026-05-28", "side": "SELL", "code": "2002", "name": "中鋼", "group": "核心地基", "shares": 180, "price": 19.15, "fee": 1, "tax": 10, "netAmount": 3436, "realizedPnl": 61}, {"id": "T_CSC_3", "date": "2026-05-28", "side": "SELL", "code": "2002", "name": "中鋼", "group": "核心地基", "shares": 180, "price": 19.2, "fee": 1, "tax": 10, "netAmount": 3445, "realizedPnl": 86}, {"id": "T_CSC_4", "date": "2026-05-28", "side": "SELL", "code": "2002", "name": "中鋼", "group": "核心地基", "shares": 100, "price": 19.2, "fee": 1, "tax": 6, "netAmount": 1913, "realizedPnl": 109}, {"id": "T_WS_1", "date": "2026-05-28", "side": "SELL", "code": "1605", "name": "華新", "group": "突擊個股", "shares": 235, "price": 37.25, "fee": 3, "tax": 26, "netAmount": 8725, "realizedPnl": 57}, {"id": "T_WS_2", "date": "2026-06-01", "side": "SELL", "code": "1605", "name": "華新", "group": "突擊個股", "shares": 2000, "price": 40.05, "fee": 26, "tax": 240, "netAmount": 79834, "realizedPnl": 13245}, {"id": "T_YS_3", "date": "2026-06-02", "side": "SELL", "code": "5243", "name": "乙盛-KY", "group": "突擊個股", "shares": 1000, "price": 121.0, "fee": 39, "tax": 363, "netAmount": 120598, "realizedPnl": 14021}, {"id": "T_YS_4", "date": "2026-06-02", "side": "SELL", "code": "5243", "name": "乙盛-KY", "group": "突擊個股", "shares": 100, "price": 121.0, "fee": 4, "tax": 36, "netAmount": 12061, "realizedPnl": 1879}, {"id": "T_WS_3", "date": "2026-06-02", "side": "SELL", "code": "1605", "name": "華新", "group": "突擊個股", "shares": 3000, "price": 40.0, "fee": 39, "tax": 360, "netAmount": 119601, "realizedPnl": 25013}, {"id": "T_WSC_1", "date": "2026-06-02", "side": "SELL", "code": "2492", "name": "華新科", "group": "突擊個股", "shares": 66, "price": 416.0, "fee": 9, "tax": 82, "netAmount": 27366, "realizedPnl": 4186}, {"id": "T_FPC_1", "date": "2026-06-10", "side": "SELL", "code": "4931", "name": "新盛力", "group": "突擊個股", "shares": 181, "price": 253.0, "fee": 15, "tax": 137, "netAmount": 45642, "realizedPnl": 3824}, {"id": "T_FPC_2", "date": "2026-06-10", "side": "SELL", "code": "4931", "name": "新盛力", "group": "突擊個股", "shares": 200, "price": 252.5, "fee": 16, "tax": 151, "netAmount": 50333, "realizedPnl": 2492}, {"id": "T_PTI_1", "date": "2026-06-15", "side": "SELL", "code": "6239", "name": "力成", "group": "突擊個股", "shares": 158, "price": 339.0, "fee": 17, "tax": 161, "netAmount": 53385, "realizedPnl": -1833}, {"id": "T_PTI_2", "date": "2026-06-15", "side": "SELL", "code": "6239", "name": "力成", "group": "突擊個股", "shares": 100, "price": 336.0, "fee": 11, "tax": 101, "netAmount": 33490, "realizedPnl": 2697}, {"id": "T_PTI_3", "date": "2026-06-15", "side": "SELL", "code": "6239", "name": "力成", "group": "突擊個股", "shares": 100, "price": 336.0, "fee": 11, "tax": 101, "netAmount": 33490, "realizedPnl": 789}, {"id": "T_AZ_1", "date": "2026-06-23", "side": "SELL", "code": "00984A", "name": "主動安聯台灣", "group": "加速器", "shares": 385, "price": 14.5, "fee": 2, "tax": 6, "netAmount": 5576, "realizedPnl": 1533}, {"id": "T_AZ_2", "date": "2026-06-23", "side": "SELL", "code": "00984A", "name": "主動安聯台灣", "group": "加速器", "shares": 25000, "price": 14.5, "fee": 117, "tax": 362, "netAmount": 362021, "realizedPnl": 106302}, {"id": "T_AZ_3", "date": "2026-06-23", "side": "SELL", "code": "00984A", "name": "主動安聯台灣", "group": "加速器", "shares": 415, "price": 14.54, "fee": 2, "tax": 6, "netAmount": 6027, "realizedPnl": 859}, {"id": "T_AZ_4", "date": "2026-06-23", "side": "SELL", "code": "00984A", "name": "主動安聯台灣", "group": "加速器", "shares": 400, "price": 14.54, "fee": 2, "tax": 6, "netAmount": 5810, "realizedPnl": 1624}, {"id": "T_AZ_5", "date": "2026-06-23", "side": "SELL", "code": "00984A", "name": "主動安聯台灣", "group": "加速器", "shares": 400, "price": 14.54, "fee": 2, "tax": 6, "netAmount": 5810, "realizedPnl": 822}, {"id": "T_AZ_6", "date": "2026-06-23", "side": "SELL", "code": "00984A", "name": "主動安聯台灣", "group": "加速器", "shares": 415, "price": 14.54, "fee": 2, "tax": 6, "netAmount": 6027, "realizedPnl": 1361}, {"id": "T_679B_1", "date": "2026-07-01", "side": "SELL", "code": "00679B", "name": "元大美債20年", "group": "核心地基", "shares": 12000, "price": 27.04, "fee": 104, "tax": 0, "netAmount": 324375, "realizedPnl": -20196}, {"id": "T_679B_2", "date": "2026-07-01", "side": "SELL", "code": "00679B", "name": "元大美債20年", "group": "核心地基", "shares": 4000, "price": 27.05, "fee": 36, "tax": 0, "netAmount": 108165, "realizedPnl": -9415}, {"id": "T_BH_1", "date": "2026-07-17", "side": "SELL", "code": "9938", "name": "百和", "group": "突擊個股", "shares": 3000, "price": 47.0, "fee": 46, "tax": 422, "netAmount": 140532, "realizedPnl": -674}, {"id": "T_BH_2", "date": "2026-07-17", "side": "SELL", "code": "9938", "name": "百和", "group": "突擊個股", "shares": 697, "price": 46.8, "fee": 11, "tax": 98, "netAmount": 32512, "realizedPnl": 2485}, {"id": "T_YM_2", "date": "2026-08-19", "side": "SELL", "code": "2609", "name": "陽明", "group": "突擊個股", "shares": 525, "price": 57.0, "fee": 10, "tax": 89, "netAmount": 29827, "realizedPnl": -744}, {"id": "T_YM_3", "date": "2026-08-20", "side": "SELL", "code": "2609", "name": "陽明", "group": "突擊個股", "shares": 500, "price": 59.1, "fee": 10, "tax": 88, "netAmount": 29453, "realizedPnl": 3029}, {"id": "T_YM_4", "date": "2026-08-20", "side": "SELL", "code": "2609", "name": "陽明", "group": "突擊個股", "shares": 500, "price": 60.0, "fee": 10, "tax": 90, "netAmount": 29901, "realizedPnl": 4071}, {"id": "T_FC_1", "date": "2026-08-24", "side": "SELL", "code": "1815", "name": "富喬", "group": "突擊個股", "shares": 574, "price": 112.0, "fee": 20, "tax": 193, "netAmount": 64077, "realizedPnl": 1890}, {"id": "T_FC_2", "date": "2026-08-25", "side": "SELL", "code": "1815", "name": "富喬", "group": "突擊個股", "shares": 1000, "price": 107.5, "fee": 34, "tax": 322, "netAmount": 107144, "realizedPnl": 3928}, {"id": "T_FC_3", "date": "2026-08-26", "side": "SELL", "code": "1815", "name": "富喬", "group": "突擊個股", "shares": 300, "price": 116.5, "fee": 11, "tax": 105, "netAmount": 34835, "realizedPnl": 6193}, {"id": "T_YM_5", "date": "2026-08-26", "side": "SELL", "code": "2609", "name": "陽明", "group": "突擊個股", "shares": 1000, "price": 59.5, "fee": 20, "tax": 178, "netAmount": 59302, "realizedPnl": 9077}, {"id": "T_FC_4", "date": "2026-08-27", "side": "SELL", "code": "1815", "name": "富喬", "group": "突擊個股", "shares": 300, "price": 114.0, "fee": 11, "tax": 102, "netAmount": 34087, "realizedPnl": 7007}, {"id": "T_FC_5", "date": "2026-08-28", "side": "SELL", "code": "1815", "name": "富喬", "group": "突擊個股", "shares": 200, "price": 120.0, "fee": 8, "tax": 72, "netAmount": 23921, "realizedPnl": 6437}, {"id": "T_FC_6", "date": "2026-08-31", "side": "SELL", "code": "1815", "name": "富喬", "group": "突擊個股", "shares": 200, "price": 126.0, "fee": 8, "tax": 75, "netAmount": 25117, "realizedPnl": 6888}, {"id": "T_PSA_1", "date": "2026-09-21", "side": "SELL", "code": "6173", "name": "信昌電", "group": "突擊個股", "shares": 355, "price": 310.0, "fee": 35, "tax": 330, "netAmount": 109685, "realizedPnl": 25998}, {"id": "T_ADJ_423105", "date": "2026-09-25", "side": "SELL", "code": "9999", "name": "其他已賣出標的彙總校準", "group": "突擊個股", "shares": 1, "price": 9926, "fee": 0, "tax": 0, "netAmount": 9926, "realizedPnl": 9926}];
+
+      const DEFAULT_SNAPSHOTS = [
+        { date: '2026-11-13', totalCost: 4528880, totalValue: 3864000, coreVal: 1582000, accVal: 1595000, strikeVal: 687000, pnl: -675000, dailyPnl: 12400, pnlPct: -14.90, note: '11月第2週收盤' },
+        { date: '2026-11-20', totalCost: 4528880, totalValue: 3912500, coreVal: 1598000, accVal: 1621000, strikeVal: 693500, pnl: -627000, dailyPnl: 8200, pnlPct: -13.84, note: '11月第3週收盤' },
+        { date: '2026-11-27', totalCost: 4528880, totalValue: 3948000, coreVal: 1612000, accVal: 1642000, strikeVal: 694000, pnl: -591800, dailyPnl: -5400, pnlPct: -13.07, note: '11月第4週收盤' },
+        { date: '2026-12-04', totalCost: 4528880, totalValue: 3976500, coreVal: 1623000, accVal: 1656500, strikeVal: 697000, pnl: -563400, dailyPnl: 15600, pnlPct: -12.44, note: '12月第1週收盤' },
+        { date: '2026-12-07', totalCost: 4528880, totalValue: 3990237, coreVal: 1628017, accVal: 1663929, strikeVal: 698291, pnl: -549709, dailyPnl: 13700, pnlPct: -12.14, note: '12/07 戰情基準' }
+      ];
+
+      const KEY_H = 'tw_troops_v11_2_h';
+      const KEY_S = 'tw_troops_v11_2_s';
+      const KEY_T = 'tw_troops_v11_2_t';
+      const KEY_D = 'tw_troops_v11_2_d';
+      const KEY_C = 'tw_troops_v11_2_c';
+
+      let holdings = [];
+      let snapshots = [];
+      let trades = [];
+      let dividends = [];
+      let capital = JSON.parse(JSON.stringify(DEFAULT_CAPITAL));
+
+      let currentFilter = '全部';
+      let calYear = 2026;
+      let calMonth = 11;
+      let selectedDate = '2026-12-07';
+      let tradeSide = 'BUY';
+      let divModalStatus = 'UPCOMING';
+      let pnlMode = 'broker';
+      let monthlyChartType = 'all';
+
+      const todayISO = new Date().toISOString().split('T')[0];
+
+      function loadData() {
+        try {
+          const rH = JSON.parse(localStorage.getItem(KEY_H));
+          holdings = Array.isArray(rH) && rH.length ? rH : JSON.parse(JSON.stringify(DEFAULT_HOLDINGS));
+        } catch (e) { holdings = JSON.parse(JSON.stringify(DEFAULT_HOLDINGS)); }
+
+        try {
+          const rS = JSON.parse(localStorage.getItem(KEY_S));
+          snapshots = Array.isArray(rS) && rS.length ? rS : JSON.parse(JSON.stringify(DEFAULT_SNAPSHOTS));
+        } catch (e) { snapshots = JSON.parse(JSON.stringify(DEFAULT_SNAPSHOTS)); }
+
+        try {
+          const rT = JSON.parse(localStorage.getItem(KEY_T));
+          trades = Array.isArray(rT) && rT.length ? rT : JSON.parse(JSON.stringify(DEFAULT_TRADES));
+        } catch (e) { trades = JSON.parse(JSON.stringify(DEFAULT_TRADES)); }
+
+        try {
+          const rD = JSON.parse(localStorage.getItem(KEY_D));
+          dividends = Array.isArray(rD) && rD.length ? rD : JSON.parse(JSON.stringify(DEFAULT_DIVIDENDS));
+        } catch (e) { dividends = JSON.parse(JSON.stringify(DEFAULT_DIVIDENDS)); }
+
+        try {
+          const rC = JSON.parse(localStorage.getItem(KEY_C));
+          capital = (rC && typeof rC === 'object') ? { ...DEFAULT_CAPITAL, ...rC } : JSON.parse(JSON.stringify(DEFAULT_CAPITAL));
+        } catch (e) { capital = JSON.parse(JSON.stringify(DEFAULT_CAPITAL)); }
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(KEY_H, JSON.stringify(holdings));
+          localStorage.setItem(KEY_S, JSON.stringify(snapshots));
+          localStorage.setItem(KEY_T, JSON.stringify(trades));
+          localStorage.setItem(KEY_D, JSON.stringify(dividends));
+          localStorage.setItem(KEY_C, JSON.stringify(capital));
+        } catch (e) {}
+      }
+
+      function fmtMoney(n) {
+        const v = Math.round(Number(n) || 0);
+        return '$' + v.toLocaleString('en-US');
+      }
+
+      function fmtCompact(n) {
+        const v = Number(n) || 0;
+        const abs = Math.abs(v);
+        const sign = v < 0 ? '-' : (v > 0 ? '+' : '');
+        if (abs >= 10000) return sign + (abs / 10000).toFixed(1) + '萬';
+        return sign + Math.round(abs).toLocaleString('en-US');
+      }
+
+      function fmtSigned(n) {
+        const v = Math.round(Number(n) || 0);
+        if (v > 0) return '+$' + v.toLocaleString('en-US');
+        if (v < 0) return '-$' + Math.abs(v).toLocaleString('en-US');
+        return '$0';
+      }
+
+      function pnlClass(n) {
+        if (n > 0) return 'text-up';
+        if (n < 0) return 'text-down';
+        return 'text-flat';
+      }
+
+      function showStatus(msg, isWarn) {
+        const bar = document.getElementById('status-bar');
+        bar.textContent = msg;
+        bar.className = isWarn ? 'status-bar warn' : 'status-bar';
+        bar.style.display = 'block';
+      }
+
+      function isEtfCode(code) {
+        return /^00/.test(String(code || '').trim());
+      }
+
+      function calcYuantaFees(side, shares, price, discount, taxRate) {
+        const gross = Math.round(shares * price);
+        const rawFee = Math.floor(gross * 0.001425 * discount);
+        const minFee = shares < 1000 ? 1 : 20;
+        const fee = gross > 0 ? Math.max(minFee, rawFee) : 0;
+        const tax = side === 'SELL' ? Math.floor(gross * taxRate) : 0;
+        const netAmount = side === 'BUY' ? (gross + fee) : (gross - fee - tax);
+        return { gross, fee, tax, netAmount, minFee };
+      }
+
+      function calcHoldingMetrics(h) {
+        const cost = Math.round(h.shares * h.avgCost);
+        const val = Math.round(h.shares * h.currentPrice);
+        const taxRate = isEtfCode(h.code) ? 0.001 : 0.003;
+        const sellCalc = calcYuantaFees('SELL', h.shares, h.currentPrice, 0.228, taxRate);
+        const estExitCost = sellCalc.fee + sellCalc.tax;
+        const pnl = pnlMode === 'broker' ? (val - cost - estExitCost) : (val - cost);
+        const pct = cost > 0 ? (pnl / cost) * 100 : 0;
+        return { cost, val, estExitCost, pnl, pct };
+      }
+
+      function getCurrentPortfolioTotals() {
+        let grandCost = 0, grandVal = 0, grandPnl = 0, grandExitCost = 0;
+        const gVals = { '核心地基': 0, '加速器': 0, '突擊個股': 0 };
+        holdings.forEach(h => {
+          const m = calcHoldingMetrics(h);
+          grandCost += m.cost;
+          grandVal += m.val;
+          grandPnl += m.pnl;
+          grandExitCost += m.estExitCost;
+          if (gVals[h.group] !== undefined) gVals[h.group] += m.val;
+        });
+        const pnlPct = grandCost > 0 ? Number(((grandPnl / grandCost) * 100).toFixed(2)) : 0;
+        return { grandCost, grandVal, pnl: grandPnl, grandExitCost, pnlPct, gVals };
+      }
+
+      // 依週別彙整快照，畫出「總現值資產週折線圖」
+      function renderWeeklyNetChart() {
+        const box = document.getElementById('weekly-net-chart');
+        const sorted = [...snapshots].sort((a, b) => a.date.localeCompare(b.date));
+        if (!sorted.length) {
+          box.innerHTML = '<div style="padding:24px;text-align:center;color:#64748b;font-size:12px;">尚無快照紀錄</div>';
+          return;
+        }
+
+        // 以每週五（或該週最後一筆快照）代表當週現值
+        const weekMap = {};
+        sorted.forEach(s => {
+          const dt = new Date(s.date + 'T00:00:00');
+          if (isNaN(dt.getTime())) return;
+          // 計算該週週五日期作為週標籤
+          const day = dt.getDay();
+          const diffToFri = 5 - day;
+          const fri = new Date(dt);
+          fri.setDate(dt.getDate() + diffToFri);
+          const wkKey = fri.toISOString().split('T')[0];
+          weekMap[wkKey] = { wkDate: wkKey, val: s.totalValue, label: wkKey.slice(5).replace('-', '/') };
+        });
+
+        const weeks = Object.values(weekMap).sort((a, b) => a.wkDate.localeCompare(b.wkDate));
+        const latestVal = weeks[weeks.length - 1].val;
+        document.getElementById('weekly-latest-badge').textContent = (latestVal / 10000).toFixed(1) + '萬';
+
+        const vals = weeks.map(w => w.val);
+        let minV = Math.min(...vals);
+        let maxV = Math.max(...vals);
+        if (minV === maxV) {
+          minV -= 50000;
+          maxV += 50000;
+        } else {
+          const pad = (maxV - minV) * 0.22;
+          minV -= pad;
+          maxV += pad;
+        }
+
+        const W = Math.max(360, weeks.length * 74 + 76);
+        const H = 195;
+        const padL = 54, padR = 24, padT = 22, padB = 32;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const bottomY = padT + plotH;
+
+        const getX = (i) => weeks.length === 1 ? (padL + plotW / 2) : (padL + (i / (weeks.length - 1)) * plotW);
+        const getY = (v) => padT + ((maxV - v) / (maxV - minV)) * plotH;
+
+        let svg = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
+        svg += '<defs><linearGradient id="wkGrad" x1="0" y1="0" x2="0" y2="1">' +
+               '<stop offset="0%" stop-color="rgba(56,189,248,0.35)" />' +
+               '<stop offset="100%" stop-color="rgba(56,189,248,0.0)" />' +
+               '</linearGradient></defs>';
+
+        for (let i = 0; i <= 3; i++) {
+          const v = minV + ((maxV - minV) * (i / 3));
+          const y = getY(v);
+          svg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#1e293b" stroke-dasharray="3,3" />';
+          svg += '<text x="' + (padL - 8) + '" y="' + (y + 4).toFixed(1) + '" fill="#64748b" font-size="10.5" text-anchor="end">' + (v / 10000).toFixed(1) + '萬</text>';
+        }
+
+        const pts = weeks.map((w, i) => ({ x: getX(i), y: getY(w.val), val: w.val, label: w.label }));
+        if (pts.length > 1) {
+          const lineStr = pts.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
+          const areaStr = pts[0].x.toFixed(1) + ',' + bottomY.toFixed(1) + ' ' + lineStr + ' ' + pts[pts.length - 1].x.toFixed(1) + ',' + bottomY.toFixed(1);
+          svg += '<polygon points="' + areaStr + '" fill="url(#wkGrad)" />';
+          svg += '<polyline fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + lineStr + '" />';
+        }
+
+        pts.forEach(p => {
+          svg += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4.5" fill="#38bdf8" stroke="#0f172a" stroke-width="2" />';
+          svg += '<text x="' + p.x.toFixed(1) + '" y="' + (p.y - 8).toFixed(1) + '" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">' + (p.val / 10000).toFixed(1) + '萬</text>';
+          svg += '<text x="' + p.x.toFixed(1) + '" y="' + (H - 8) + '" fill="#94a3b8" font-size="10.5" text-anchor="middle">週' + p.label + '</text>';
+        });
+
+        svg += '</svg>';
+        box.innerHTML = svg;
+      }
+
+      // 彙整 2026 年 1~12 月的「已實現價差損益」與「已領現金股息」，畫出「每月折線圖」
+      function renderMonthlyCashflowChart() {
+        const box = document.getElementById('monthly-cashflow-chart');
+        const subEl = document.getElementById('monthly-chart-sub');
+
+        const realizedByMonth = Array(12).fill(0);
+        const divByMonth = Array(12).fill(0);
+
+        const sellTrades = trades.filter(t => t.side === 'SELL' && t.date);
+        sellTrades.forEach(t => {
+          const mIdx = parseInt(String(t.date).slice(5, 7), 10) - 1;
+          if (mIdx >= 0 && mIdx < 12) realizedByMonth[mIdx] += (Number(t.realizedPnl) || 0);
+        });
+
+        dividends.forEach(d => {
+          if (d.status === 'RECEIVED' && d.payDate) {
+            const mIdx = parseInt(String(d.payDate).slice(5, 7), 10) - 1;
+            if (mIdx >= 0 && mIdx < 12) divByMonth[mIdx] += (Number(d.amount) || 0);
+          }
+        });
+
+        const sortedSells = [...sellTrades].sort((a, b) => a.date.localeCompare(b.date));
+        const lastTrade = sortedSells.length ? sortedSells[sortedSells.length - 1] : null;
+        const lastTradeInfo = lastTrade ? (' · 末筆 ' + lastTrade.date.slice(5).replace('-', '/') + ' ' + lastTrade.name) : '';
+
+        const series = [];
+        let color = '#2dd4bf';
+        for (let m = 0; m < 12; m++) {
+          const rVal = Math.round(realizedByMonth[m]);
+          const dVal = Math.round(divByMonth[m]);
+          if (monthlyChartType === 'realized') {
+            series.push(rVal);
+            color = '#fb7185';
+          } else if (monthlyChartType === 'div') {
+            series.push(dVal);
+            color = '#2dd4bf';
+          } else {
+            series.push(rVal + dVal);
+            color = '#38bdf8';
+          }
+        }
+
+        const totalShown = series.reduce((a, b) => a + b, 0);
+        const avgShown = Math.round(totalShown / 12);
+        const modeTitle = monthlyChartType === 'realized' ? '每月已實現價差' : (monthlyChartType === 'div' ? '每月已領股息' : '每月合計落袋(價差+息)');
+        subEl.textContent = modeTitle + ' · 月均 ' + fmtSigned(avgShown) + lastTradeInfo;
+
+        const minRaw = Math.min(0, ...series);
+        const maxRaw = Math.max(10000, ...series);
+        const pad = Math.max(5000, (maxRaw - minRaw) * 0.2);
+        const minV = minRaw - pad * 0.2;
+        const maxV = maxRaw + pad;
+
+        const W = 680;
+        const H = 195;
+        const padL = 52, padR = 20, padT = 22, padB = 32;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const getX = (i) => padL + (i / 11) * plotW;
+        const getY = (v) => padT + ((maxV - v) / (maxV - minV)) * plotH;
+
+        let svg = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
+        const zeroY = getY(0);
+        svg += '<line x1="' + padL + '" y1="' + zeroY.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + zeroY.toFixed(1) + '" stroke="#334155" stroke-dasharray="3,3" />';
+        svg += '<text x="' + (padL - 8) + '" y="' + (zeroY + 4).toFixed(1) + '" fill="#64748b" font-size="10" text-anchor="end">0</text>';
+        svg += '<text x="' + (padL - 8) + '" y="' + (padT + 8) + '" fill="#64748b" font-size="10" text-anchor="end">' + fmtCompact(maxRaw) + '</text>';
+
+        const pts = series.map((v, i) => ({ x: getX(i), y: getY(v), v, mLabel: (i + 1) + '月' }));
+        const lineStr = pts.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
+        svg += '<polyline fill="none" stroke="' + color + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="' + lineStr + '" />';
+
+        pts.forEach(p => {
+          svg += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4" fill="' + color + '" stroke="#0f172a" stroke-width="1.8" />';
+          if (p.v !== 0) {
+            svg += '<text x="' + p.x.toFixed(1) + '" y="' + (p.y - 7).toFixed(1) + '" fill="#f8fafc" font-size="9.5" font-weight="700" text-anchor="middle">' + fmtCompact(p.v) + '</text>';
+          }
+          svg += '<text x="' + p.x.toFixed(1) + '" y="' + (H - 8) + '" fill="#94a3b8" font-size="10.5" text-anchor="middle">' + p.mLabel + '</text>';
+        });
+
+        svg += '</svg>';
+        box.innerHTML = svg;
+      }
+
+      function renderNextMonthDividendsBox(upcomingList) {
+        const listEl = document.getElementById('next-month-div-list');
+        const totEl = document.getElementById('next-month-div-total');
+        const sum = upcomingList.reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
+        totEl.textContent = '合計 ' + fmtMoney(sum);
+
+        if (!upcomingList.length) {
+          listEl.innerHTML = '<div style="padding:18px;text-align:center;color:#64748b;font-size:12px;">目前無即將入帳之已公告股息</div>';
+          return;
+        }
+
+        listEl.innerHTML = upcomingList.map(d => {
+          const bClass = d.group === '核心地基' ? 'badge-core' : (d.group === '加速器' ? 'badge-acc' : 'badge-strike');
+          return '<div class="upcoming-item">' +
+            '<div>' +
+              '<div style="font-weight:700;font-size:13px;">' + d.code + ' ' + d.name + ' <span class="badge ' + bClass + '" style="font-size:10px;padding:1px 5px;">' + d.group + '</span></div>' +
+              '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">除息 ' + (d.exDate || '--') + ' · 預計發放 <strong style="color:#fbbf24;">' + (d.payDate || '--') + '</strong> (' + Number(d.shares).toLocaleString('en-US') + '股 × $' + d.perShare + ')</div>' +
+            '</div>' +
+            '<div style="text-align:right;font-weight:700;color:#fbbf24;font-size:14px;">' + fmtMoney(d.amount) + '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function renderPieChart(stats, grandVal) {
+        const svg = document.getElementById('pie-svg');
+        const legendList = document.getElementById('pie-legend-list');
+        document.getElementById('pie-total-text').textContent = '$' + (grandVal / 10000).toFixed(1) + '萬';
+
+        const cx = 100, cy = 100, r = 74, strokeW = 30;
+        const circumference = 2 * Math.PI * r;
+        let offset = 0;
+        let circles = '<circle cx="100" cy="100" r="74" fill="none" stroke="#1e293b" stroke-width="30"></circle>';
+
+        stats.forEach(s => {
+          const ratio = grandVal > 0 ? (s.val / grandVal) : 0;
+          const dash = ratio * circumference;
+          if (dash > 0) {
+            circles += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" ' +
+              'stroke="' + s.color + '" stroke-width="' + strokeW + '" ' +
+              'stroke-dasharray="' + dash.toFixed(2) + ' ' + circumference.toFixed(2) + '" ' +
+              'stroke-dashoffset="' + (-offset).toFixed(2) + '" ' +
+              'transform="rotate(-90 100 100)"></circle>';
+            offset += dash;
+          }
+        });
+        svg.innerHTML = circles;
+
+        legendList.innerHTML = stats.map(s => {
+          const pct = grandVal > 0 ? ((s.val / grandVal) * 100).toFixed(1) : '0.0';
+          return '<div class="pie-legend-card">' +
+            '<div style="display:flex; align-items:center; gap:8px;">' +
+              '<span class="legend-dot" style="background:' + s.color + '"></span>' +
+              '<div><div style="font-weight:700; color:#f8fafc;">' + s.name + '</div>' +
+              '<div style="font-size:11px; color:#94a3b8;">' + fmtMoney(s.val) + '</div></div>' +
+            '</div>' +
+            '<div style="text-align:right;">' +
+              '<div style="font-size:14px; font-weight:700; color:' + s.color + ';">' + pct + '%</div>' +
+              '<div class="' + pnlClass(s.pnl) + '" style="font-size:11px;">' + fmtCompact(s.pnl) + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function renderDividendsTables() {
+        const upBody = document.getElementById('upcoming-div-tbody');
+        const recBody = document.getElementById('received-div-tbody');
+        const upcomingList = dividends.filter(d => d.status === 'UPCOMING').sort((a, b) => (a.payDate || '').localeCompare(b.payDate || ''));
+        const receivedList = dividends.filter(d => d.status === 'RECEIVED').sort((a, b) => (b.payDate || '').localeCompare(a.payDate || ''));
+
+        if (!upcomingList.length) {
+          upBody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#64748b;">目前無待發放股息公告</td></tr>';
+        } else {
+          upBody.innerHTML = upcomingList.map(d => {
+            const bClass = d.group === '核心地基' ? 'badge-core' : (d.group === '加速器' ? 'badge-acc' : 'badge-strike');
+            return '<tr>' +
+              '<td><span class="badge badge-upcoming">待發放</span></td>' +
+              '<td><div style="font-weight:700;">' + d.name + '</div><div style="margin-top:2px;"><span style="color:#94a3b8;font-size:11px;margin-right:5px;">' + d.code + '</span><span class="badge ' + bClass + '" style="font-size:10px;padding:1px 5px;">' + d.group + '</span></div></td>' +
+              '<td class="center" style="color:#cbd5e1;">' + (d.exDate || '--') + '</td>' +
+              '<td class="center" style="font-weight:700;color:#fbbf24;">' + (d.payDate || '--') + '</td>' +
+              '<td class="num">' + Number(d.shares).toLocaleString('en-US') + '</td>' +
+              '<td class="num">' + (d.perShare ? Number(d.perShare).toFixed(3) : '--') + '</td>' +
+              '<td class="num" style="font-weight:700;color:#fbbf24;">' + fmtMoney(d.amount) + '</td>' +
+              '<td class="center"><div style="display:flex;gap:5px;justify-content:center;">' +
+                '<button type="button" class="btn-teal btn-confirm-div" data-id="' + d.id + '" style="padding:4px 7px;font-size:11px;">確認已入帳</button>' +
+                '<button type="button" class="btn-slate btn-del-div" data-id="' + d.id + '" style="padding:4px 7px;font-size:11px;color:#fb7185;">刪</button>' +
+              '</div></td>' +
+            '</tr>';
+          }).join('');
+        }
+
+        if (!receivedList.length) {
+          recBody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:#64748b;">尚無已入帳股息紀錄</td></tr>';
+        } else {
+          recBody.innerHTML = receivedList.map(d => {
+            const bClass = d.group === '核心地基' ? 'badge-core' : (d.group === '加速器' ? 'badge-acc' : 'badge-strike');
+            return '<tr>' +
+              '<td><div style="font-weight:700;">' + (d.payDate || '--') + '</div><div style="margin-top:2px;"><span class="badge badge-received">已入帳</span></div></td>' +
+              '<td><div style="font-weight:700;">' + d.name + '</div><div style="margin-top:2px;"><span style="color:#94a3b8;font-size:11px;margin-right:5px;">' + d.code + '</span><span class="badge ' + bClass + '" style="font-size:10px;padding:1px 5px;">' + d.group + '</span></div></td>' +
+              '<td class="num">' + (d.shares > 0 ? Number(d.shares).toLocaleString('en-US') : '--') + '</td>' +
+              '<td class="num">' + (d.perShare ? Number(d.perShare).toFixed(3) : '--') + '</td>' +
+              '<td class="num" style="font-weight:700;color:#2dd4bf;">+' + fmtMoney(d.amount) + '</td>' +
+              '<td style="font-size:11.5px;color:#94a3b8;">' + (d.note || '') + '</td>' +
+              '<td class="center"><button type="button" class="btn-slate btn-del-div" data-id="' + d.id + '" style="padding:4px 7px;font-size:11px;color:#fb7185;">刪除</button></td>' +
+            '</tr>';
+          }).join('');
+        }
+
+        document.querySelectorAll('.btn-confirm-div').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            const idx = dividends.findIndex(x => x.id === id);
+            if (idx !== -1) {
+              dividends[idx].status = 'RECEIVED';
+              if (!dividends[idx].payDate) dividends[idx].payDate = todayISO;
+              saveData();
+              renderAll();
+              showStatus('✅ 已將 ' + dividends[idx].name + ' 股息 ' + fmtMoney(dividends[idx].amount) + ' 轉入「已領現金股息」帳本！', false);
+            }
+          });
+        });
+
+        document.querySelectorAll('.btn-del-div').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            dividends = dividends.filter(x => x.id !== id);
+            saveData();
+            renderAll();
+            showStatus('🗑️ 已移除該筆股息紀錄', false);
+          });
+        });
+      }
+
+      function renderCalendar() {
+        document.getElementById('cal-title').textContent = calYear + '年 ' + (calMonth + 1) + '月';
+        const grid = document.getElementById('cal-grid');
+        const firstDay = new Date(calYear, calMonth, 1).getDay();
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+        const snapMap = {};
+        snapshots.forEach(s => { snapMap[s.date] = s; });
+
+        let html = '';
+        for (let i = 0; i < firstDay; i++) html += '<div class="cal-cell empty"></div>';
+        for (let d = 1; d <= daysInMonth; d++) {
+          const mm = String(calMonth + 1).padStart(2, '0');
+          const dd = String(d).padStart(2, '0');
+          const dateStr = calYear + '-' + mm + '-' + dd;
+          const snap = snapMap[dateStr];
+          const isToday = dateStr === todayISO;
+          const isSel = dateStr === selectedDate;
+          let cls = 'cal-cell';
+          if (snap) cls += snap.pnl >= 0 ? ' has-data-up' : ' has-data-down';
+          if (isSel) cls += ' selected';
+
+          html += '<div class="' + cls + '" data-date="' + dateStr + '">' +
+            '<div class="cal-day-num"><span>' + d + '</span>' + (isToday ? '<span class="cal-today-dot"></span>' : '') + '</div>';
+          if (snap) {
+            html += '<div>' +
+              '<div class="cal-cell-val">' + (snap.totalValue / 10000).toFixed(1) + '萬</div>' +
+              '<div class="cal-cell-pnl ' + pnlClass(snap.pnl) + '">' + fmtCompact(snap.pnl) + '</div>' +
+            '</div>';
+          } else {
+            html += '<div style="font-size:9px;color:#334155;text-align:right;">+</div>';
+          }
+          html += '</div>';
+        }
+        grid.innerHTML = html;
+
+        document.querySelectorAll('.cal-cell[data-date]').forEach(cell => {
+          cell.addEventListener('click', function() {
+            selectedDate = this.getAttribute('data-date');
+            renderCalendar();
+            openDayModal(selectedDate);
+          });
+        });
+      }
+
+      let tradeGroupFilter = '全部';
+      let tradeStockFilter = '全部';
+
+      function syncTradeStockOptions() {
+        const stockSel = document.getElementById('trade-filter-stock');
+        if (!stockSel) return;
+        const pool = tradeGroupFilter === '全部' ? trades : trades.filter(t => t.group === tradeGroupFilter);
+        const seen = new Map();
+        pool.forEach(t => {
+          const key = t.code + '|' + t.name;
+          if (!seen.has(key)) seen.set(key, { code: t.code, name: t.name });
+        });
+        const list = Array.from(seen.values()).sort((a, b) => a.code.localeCompare(b.code));
+        let html = '<option value="全部">全部個股 (' + list.length + '檔)</option>';
+        list.forEach(it => {
+          const label = it.code + ' ' + it.name;
+          html += '<option value="' + it.code + '">' + label + '</option>';
+        });
+        stockSel.innerHTML = html;
+        if (tradeStockFilter !== '全部' && Array.from(seen.values()).some(x => x.code === tradeStockFilter)) {
+          stockSel.value = tradeStockFilter;
+        } else {
+          tradeStockFilter = '全部';
+          stockSel.value = '全部';
+        }
+      }
+
+      function renderTradesTable() {
+        syncTradeStockOptions();
+        const tbody = document.getElementById('trades-tbody');
+        const avgBody = document.getElementById('stock-avg-tbody');
+        const sumEl = document.getElementById('trade-filter-summary');
+
+        const filteredTrades = trades.filter(t => {
+          if (tradeGroupFilter !== '全部' && t.group !== tradeGroupFilter) return false;
+          if (tradeStockFilter !== '全部' && t.code !== tradeStockFilter) return false;
+          return true;
+        });
+
+        const filteredRealizedSum = filteredTrades
+          .filter(t => t.side === 'SELL')
+          .reduce((acc, t) => acc + (Number(t.realizedPnl) || 0), 0);
+
+        if (sumEl) {
+          const scopeText = (tradeGroupFilter === '全部' ? '全部部隊' : tradeGroupFilter) +
+            ' ≫ ' +
+            (tradeStockFilter === '全部' ? '全部個股' : tradeStockFilter);
+          sumEl.innerHTML = scopeText + '：已實現 <span class="' + pnlClass(filteredRealizedSum) + '">' + fmtSigned(filteredRealizedSum) + '</span> (' + filteredTrades.length + ' 筆)';
+        }
+
+        if (avgBody) {
+          const map = {};
+          filteredTrades.filter(t => t.side === 'SELL').forEach(t => {
+            const key = t.code + '|' + t.name + '|' + t.group;
+            if (!map[key]) map[key] = { code: t.code, name: t.name, group: t.group, count: 0, totalPnl: 0 };
+            map[key].count += 1;
+            map[key].totalPnl += (Number(t.realizedPnl) || 0);
+          });
+          const arr = Object.values(map).sort((a, b) => b.totalPnl - a.totalPnl);
+          if (!arr.length) {
+            avgBody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:16px;color:#64748b;">此篩選條件下無已實現損益紀錄</td></tr>';
+          } else {
+            avgBody.innerHTML = arr.map(item => {
+              const avgPnl = item.count > 0 ? Math.round(item.totalPnl / item.count) : 0;
+              const bClass = item.group === '核心地基' ? 'badge-core' : (item.group === '加速器' ? 'badge-acc' : 'badge-strike');
+              return '<tr>' +
+                '<td><div style="font-weight:700;">' + item.name + '</div><div style="margin-top:2px;"><span style="color:#94a3b8;font-size:11px;margin-right:5px;">' + item.code + '</span><span class="badge ' + bClass + '" style="font-size:10px;padding:1px 5px;">' + item.group + '</span></div></td>' +
+                '<td class="num">' + item.count + ' 筆</td>' +
+                '<td class="num ' + pnlClass(item.totalPnl) + '" style="font-weight:700;">' + fmtSigned(item.totalPnl) + '</td>' +
+                '<td class="num ' + pnlClass(avgPnl) + '" style="font-weight:700;">' + fmtSigned(avgPnl) + '</td>' +
+              '</tr>';
+            }).join('');
+          }
+        }
+
+        document.getElementById('tab-trades-label').textContent = '🧾 買賣交割明細 (' + filteredTrades.length + '/' + trades.length + ')';
+        if (!filteredTrades.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:#64748b;">此篩選條件下尚無交割紀錄</td></tr>';
+          return;
+        }
+        const sortedTrades = [...filteredTrades].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+        tbody.innerHTML = sortedTrades.map(t => {
+          const isBuy = t.side === 'BUY';
+          const sideBadge = isBuy ? '<span class="badge badge-buy">買進</span>' : '<span class="badge badge-sell">賣出</span>';
+          const bClass = t.group === '核心地基' ? 'badge-core' : (t.group === '加速器' ? 'badge-acc' : 'badge-strike');
+          const realizedHtml = isBuy
+            ? '<span style="color:#64748b;">--</span>'
+            : '<span class="' + pnlClass(t.realizedPnl) + '" style="font-weight:700;">' + fmtSigned(t.realizedPnl) + '</span>';
+          return '<tr>' +
+            '<td><div style="font-weight:700;">' + t.date + '</div><div style="margin-top:2px;">' + sideBadge + '</div></td>' +
+            '<td><div style="font-weight:700;">' + t.name + '</div><div style="margin-top:2px;"><span style="color:#94a3b8;font-size:11px;margin-right:5px;">' + t.code + '</span><span class="badge ' + bClass + '" style="font-size:10px;padding:1px 5px;">' + t.group + '</span></div></td>' +
+            '<td class="num">' + Number(t.shares).toLocaleString('en-US') + '</td>' +
+            '<td class="num">' + Number(t.price).toFixed(2) + '</td>' +
+            '<td class="num" style="font-size:11.5px;color:#94a3b8;">手續費 ' + fmtMoney(t.fee) + (t.tax > 0 ? ('<br>證交稅 ' + fmtMoney(t.tax)) : '') + '</td>' +
+            '<td class="num" style="font-weight:700;">' + fmtMoney(t.netAmount) + '</td>' +
+            '<td class="num">' + realizedHtml + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderAll() {
+        const groups = [
+          { name: '核心地基', color: '#38bdf8', badgeClass: 'badge-core' },
+          { name: '加速器', color: '#a855f7', badgeClass: 'badge-acc' },
+          { name: '突擊個股', color: '#f59e0b', badgeClass: 'badge-strike' }
+        ];
+
+        const receivedList = dividends.filter(d => d.status === 'RECEIVED');
+        const upcomingList = dividends.filter(d => d.status === 'UPCOMING').sort((a, b) => (a.payDate || '').localeCompare(b.payDate || ''));
+
+        const ytdDivTotal = receivedList.reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
+        const ytdRealizedTotal = trades.filter(t => t.side === 'SELL').reduce((acc, t) => acc + (Number(t.realizedPnl) || 0), 0);
+        const ytdTotalPocket = ytdDivTotal + ytdRealizedTotal;
+
+        // 依 12 個月攤算月平均（亦顯示有紀錄月份平均）
+        const monthlyAvgDiv = Math.round(ytdDivTotal / 12);
+        const monthlyAvgRealized = Math.round(ytdRealizedTotal / 12);
+        const monthlyAvgPocket = Math.round(ytdTotalPocket / 12);
+
+        let grandCost = 0, grandVal = 0, grandPnl = 0, grandExitCost = 0;
+        const stats = groups.map(g => {
+          const list = holdings.filter(h => h.group === g.name);
+          const gDiv = receivedList.filter(d => d.group === g.name).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+          let cost = 0, val = 0, pnl = 0;
+          list.forEach(h => {
+            const m = calcHoldingMetrics(h);
+            cost += m.cost;
+            val += m.val;
+            pnl += m.pnl;
+            grandExitCost += m.estExitCost;
+          });
+          const adjCost = Math.max(0, cost - gDiv);
+          const pct = cost > 0 ? (pnl / cost) * 100 : 0;
+          grandCost += cost;
+          grandVal += val;
+          grandPnl += pnl;
+          return { ...g, count: list.length, cost, adjCost, gDiv, val, pnl, pct };
+        });
+
+        const grandPct = grandCost > 0 ? (grandPnl / grandCost) * 100 : 0;
+        const grandAdjCost = Math.max(0, grandCost - ytdDivTotal);
+
+        // 上半部核心戰情 KPI
+        document.getElementById('kpi-cost').textContent = fmtMoney(grandCost);
+        document.getElementById('kpi-after-div-cost').textContent = '股息降本後：' + fmtMoney(grandAdjCost);
+        document.getElementById('kpi-val').textContent = fmtMoney(grandVal);
+        document.getElementById('kpi-fee-note').textContent = pnlMode === 'broker'
+          ? ('已預扣賣出稅費約 -' + fmtMoney(grandExitCost))
+          : ('未扣賣出稅費 (預估稅費約 ' + fmtMoney(grandExitCost) + ')');
+
+        document.getElementById('kpi-pnl-label').textContent = pnlMode === 'broker' ? '當時未實現損益' : '純價差未實現損益';
+        const kpiPnl = document.getElementById('kpi-pnl');
+        kpiPnl.textContent = fmtSigned(grandPnl);
+        kpiPnl.className = 'kpi-val ' + pnlClass(grandPnl);
+        document.getElementById('kpi-pct').textContent = (grandPct > 0 ? '+' : '') + grandPct.toFixed(2) + '%';
+
+        document.getElementById('kpi-ytd-div').textContent = fmtMoney(ytdDivTotal);
+        document.getElementById('kpi-monthly-avg-div').textContent = '12月攤算月均：' + fmtMoney(monthlyAvgDiv) + '/月';
+
+        // 資金水位與已實現現金流橫幅
+        const cashVal = Number(capital.cashAvailable) || 0;
+        const settleVal = Number(capital.pendingSettle) || 0;
+        const afterSettle = cashVal + settleVal;
+        document.getElementById('cap-initial').textContent = fmtMoney(capital.initialCost2026);
+        document.getElementById('cap-cash').textContent = fmtMoney(cashVal);
+        document.getElementById('cap-after-settle').textContent = '扣待交割後：' + fmtSigned(afterSettle);
+        document.getElementById('settle-summary-note').textContent = capital.settleNote || ('可用 ' + fmtMoney(cashVal) + ' · 待交割 ' + fmtSigned(settleVal));
+
+        const elReal = document.getElementById('cap-realized');
+        elReal.textContent = fmtSigned(ytdRealizedTotal);
+        elReal.className = 'kpi-val ' + pnlClass(ytdRealizedTotal);
+        document.getElementById('cap-realized-avg').textContent = '月平均已實現：' + fmtSigned(monthlyAvgRealized) + '/月';
+
+        const elPocket = document.getElementById('cap-total-pocket');
+        elPocket.textContent = fmtSigned(ytdTotalPocket);
+        elPocket.className = 'kpi-val ' + pnlClass(ytdTotalPocket);
+        document.getElementById('cap-pocket-avg').textContent = '月均現金落袋：' + fmtSigned(monthlyAvgPocket) + '/月';
+
+        document.getElementById('tab-holdings-label').textContent = '📋 庫存與KD趨勢 (' + holdings.length + ')';
+
+        renderPieChart(stats, grandVal);
+        renderNextMonthDividendsBox(upcomingList);
+
+        // 三大部隊總結表（含股息降本後成本）
+        document.getElementById('summary-tbody').innerHTML = stats.map(s => {
+          const ratio = grandVal > 0 ? (s.val / grandVal) * 100 : 0;
+          return '<tr>' +
+            '<td><span class="badge ' + s.badgeClass + '">' + s.name + '</span><div style="font-size:11px;color:#64748b;margin-top:2px;">' + s.count + ' 檔</div></td>' +
+            '<td class="num" style="color:#cbd5e1;">' + fmtMoney(s.cost) + '</td>' +
+            '<td class="num" style="color:#2dd4bf;font-weight:600;">' + fmtMoney(s.adjCost) + '<div style="font-size:10px;color:#64748b;">息-' + fmtCompact(s.gDiv) + '</div></td>' +
+            '<td class="num" style="font-weight:700;">' + fmtMoney(s.val) + '</td>' +
+            '<td class="num ' + pnlClass(s.pnl) + '" style="font-weight:700;">' + fmtSigned(s.pnl) + '</td>' +
+            '<td class="num ' + pnlClass(s.pct) + '">' + (s.pct > 0 ? '+' : '') + s.pct.toFixed(2) + '%</td>' +
+            '<td class="num" style="font-weight:700;">' + ratio.toFixed(1) + '%</td>' +
+          '</tr>';
+        }).join('');
+
+        document.getElementById('summary-tfoot').innerHTML = '<tr>' +
+          '<td>合計總戰力</td>' +
+          '<td class="num">' + fmtMoney(grandCost) + '</td>' +
+          '<td class="num" style="color:#2dd4bf;">' + fmtMoney(grandAdjCost) + '</td>' +
+          '<td class="num">' + fmtMoney(grandVal) + '</td>' +
+          '<td class="num ' + pnlClass(grandPnl) + '">' + fmtSigned(grandPnl) + '</td>' +
+          '<td class="num ' + pnlClass(grandPct) + '">' + (grandPct > 0 ? '+' : '') + grandPct.toFixed(2) + '%</td>' +
+          '<td class="num">100.0%</td>' +
+        '</tr>';
+
+        // 庫存明細
+        const hBody = document.getElementById('holdings-tbody');
+        const filtered = currentFilter === '全部' ? holdings : holdings.filter(h => h.group === currentFilter);
+        hBody.innerHTML = filtered.map(h => {
+          const m = calcHoldingMetrics(h);
+          const bClass = h.group === '核心地基' ? 'badge-core' : (h.group === '加速器' ? 'badge-acc' : 'badge-strike');
+          const kStr = (h.kVal !== undefined && h.kVal !== null) ? Number(h.kVal).toFixed(1) : '--';
+          const dStr = (h.dVal !== undefined && h.dVal !== null) ? Number(h.dVal).toFixed(1) : '--';
+          const kNum = Number(h.kVal) || 50;
+          const kZoneClass = kNum >= 80 ? 'kd-zone-hot' : (kNum <= 25 ? 'kd-zone-cold' : 'kd-zone-mid');
+
+          let trendHtml = '<span class="trend-pill trend-flat">▶ 盤整</span>';
+          if (h.trend === 'up') trendHtml = '<span class="trend-pill trend-up">▲ 向上</span>';
+          else if (h.trend === 'down') trendHtml = '<span class="trend-pill trend-down">▼ 向下</span>';
+
+          const isOk = h.synced !== false;
+          const dotHtml = '<span class="sync-dot ' + (isOk ? 'sync-ok' : 'sync-warn') + '"></span>';
+          const inputCls = isOk ? 'price-input' : 'price-input unverified';
+
+          return '<tr>' +
+            '<td><div style="font-weight:700;">' + h.name + '</div><div style="margin-top:2px;"><span style="color:#94a3b8;font-size:11px;margin-right:5px;">' + h.code + '</span><span class="badge ' + bClass + '" style="font-size:10px;padding:1px 5px;">' + h.group + '</span></div></td>' +
+            '<td class="num">' + Number(h.shares).toLocaleString('en-US') + '</td>' +
+            '<td class="num" style="color:#cbd5e1;">' + Number(h.avgCost).toFixed(2) + '</td>' +
+            '<td class="num">' + dotHtml + '<input type="number" step="0.01" class="' + inputCls + '" data-id="' + h.id + '" value="' + h.currentPrice + '" /></td>' +
+            '<td class="center"><div class="kd-box"><span class="' + kZoneClass + '">K ' + kStr + '</span><br><span style="color:#94a3b8;">D ' + dStr + '</span></div></td>' +
+            '<td class="center">' + trendHtml + (h.trendNote ? '<div style="font-size:10px;color:#64748b;margin-top:2px;white-space:nowrap;">' + h.trendNote + '</div>' : '') + '</td>' +
+            '<td class="num"><div style="font-weight:700;">' + fmtMoney(m.val) + '</div><div class="' + pnlClass(m.pnl) + '" style="font-size:11px;">' + fmtSigned(m.pnl) + ' (' + (m.pct > 0 ? '+' : '') + m.pct.toFixed(1) + '%)</div></td>' +
+            '<td class="center"><button type="button" class="btn-slate btn-edit" data-id="' + h.id + '" style="padding:4px 8px;font-size:11px;">編輯</button></td>' +
+          '</tr>';
+        }).join('');
+
+        document.querySelectorAll('.price-input').forEach(inp => {
+          inp.addEventListener('change', function() {
+            const id = this.getAttribute('data-id');
+            const v = parseFloat(this.value);
+            if (!isNaN(v) && v >= 0) {
+              const idx = holdings.findIndex(x => x.id === id);
+              if (idx !== -1) {
+                holdings[idx].currentPrice = v;
+                holdings[idx].synced = true;
+                saveData();
+                renderAll();
+              }
+            }
+          });
+        });
+
+        document.querySelectorAll('.btn-edit').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const item = holdings.find(x => x.id === this.getAttribute('data-id'));
+            if (item) openStockModal(item);
+          });
+        });
+
+
+        // 計算每日總財產（僅現值＋現金）與年度總財產損益（現值＋現金 − 今年投入本金）
+        const totalWealth = Math.round(grandVal + cashVal);
+        const initCap = Number(capital.initialCost2026) || 0;
+        const sortedSnaps = [...snapshots].sort((a, b) => b.date.localeCompare(a.date));
+        const yearEndSnap = sortedSnaps.find(s => String(s.date).startsWith('2026-12-31'));
+        const calcBaseWealth = yearEndSnap ? Math.round((yearEndSnap.totalValue || 0) + cashVal) : totalWealth;
+        const totalWealthPnl = calcBaseWealth - initCap;
+        const prevWealth = sortedSnaps.length > 0 ? Math.round((sortedSnaps[0].totalValue || 0) + cashVal) : totalWealth;
+        const dailyWealthDiff = totalWealth - prevWealth;
+        const pnlLabelEl = document.getElementById('total-wealth-pnl-label');
+        if (pnlLabelEl) {
+          pnlLabelEl.textContent = yearEndSnap
+            ? '今年總財產損益（12/31現值＋現金 − 今年本金）：'
+            : '今年總財產損益（現值＋現金 − 今年本金）：';
+        }
+
+        const elWVal = document.getElementById('total-wealth-val');
+        const elWPnl = document.getElementById('total-wealth-pnl');
+        const elWDiff = document.getElementById('daily-wealth-diff');
+        if (elWVal) elWVal.textContent = fmtMoney(totalWealth);
+        if (elWPnl) {
+          elWPnl.textContent = fmtSigned(totalWealthPnl);
+          elWPnl.className = pnlClass(totalWealthPnl);
+        }
+        if (elWDiff) {
+          elWDiff.textContent = fmtSigned(dailyWealthDiff);
+          elWDiff.className = pnlClass(dailyWealthDiff);
+        }
+
+        renderWeeklyNetChart();
+        renderMonthlyCashflowChart();
+        renderDividendsTables();
+        renderTradesTable();
+        renderCalendar();
+
+        // 三大部隊每日損益紀錄列表
+        const histEl = document.getElementById('history-list');
+        const sortedDesc = [...snapshots].sort((a, b) => b.date.localeCompare(a.date));
+        histEl.innerHTML = sortedDesc.map((s, idx) => {
+          const prev = sortedDesc[idx + 1];
+          const diff = (s.dailyPnl !== undefined && s.dailyPnl !== null) ? s.dailyPnl : (prev ? s.pnl - prev.pnl : 0);
+          return '<div class="snap-item" data-date="' + s.date + '">' +
+            '<div>' +
+              '<div style="font-weight:700;font-size:14px;">' + s.date + ' <span style="font-size:11px;color:#94a3b8;font-weight:400;">' + (s.note || '') + '</span></div>' +
+              '<div style="font-size:11.5px;color:#cbd5e1;margin-top:3px;">核心 ' + fmtCompact(s.coreVal || 0) + ' · 加速器 ' + fmtCompact(s.accVal || 0) + ' · 突擊 ' + fmtCompact(s.strikeVal || 0) + '</div>' +
+            '</div>' +
+            '<div style="text-align:right;">' +
+              '<div style="font-weight:700;font-size:14px;">現值 ' + fmtMoney(s.totalValue) + '</div>' +
+              '<div class="' + pnlClass(diff) + '" style="font-size:11.5px;font-weight:700;margin-top:2px;">單日損益：' + fmtSigned(diff) + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        document.querySelectorAll('.snap-item[data-date]').forEach(row => {
+          row.addEventListener('click', function() {
+            openDayModal(this.getAttribute('data-date'));
+          });
+        });
+      }
+
+      // 資金水位彈窗
+      document.getElementById('btn-edit-capital').addEventListener('click', function() {
+        document.getElementById('c-initial').value = capital.initialCost2026;
+        document.getElementById('c-cash').value = capital.cashAvailable;
+        document.getElementById('c-settle').value = capital.pendingSettle;
+        document.getElementById('c-settle-note').value = capital.settleNote || '';
+        document.getElementById('cap-modal').classList.add('open');
+      });
+      document.getElementById('btn-close-cap').addEventListener('click', () => document.getElementById('cap-modal').classList.remove('open'));
+      document.getElementById('cap-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        capital.initialCost2026 = Math.round(Number(document.getElementById('c-initial').value) || 0);
+        capital.cashAvailable = Math.round(Number(document.getElementById('c-cash').value) || 0);
+        capital.pendingSettle = Math.round(Number(document.getElementById('c-settle').value) || 0);
+        capital.settleNote = document.getElementById('c-settle-note').value.trim();
+        saveData();
+        renderAll();
+        document.getElementById('cap-modal').classList.remove('open');
+        showStatus('✅ 已更新今年本金與可動用現金水位', false);
+      });
+
+      // 股息記帳彈窗
+      function openDivModal(statusMode) {
+        divModalStatus = statusMode || 'UPCOMING';
+        updateDivModalUI();
+        const sel = document.getElementById('div-select-stock');
+        let opts = holdings.map(h => '<option value="' + h.id + '">' + h.code + ' ' + h.name + ' (持股 ' + h.shares.toLocaleString('en-US') + ' 股)</option>').join('');
+        opts += '<option value="__CUSTOM__">➕ 其他已出清或自訂標的</option>';
+        sel.innerHTML = opts;
+        document.getElementById('div-ex-date').value = todayISO;
+        document.getElementById('div-pay-date').value = todayISO;
+        document.getElementById('div-per-share').value = '';
+        document.getElementById('div-amount').value = '';
+        document.getElementById('div-note').value = '';
+        onDivStockChange();
+        document.getElementById('div-modal').classList.add('open');
+      }
+      function closeDivModal() { document.getElementById('div-modal').classList.remove('open'); }
+      function updateDivModalUI() {
+        const bUp = document.getElementById('div-btn-upcoming');
+        const bRec = document.getElementById('div-btn-received');
+        const exWrap = document.getElementById('div-ex-date-wrap');
+        const payLabel = document.getElementById('div-pay-date-label');
+        const subBtn = document.getElementById('div-submit-btn');
+        if (divModalStatus === 'UPCOMING') {
+          bUp.className = 'side-btn active-amber'; bRec.className = 'side-btn';
+          exWrap.style.display = 'block'; payLabel.textContent = '預計發放日（匯款日）';
+          subBtn.className = 'btn-amber'; subBtn.textContent = '儲存預計配息公告';
+        } else {
+          bUp.className = 'side-btn'; bRec.className = 'side-btn active-teal';
+          exWrap.style.display = 'none'; payLabel.textContent = '實際入帳日期';
+          subBtn.className = 'btn-teal'; subBtn.textContent = '儲存已領股息紀錄';
+        }
+        recalcDivPreview();
+      }
+      function onDivStockChange() {
+        const val = document.getElementById('div-select-stock').value;
+        const isCustom = val === '__CUSTOM__';
+        document.getElementById('div-custom-code-wrap').style.display = isCustom ? 'block' : 'none';
+        document.getElementById('div-custom-name-wrap').style.display = isCustom ? 'block' : 'none';
+        if (!isCustom) {
+          const item = holdings.find(h => h.id === val);
+          if (item) { document.getElementById('div-group').value = item.group; document.getElementById('div-shares').value = item.shares; }
+        } else { document.getElementById('div-shares').value = ''; }
+        recalcDivPreview();
+      }
+      function recalcDivPreview() {
+        const shares = Number(document.getElementById('div-shares').value) || 0;
+        const perShare = Number(document.getElementById('div-per-share').value) || 0;
+        const amtInput = document.getElementById('div-amount');
+        if (shares > 0 && perShare > 0) amtInput.value = Math.round(shares * perShare);
+        const finalAmt = Number(amtInput.value) || 0;
+        const payDt = document.getElementById('div-pay-date').value || '--';
+        document.getElementById('div-preview').innerHTML = finalAmt > 0
+          ? ((divModalStatus === 'UPCOMING' ? '📢 預計於 ' : '💵 將於 ') + '<strong>' + payDt + '</strong> 登錄股息 <strong>' + fmtMoney(finalAmt) + '</strong>')
+          : '輸入每股配息金額後，系統將自動計算預計入帳總金額。';
+      }
+
+      // 買賣記帳彈窗
+      function openTradeModal(defaultSide) {
+        tradeSide = defaultSide || 'BUY';
+        updateTradeSideUI();
+        const sel = document.getElementById('t-select-stock');
+        let opts = holdings.map(h => '<option value="' + h.id + '">' + h.code + ' ' + h.name + ' (現有 ' + h.shares.toLocaleString('en-US') + '股 / 均價 ' + h.avgCost.toFixed(2) + ')</option>').join('');
+        opts += '<option value="__NEW__">➕ 建倉全新標的（手動輸入代號名稱）</option>';
+        sel.innerHTML = opts;
+        document.getElementById('t-date').value = todayISO;
+        document.getElementById('t-shares').value = '';
+        document.getElementById('t-price').value = '';
+        document.getElementById('t-discount').value = '0.228';
+        onTradeStockChange();
+        document.getElementById('trade-modal').classList.add('open');
+      }
+      function closeTradeModal() { document.getElementById('trade-modal').classList.remove('open'); }
+      function updateTradeSideUI() {
+        const bBuy = document.getElementById('t-btn-buy');
+        const bSell = document.getElementById('t-btn-sell');
+        const subBtn = document.getElementById('t-submit-btn');
+        if (tradeSide === 'BUY') {
+          bBuy.className = 'side-btn active-buy'; bSell.className = 'side-btn';
+          subBtn.className = 'btn-rose'; subBtn.textContent = '確認買進並更新均價';
+        } else {
+          bBuy.className = 'side-btn'; bSell.className = 'side-btn active-sell';
+          subBtn.className = 'btn-emerald'; subBtn.textContent = '確認賣出並結算損益';
+        }
+        updateTradePreview();
+      }
+      function onTradeStockChange() {
+        const val = document.getElementById('t-select-stock').value;
+        const isNew = val === '__NEW__';
+        document.getElementById('t-new-code-wrap').style.display = isNew ? 'block' : 'none';
+        document.getElementById('t-new-name-wrap').style.display = isNew ? 'block' : 'none';
+        if (!isNew) {
+          const item = holdings.find(h => h.id === val);
+          if (item) {
+            document.getElementById('t-group').value = item.group;
+            document.getElementById('t-tax-rate').value = isEtfCode(item.code) ? '0.001' : '0.003';
+            if (!document.getElementById('t-price').value) document.getElementById('t-price').value = item.currentPrice;
+          }
+        }
+        updateTradePreview();
+      }
+      function updateTradePreview() {
+        const box = document.getElementById('trade-preview');
+        const selVal = document.getElementById('t-select-stock').value;
+        const shares = Math.floor(Number(document.getElementById('t-shares').value) || 0);
+        const price = Number(document.getElementById('t-price').value) || 0;
+        const discount = Number(document.getElementById('t-discount').value) || 0.228;
+        const taxRate = Number(document.getElementById('t-tax-rate').value) || 0.003;
+        if (shares <= 0 || price <= 0) {
+          box.innerHTML = '請輸入成交股數與單價，系統將自動依<strong>元大 2.28 折</strong>（零股低消 $1 / 整張低消 $20）試算交割金額與更新後均價。';
+          return;
+        }
+        const calc = calcYuantaFees(tradeSide, shares, price, discount, taxRate);
+        const feeRuleNote = shares < 1000 ? '零股低消$1' : '整張低消$20';
+        const existing = selVal !== '__NEW__' ? holdings.find(h => h.id === selVal) : null;
+        if (tradeSide === 'BUY') {
+          let newShares = shares, newAvg = calc.netAmount / shares;
+          if (existing) {
+            newShares = existing.shares + shares;
+            newAvg = (existing.shares * existing.avgCost + calc.netAmount) / newShares;
+          }
+          box.innerHTML = '<div>成交價金：<strong>' + fmtMoney(calc.gross) + '</strong> ＋ 手續費 <strong>' + fmtMoney(calc.fee) + '</strong> (' + feeRuleNote + ')</div>' +
+            '<div>實際交割支出：<strong class="text-up">' + fmtMoney(calc.netAmount) + '</strong></div>' +
+            '<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #334155;">更新後庫存：<strong>' + newShares.toLocaleString('en-US') + ' 股</strong> · 新均價：<strong style="color:#38bdf8;">' + newAvg.toFixed(2) + ' 元</strong></div>';
+        } else {
+          if (!existing) { box.innerHTML = '<span class="text-up">⚠️ 賣出模式請選擇現有持股</span>'; return; }
+          if (shares > existing.shares) { box.innerHTML = '<span class="text-up">⚠️ 賣出股數超過現有庫存</span>'; return; }
+          const sellCostBasis = Math.round(shares * existing.avgCost);
+          const realizedPnl = calc.netAmount - sellCostBasis;
+          box.innerHTML = '<div>成交價金：<strong>' + fmtMoney(calc.gross) + '</strong> － 手續費 <strong>' + fmtMoney(calc.fee) + '</strong> － 證交稅 <strong>' + fmtMoney(calc.tax) + '</strong></div>' +
+            '<div>實際入帳：<strong>' + fmtMoney(calc.netAmount) + '</strong>（對應成本 ' + fmtMoney(sellCostBasis) + '）</div>' +
+            '<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #334155;">本筆已實現損益：<strong class="' + pnlClass(realizedPnl) + '">' + fmtSigned(realizedPnl) + '</strong> · 剩餘 <strong>' + (existing.shares - shares).toLocaleString('en-US') + ' 股</strong></div>';
+        }
+      }
+
+      async function syncPricesAndKD(kdOnly) {
+        const btn1 = document.getElementById('btn-sync');
+        const btn2 = document.getElementById('btn-sync-kd-only');
+        btn1.disabled = true; btn2.disabled = true;
+        showStatus('正在連線查詢最新收盤價與 9,3,3 KD...', false);
+        const priceMap = {};
+        if (!kdOnly) {
+          try {
+            const r1 = await fetch('https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL');
+            if (r1.ok) {
+              const d1 = await r1.json();
+              if (Array.isArray(d1)) d1.forEach(it => { if (it.Code && it.ClosingPrice) { const p = parseFloat(it.ClosingPrice); if (!isNaN(p) && p > 0) priceMap[it.Code.trim().toUpperCase()] = p; } });
+            }
+          } catch (e) {}
+          try {
+            const r2 = await fetch('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes');
+            if (r2.ok) {
+              const d2 = await r2.json();
+              if (Array.isArray(d2)) d2.forEach(it => { const code = it.SecuritiesCompanyCode || it.Code; const close = it.Close || it.ClosingPrice; if (code && close) { const p = parseFloat(close); if (!isNaN(p) && p > 0) priceMap[code.trim().toUpperCase()] = p; } });
+            }
+          } catch (e) {}
+        }
+        let okCount = 0;
+        const missing = [];
+        holdings.forEach(h => {
+          if (!kdOnly && priceMap[h.code]) {
+            h.currentPrice = priceMap[h.code];
+            h.synced = true;
+            okCount++;
+          } else if (!kdOnly) {
+            h.synced = false;
+            missing.push(h.name);
+          }
+        });
+        saveData(); renderAll();
+        btn1.disabled = false; btn2.disabled = false;
+        if (!kdOnly) {
+          showStatus(okCount > 0 ? ('✅ 已更新 ' + okCount + '/' + holdings.length + ' 檔收盤價' + (missing.length ? ('（未更新：' + missing.join('、') + '）') : '')) : '⚠️ 目前網路環境限制外部報價連線，已保留 12/7 精準基準價', okCount === 0);
+        } else {
+          showStatus('ℹ️ 目前網路環境限制K線連線，已保留現有 9,3,3 KD 數值', true);
+        }
+      }
+
+      function takeTodaySnapshot() {
+        const totals = getCurrentPortfolioTotals();
+        const prevSorted = snapshots.filter(s => s.date < todayISO).sort((a, b) => b.date.localeCompare(a.date));
+        const dailyPnl = prevSorted.length > 0 ? (totals.pnl - prevSorted[0].pnl) : 0;
+        const snap = {
+          date: todayISO,
+          totalCost: totals.grandCost,
+          totalValue: totals.grandVal,
+          coreVal: totals.gVals['核心地基'],
+          accVal: totals.gVals['加速器'],
+          strikeVal: totals.gVals['突擊個股'],
+          pnl: totals.pnl,
+          dailyPnl: dailyPnl,
+          pnlPct: totals.pnlPct,
+          note: (pnlMode === 'broker' ? '元大帳面' : '純價差') + ' · 每日快照'
+        };
+        snapshots = snapshots.filter(s => s.date !== todayISO);
+        snapshots.unshift(snap);
+        selectedDate = todayISO;
+        const p = todayISO.split('-');
+        calYear = Number(p[0]); calMonth = Number(p[1]) - 1;
+        saveData(); renderAll();
+        showStatus('💾 已寫入 ' + todayISO + ' 損益與三大部隊現值紀錄', false);
+      }
+
+      function openStockModal(item) {
+        document.getElementById('modal-title').textContent = item ? '編輯持股：' + item.name : '手動建倉持股';
+        document.getElementById('f-id').value = item ? item.id : '';
+        document.getElementById('f-code').value = item ? item.code : '';
+        document.getElementById('f-name').value = item ? item.name : '';
+        document.getElementById('f-group').value = item ? item.group : '突擊個股';
+        document.getElementById('f-market').value = item ? item.market : 'TW';
+        document.getElementById('f-shares').value = item ? item.shares : '';
+        document.getElementById('f-cost').value = item ? item.avgCost : '';
+        document.getElementById('f-price').value = item ? item.currentPrice : '';
+        document.getElementById('f-trend').value = item ? (item.trend || 'flat') : 'up';
+        document.getElementById('f-k').value = (item && item.kVal !== undefined) ? item.kVal : '';
+        document.getElementById('f-d').value = (item && item.dVal !== undefined) ? item.dVal : '';
+        document.getElementById('btn-del-stock').style.visibility = item ? 'visible' : 'hidden';
+        document.getElementById('stock-modal').classList.add('open');
+      }
+      function closeStockModal() { document.getElementById('stock-modal').classList.remove('open'); }
+
+      function openDayModal(dateStr) {
+        const existing = snapshots.find(s => s.date === dateStr);
+        const totals = getCurrentPortfolioTotals();
+        const prevSorted = snapshots.filter(s => s.date < dateStr).sort((a, b) => b.date.localeCompare(a.date));
+        const defaultDaily = existing && existing.dailyPnl !== undefined ? existing.dailyPnl : (prevSorted.length > 0 ? (totals.pnl - prevSorted[0].pnl) : 0);
+        document.getElementById('day-modal-title').textContent = '📅 ' + dateStr + ' 淨值與損益紀錄';
+        document.getElementById('d-date').value = dateStr;
+        document.getElementById('d-cost').value = existing ? existing.totalCost : totals.grandCost;
+        document.getElementById('d-val').value = existing ? existing.totalValue : totals.grandVal;
+        document.getElementById('d-pnl').value = existing ? existing.pnl : totals.pnl;
+        document.getElementById('d-daily-pnl').value = defaultDaily;
+        document.getElementById('d-core-val').value = existing && existing.coreVal ? existing.coreVal : totals.gVals['核心地基'];
+        document.getElementById('d-acc-val').value = existing && existing.accVal ? existing.accVal : totals.gVals['加速器'];
+        document.getElementById('d-strike-val').value = existing && existing.strikeVal ? existing.strikeVal : totals.gVals['突擊個股'];
+        document.getElementById('d-pct').value = existing ? existing.pnlPct : totals.pnlPct;
+        document.getElementById('d-note').value = existing ? (existing.note || '') : '';
+        document.getElementById('btn-del-day').style.visibility = existing ? 'visible' : 'hidden';
+        document.getElementById('day-modal').classList.add('open');
+      }
+      function closeDayModal() { document.getElementById('day-modal').classList.remove('open'); }
+      function recalcDayModal() {
+        const cost = Number(document.getElementById('d-cost').value) || 0;
+        const val = Number(document.getElementById('d-val').value) || 0;
+        const pnl = val - cost;
+        document.getElementById('d-pnl').value = Math.round(pnl);
+        document.getElementById('d-pct').value = cost > 0 ? ((pnl / cost) * 100).toFixed(2) : '0.00';
+      }
+
+      loadData();
+      renderAll();
+
+
+      const tfGroup = document.getElementById('trade-filter-group');
+      const tfStock = document.getElementById('trade-filter-stock');
+      const tfReset = document.getElementById('trade-filter-reset');
+
+      if (tfGroup) {
+        tfGroup.addEventListener('change', function() {
+          tradeGroupFilter = this.value || '全部';
+          tradeStockFilter = '全部';
+          renderTradesTable();
+        });
+      }
+      if (tfStock) {
+        tfStock.addEventListener('change', function() {
+          tradeStockFilter = this.value || '全部';
+          renderTradesTable();
+        });
+      }
+      if (tfReset) {
+        tfReset.addEventListener('click', function() {
+          tradeGroupFilter = '全部';
+          tradeStockFilter = '全部';
+          if (tfGroup) tfGroup.value = '全部';
+          renderTradesTable();
+        });
+      }
+
+            // 月度折線圖切換
+      document.querySelectorAll('.seg-btn[data-mtype]').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.seg-btn[data-mtype]').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          monthlyChartType = this.getAttribute('data-mtype');
+          renderMonthlyCashflowChart();
+        });
+      });
+
+      document.getElementById('btn-mode-broker').addEventListener('click', function() {
+        pnlMode = 'broker'; this.classList.add('active');
+        document.getElementById('btn-mode-raw').classList.remove('active');
+        document.getElementById('pnl-mode-desc').textContent = '元大帳面口徑（已預扣賣出 2.28 折手續費＋證交稅）';
+        renderAll();
+      });
+      document.getElementById('btn-mode-raw').addEventListener('click', function() {
+        pnlMode = 'raw'; this.classList.add('active');
+        document.getElementById('btn-mode-broker').classList.remove('active');
+        document.getElementById('pnl-mode-desc').textContent = '純價差口徑（現值減去總成本，未扣除賣出稅費）';
+        renderAll();
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+          this.classList.add('active');
+          document.getElementById('sec-' + this.getAttribute('data-tab')).classList.add('active');
+        });
+      });
+
+      document.querySelectorAll('.pill[data-group]').forEach(pill => {
+        pill.addEventListener('click', function() {
+          document.querySelectorAll('.pill[data-group]').forEach(p => p.classList.remove('active'));
+          this.classList.add('active');
+          currentFilter = this.getAttribute('data-group');
+          renderAll();
+        });
+      });
+
+      document.getElementById('cal-prev').addEventListener('click', () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); });
+      document.getElementById('cal-next').addEventListener('click', () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); });
+
+      document.getElementById('btn-open-div').addEventListener('click', () => openDivModal('UPCOMING'));
+      document.getElementById('btn-add-upcoming-div').addEventListener('click', () => openDivModal('UPCOMING'));
+      document.getElementById('btn-add-received-div').addEventListener('click', () => openDivModal('RECEIVED'));
+      document.getElementById('btn-close-div').addEventListener('click', closeDivModal);
+      document.getElementById('div-btn-upcoming').addEventListener('click', () => { divModalStatus = 'UPCOMING'; updateDivModalUI(); });
+      document.getElementById('div-btn-received').addEventListener('click', () => { divModalStatus = 'RECEIVED'; updateDivModalUI(); });
+      document.getElementById('div-select-stock').addEventListener('change', onDivStockChange);
+      document.getElementById('div-shares').addEventListener('input', recalcDivPreview);
+      document.getElementById('div-per-share').addEventListener('input', recalcDivPreview);
+      document.getElementById('div-amount').addEventListener('input', recalcDivPreview);
+      document.getElementById('div-pay-date').addEventListener('change', recalcDivPreview);
+
+      document.getElementById('div-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const selVal = document.getElementById('div-select-stock').value;
+        let code = '', name = '';
+        if (selVal === '__CUSTOM__') {
+          code = document.getElementById('div-custom-code').value.trim().toUpperCase();
+          name = document.getElementById('div-custom-name').value.trim();
+          if (!code || !name) { showStatus('⚠️ 請輸入自訂標的代號與名稱', true); return; }
+        } else {
+          const item = holdings.find(h => h.id === selVal);
+          if (!item) return;
+          code = item.code; name = item.name;
+        }
+        dividends.unshift({
+          id: 'DIV_' + Date.now(),
+          status: divModalStatus,
+          code, name,
+          group: document.getElementById('div-group').value,
+          shares: Math.floor(Number(document.getElementById('div-shares').value) || 0),
+          exDate: document.getElementById('div-ex-date').value || '',
+          payDate: document.getElementById('div-pay-date').value || todayISO,
+          perShare: Number(document.getElementById('div-per-share').value) || 0,
+          amount: Math.round(Number(document.getElementById('div-amount').value) || 0),
+          note: document.getElementById('div-note').value.trim()
+        });
+        saveData(); renderAll(); closeDivModal();
+        showStatus('✅ 已儲存股息紀錄', false);
+      });
+
+      document.getElementById('btn-open-trade').addEventListener('click', () => openTradeModal('BUY'));
+      document.getElementById('btn-open-trade-2').addEventListener('click', () => openTradeModal('BUY'));
+      document.getElementById('btn-open-trade-3').addEventListener('click', () => openTradeModal('BUY'));
+      document.getElementById('btn-close-trade').addEventListener('click', closeTradeModal);
+      document.getElementById('t-btn-buy').addEventListener('click', () => { tradeSide = 'BUY'; updateTradeSideUI(); });
+      document.getElementById('t-btn-sell').addEventListener('click', () => { tradeSide = 'SELL'; updateTradeSideUI(); });
+      document.getElementById('t-select-stock').addEventListener('change', onTradeStockChange);
+      document.getElementById('t-shares').addEventListener('input', updateTradePreview);
+      document.getElementById('t-price').addEventListener('input', updateTradePreview);
+      document.getElementById('t-discount').addEventListener('input', updateTradePreview);
+      document.getElementById('t-tax-rate').addEventListener('change', updateTradePreview);
+
+      document.getElementById('trade-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const selVal = document.getElementById('t-select-stock').value;
+        const group = document.getElementById('t-group').value;
+        const dt = document.getElementById('t-date').value;
+        const shares = Math.floor(Number(document.getElementById('t-shares').value) || 0);
+        const price = Number(document.getElementById('t-price').value) || 0;
+        const discount = Number(document.getElementById('t-discount').value) || 0.228;
+        const taxRate = Number(document.getElementById('t-tax-rate').value) || 0.003;
+        if (shares <= 0 || price <= 0) return;
+        const calc = calcYuantaFees(tradeSide, shares, price, discount, taxRate);
+
+        if (tradeSide === 'BUY') {
+          if (selVal === '__NEW__') {
+            const code = document.getElementById('t-new-code').value.trim().toUpperCase();
+            const name = document.getElementById('t-new-name').value.trim();
+            if (!code || !name) { showStatus('⚠️ 請輸入新標的代號與名稱', true); return; }
+            const newAvg = Number((calc.netAmount / shares).toFixed(2));
+            holdings.push({ id: code + '_' + Date.now(), code, name, group, shares, avgCost: newAvg, currentPrice: price, market: 'TW', kVal: 50, dVal: 50, trend: 'up', trendNote: '新進建倉', synced: true });
+            trades.unshift({ id: 'T_' + Date.now(), date: dt, side: 'BUY', code, name, group, shares, price, fee: calc.fee, tax: 0, netAmount: calc.netAmount, realizedPnl: 0 });
+          } else {
+            const idx = holdings.findIndex(h => h.id === selVal);
+            if (idx === -1) return;
+            const item = holdings[idx];
+            const newShares = item.shares + shares;
+            item.avgCost = Number(((item.shares * item.avgCost + calc.netAmount) / newShares).toFixed(2));
+            item.shares = newShares; item.currentPrice = price; item.synced = true;
+            trades.unshift({ id: 'T_' + Date.now(), date: dt, side: 'BUY', code: item.code, name: item.name, group: item.group, shares, price, fee: calc.fee, tax: 0, netAmount: calc.netAmount, realizedPnl: 0 });
+          }
+        } else {
+          const idx = holdings.findIndex(h => h.id === selVal);
+          if (idx === -1) return;
+          const item = holdings[idx];
+          if (shares > item.shares) { showStatus('⚠️ 賣出股數不可大於現有庫存', true); return; }
+          const sellCostBasis = Math.round(shares * item.avgCost);
+          const realizedPnl = calc.netAmount - sellCostBasis;
+          const remain = item.shares - shares;
+          trades.unshift({ id: 'T_' + Date.now(), date: dt, side: 'SELL', code: item.code, name: item.name, group: item.group, shares, price, fee: calc.fee, tax: calc.tax, netAmount: calc.netAmount, realizedPnl });
+          if (remain === 0) holdings.splice(idx, 1);
+          else { item.shares = remain; item.currentPrice = price; item.synced = true; }
+        }
+        saveData(); renderAll(); closeTradeModal();
+        showStatus('✅ 已更新庫存與交易明細', false);
+      });
+
+      document.getElementById('btn-sync').addEventListener('click', () => runAutoUpdatePipeline(true));
+      document.getElementById('btn-sync-kd-only').addEventListener('click', () => syncPricesAndKD(true));
+      document.getElementById('btn-snap').addEventListener('click', takeTodaySnapshot);
+      document.getElementById('btn-snap-2').addEventListener('click', takeTodaySnapshot);
+      document.getElementById('btn-open-add').addEventListener('click', () => openStockModal(null));
+      document.getElementById('btn-close-modal').addEventListener('click', closeStockModal);
+      document.getElementById('btn-close-day').addEventListener('click', closeDayModal);
+      document.getElementById('d-cost').addEventListener('input', recalcDayModal);
+      document.getElementById('d-val').addEventListener('input', recalcDayModal);
+
+      document.getElementById('btn-fill-current').addEventListener('click', function() {
+        const totals = getCurrentPortfolioTotals();
+        const dt = document.getElementById('d-date').value;
+        const prevSorted = snapshots.filter(s => s.date < dt).sort((a, b) => b.date.localeCompare(a.date));
+        document.getElementById('d-cost').value = totals.grandCost;
+        document.getElementById('d-val').value = totals.grandVal;
+        document.getElementById('d-pnl').value = totals.pnl;
+        document.getElementById('d-daily-pnl').value = prevSorted.length > 0 ? Math.round(totals.pnl - prevSorted[0].pnl) : 0;
+        document.getElementById('d-core-val').value = totals.gVals['核心地基'];
+        document.getElementById('d-acc-val').value = totals.gVals['加速器'];
+        document.getElementById('d-strike-val').value = totals.gVals['突擊個股'];
+        document.getElementById('d-pct').value = totals.pnlPct;
+      });
+
+      document.getElementById('btn-del-day').addEventListener('click', function() {
+        const dt = document.getElementById('d-date').value;
+        snapshots = snapshots.filter(s => s.date !== dt);
+        saveData(); renderAll(); closeDayModal();
+      });
+
+      document.getElementById('day-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const dt = document.getElementById('d-date').value;
+        const totalVal = Math.round(Number(document.getElementById('d-val').value) || 0);
+        snapshots = snapshots.filter(s => s.date !== dt);
+        snapshots.push({
+          date: dt,
+          totalCost: Math.round(Number(document.getElementById('d-cost').value) || 0),
+          totalValue: totalVal,
+          coreVal: Math.round(Number(document.getElementById('d-core-val').value) || Math.round(totalVal * 0.408)),
+          accVal: Math.round(Number(document.getElementById('d-acc-val').value) || Math.round(totalVal * 0.417)),
+          strikeVal: Math.round(Number(document.getElementById('d-strike-val').value) || Math.round(totalVal * 0.175)),
+          pnl: Math.round(Number(document.getElementById('d-pnl').value) || 0),
+          dailyPnl: Math.round(Number(document.getElementById('d-daily-pnl').value) || 0),
+          pnlPct: Number(Number(document.getElementById('d-pct').value || 0).toFixed(2)),
+          note: document.getElementById('d-note').value.trim()
+        });
+        selectedDate = dt;
+        const p = dt.split('-');
+        calYear = Number(p[0]); calMonth = Number(p[1]) - 1;
+        saveData(); renderAll(); closeDayModal();
+      });
+
+      document.getElementById('btn-del-stock').addEventListener('click', function() {
+        const id = document.getElementById('f-id').value;
+        if (id) { holdings = holdings.filter(x => x.id !== id); saveData(); renderAll(); closeStockModal(); }
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', function() {
+        holdings = JSON.parse(JSON.stringify(DEFAULT_HOLDINGS));
+        capital = JSON.parse(JSON.stringify(DEFAULT_CAPITAL));
+        saveData(); renderAll();
+        showStatus('✅ 已還原為 12/7 戰情基準', false);
+      });
+
+      document.getElementById('stock-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const id = document.getElementById('f-id').value;
+        const kRaw = document.getElementById('f-k').value;
+        const dRaw = document.getElementById('f-d').value;
+        const tr = document.getElementById('f-trend').value;
+        const obj = {
+          id: id || (document.getElementById('f-code').value.trim() + '_' + Date.now()),
+          code: document.getElementById('f-code').value.trim().toUpperCase(),
+          name: document.getElementById('f-name').value.trim(),
+          group: document.getElementById('f-group').value,
+          market: document.getElementById('f-market').value,
+          shares: Number(document.getElementById('f-shares').value) || 0,
+          avgCost: Number(document.getElementById('f-cost').value) || 0,
+          currentPrice: Number(document.getElementById('f-price').value) || 0,
+          kVal: kRaw !== '' ? Number(kRaw) : 50.0,
+          dVal: dRaw !== '' ? Number(dRaw) : 50.0,
+          trend: tr,
+          trendNote: tr === 'up' ? '偏多向上' : (tr === 'down' ? '偏弱向下' : '盤整觀察'),
+          synced: true
+        };
+        if (id) {
+          const idx = holdings.findIndex(x => x.id === id);
+          if (idx !== -1) holdings[idx] = { ...holdings[idx], ...obj };
+        } else { holdings.push(obj); }
+        saveData(); renderAll(); closeStockModal();
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', function() {
+        const headers = ['部隊分類', '代號', '名稱', '股數', '成本均價', '總成本', '現價', '總現值', '未實現損益', '報酬率(%)'];
+        const rows = holdings.map(h => {
+          const m = calcHoldingMetrics(h);
+          return [h.group, h.code, h.name, h.shares, h.avgCost, m.cost, h.currentPrice, m.val, m.pnl, m.pct.toFixed(2)].join(',');
+        });
+        const csv = '\ufeff' + [headers.join(','), ...rows].join('\n');
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = '台股三大部隊庫存表_' + todayISO + '.csv';
+        a.click();
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', function() {
+        const dataStr = JSON.stringify({ holdings, snapshots, trades, dividends, capital }, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = '三大部隊備份_' + todayISO + '.json';
+        a.click();
+      });
+    
+      const KEY_AS = 'tw_troops_v11_2_1_autosync';
+      const DEFAULT_FEED_URL = 'https://raw.githubusercontent.com/leo760127/tw-troops-auto/main/portfolio-latest.json';
+      let autoSyncCfg = { enabled: true, feedUrl: DEFAULT_FEED_URL };
+      try {
+        const savedAs = JSON.parse(localStorage.getItem(KEY_AS));
+        if (savedAs && typeof savedAs === 'object') {
+          autoSyncCfg = { ...autoSyncCfg, ...savedAs };
+          if (!autoSyncCfg.feedUrl) autoSyncCfg.feedUrl = DEFAULT_FEED_URL;
+        }
+      } catch (e) {}
+
+      async function runAutoUpdatePipeline(isManual) {
+        let updatedFromFeed = false;
+        const targetUrl = (autoSyncCfg.feedUrl || DEFAULT_FEED_URL).trim();
+        if (targetUrl) {
+          try {
+            const resp = await fetch(targetUrl + (targetUrl.includes('?') ? '&' : '?') + 't=' + Date.now());
+            if (resp.ok) {
+              const payload = await resp.json();
+              if (payload && typeof payload === 'object') {
+                if (Array.isArray(payload.holdings) && payload.holdings.length) {
+                  const prevMap = {};
+                  holdings.forEach(h => { prevMap[h.code] = h; });
+                  holdings = payload.holdings.map(nh => {
+                    const old = prevMap[nh.code] || {};
+                    return {
+                      ...old,
+                      ...nh,
+                      shares: old.shares !== undefined ? old.shares : nh.shares,
+                      avgCost: old.avgCost !== undefined ? old.avgCost : nh.avgCost,
+                      group: old.group || nh.group
+                    };
+                  });
+                }
+                if (Array.isArray(payload.dividends) && payload.dividends.length) dividends = payload.dividends;
+                if (Array.isArray(payload.snapshots) && payload.snapshots.length) snapshots = payload.snapshots;
+                if (payload.capital && typeof payload.capital === 'object') capital = { ...capital, ...payload.capital };
+                saveData();
+                renderAll();
+                updatedFromFeed = true;
+                showStatus('✅ 已從 GitHub 自動更新來源同步最新收盤價與 9,3,3 KD', false);
+              }
+            }
+          } catch (err) {
+            if (isManual) {
+              showStatus('⚠️ 雲端 JSON 讀取未完成，改以公開收盤行情同步', true);
+            }
+          }
+        }
+        if (!updatedFromFeed) {
+          await syncPricesAndKD(false);
+        }
+      }
+
+      const btnOpenAs = document.getElementById('btn-open-autosync');
+      const modalAs = document.getElementById('autosync-modal');
+      const btnCloseAs = document.getElementById('btn-close-autosync');
+      const formAs = document.getElementById('autosync-form');
+
+      if (btnOpenAs && modalAs) {
+        btnOpenAs.addEventListener('click', function() {
+          document.getElementById('as-enabled').value = String(autoSyncCfg.enabled !== false);
+          document.getElementById('as-url').value = autoSyncCfg.feedUrl || DEFAULT_FEED_URL;
+          modalAs.classList.add('open');
+        });
+      }
+      if (btnCloseAs && modalAs) {
+        btnCloseAs.addEventListener('click', function() {
+          modalAs.classList.remove('open');
+        });
+      }
+      if (formAs && modalAs) {
+        formAs.addEventListener('submit', async function(e) {
+          e.preventDefault();
+          autoSyncCfg.enabled = document.getElementById('as-enabled').value === 'true';
+          autoSyncCfg.feedUrl = (document.getElementById('as-url').value || '').trim() || DEFAULT_FEED_URL;
+          try { localStorage.setItem(KEY_AS, JSON.stringify(autoSyncCfg)); } catch (err) {}
+          modalAs.classList.remove('open');
+          await runAutoUpdatePipeline(true);
+        });
+      }
+
+      if (autoSyncCfg.enabled) {
+        setTimeout(() => { runAutoUpdatePipeline(false); }, 350);
+      }
+})();
+  </script>
+</body>
+</html>
