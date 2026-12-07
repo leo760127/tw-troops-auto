@@ -2,8 +2,8 @@ name: Update TW Stock Troops KD & Close
 
 on:
   schedule:
-    # UTC 11:30 = 台灣時間週五 19:30（每週五 20:00 週報前自動更新）
-    - cron: '30 11 * * 5'
+    # UTC 06:30 = 台灣時間每天 14:30（台股收盤後自動更新收盤價與 9,3,3 KD）
+    - cron: '30 6 * * *'
   workflow_dispatch: {}
 
 permissions:
@@ -35,6 +35,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "chore: update closing price and 9,3,3 KD"
+            git commit -m "chore: daily update closing price and 9,3,3 KD"
             git push
           fi
