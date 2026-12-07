@@ -496,7 +496,12 @@
               <h2 style="font-size:14.5px; font-weight:700;">📊 每月已實現損益與配息折線圖</h2>
               <p style="font-size:11px; color:var(--text-muted);" id="monthly-chart-sub">2026 1~12月現金流節奏</p>
             </div>
-            <div class="seg-control" id="monthly-mode-group">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+              <select id="year-filter-select" style="background:#020617; border:1px solid #334155; color:#38bdf8; padding:4px 8px; border-radius:7px; font-size:11.5px; font-weight:700;">
+                <option value="2026" selected>2026 年</option>
+                <option value="2027">2027 年</option>
+              </select>
+              <div class="seg-control" id="monthly-mode-group">
               <button type="button" class="seg-btn active" data-mtype="all">合計落袋</button>
               <button type="button" class="seg-btn" data-mtype="realized">已實現價差</button>
               <button type="button" class="seg-btn" data-mtype="div">每月股息</button>
@@ -583,9 +588,9 @@
       <div class="table-card">
         <div class="table-head-bar">
           <div>
-            <h2>💰 已領現金股息明細帳本（2026 年度合計 $233,824）</h2>
+            <h2 id="received-div-title">💰 已領現金股息明細帳本（2026 年度）</h2>
             <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">
-              系統自動彙整為上半部「每月配息折線圖」與「股息降本後成本」
+              跟隨上方年度篩選顯示該年度已領股息，並同步連動每月配息折線圖與股息降本
             </p>
           </div>
           <button type="button" class="btn-teal" id="btn-add-received-div">+ 補登已領股息</button>
@@ -1118,6 +1123,18 @@
       let divModalStatus = 'UPCOMING';
       let pnlMode = 'broker';
       let monthlyChartType = 'all';
+      let selectedYear = '2026';
+
+      function syncYearSelectOptions() {
+        const sel = document.getElementById('year-filter-select');
+        if (!sel) return;
+        const years = new Set(['2026', '2027']);
+        trades.forEach(t => { if (t.date && String(t.date).length >= 4) years.add(String(t.date).slice(0, 4)); });
+        dividends.forEach(d => { if (d.payDate && String(d.payDate).length >= 4) years.add(String(d.payDate).slice(0, 4)); });
+        const sortedY = Array.from(years).sort((a, b) => b.localeCompare(a));
+        if (!sortedY.includes(selectedYear)) selectedYear = sortedY[0] || '2026';
+        sel.innerHTML = sortedY.map(y => '<option value="' + y + '"' + (y === selectedYear ? ' selected' : '') + '>' + y + ' 年</option>').join('');
+      }
 
       const todayISO = new Date().toISOString().split('T')[0];
 
@@ -1311,22 +1328,23 @@
         box.innerHTML = svg;
       }
 
-      // 彙整 2026 年 1~12 月的「已實現價差損益」與「已領現金股息」，畫出「每月折線圖」
+      // 彙整選定年度（預設 2026）1~12 月的「已實現價差損益」與「已領現金股息」，畫出「每月折線圖」
       function renderMonthlyCashflowChart() {
+        syncYearSelectOptions();
         const box = document.getElementById('monthly-cashflow-chart');
         const subEl = document.getElementById('monthly-chart-sub');
 
         const realizedByMonth = Array(12).fill(0);
         const divByMonth = Array(12).fill(0);
 
-        const sellTrades = trades.filter(t => t.side === 'SELL' && t.date);
+        const sellTrades = trades.filter(t => t.side === 'SELL' && t.date && String(t.date).startsWith(selectedYear + '-'));
         sellTrades.forEach(t => {
           const mIdx = parseInt(String(t.date).slice(5, 7), 10) - 1;
           if (mIdx >= 0 && mIdx < 12) realizedByMonth[mIdx] += (Number(t.realizedPnl) || 0);
         });
 
         dividends.forEach(d => {
-          if (d.status === 'RECEIVED' && d.payDate) {
+          if (d.status === 'RECEIVED' && d.payDate && String(d.payDate).startsWith(selectedYear + '-')) {
             const mIdx = parseInt(String(d.payDate).slice(5, 7), 10) - 1;
             if (mIdx >= 0 && mIdx < 12) divByMonth[mIdx] += (Number(d.amount) || 0);
           }
@@ -1462,7 +1480,12 @@
         const upBody = document.getElementById('upcoming-div-tbody');
         const recBody = document.getElementById('received-div-tbody');
         const upcomingList = dividends.filter(d => d.status === 'UPCOMING').sort((a, b) => (a.payDate || '').localeCompare(b.payDate || ''));
-        const receivedList = dividends.filter(d => d.status === 'RECEIVED').sort((a, b) => (b.payDate || '').localeCompare(a.payDate || ''));
+        const receivedList = dividends.filter(d => d.status === 'RECEIVED' && (!d.payDate || String(d.payDate).startsWith(selectedYear + '-'))).sort((a, b) => (b.payDate || '').localeCompare(a.payDate || ''));
+        const recTitleEl = document.getElementById('received-div-title');
+        if (recTitleEl) {
+          const recSum = receivedList.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+          recTitleEl.textContent = '💰 已領現金股息明細帳本（' + selectedYear + ' 年度合計 ' + fmtMoney(recSum) + '）';
+        }
 
         if (!upcomingList.length) {
           upBody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#64748b;">目前無待發放股息公告</td></tr>';
@@ -2193,7 +2216,16 @@
         });
       }
 
-            // 月度折線圖切換
+      
+      const yrSel = document.getElementById('year-filter-select');
+      if (yrSel) {
+        yrSel.addEventListener('change', function() {
+          selectedYear = this.value || '2026';
+          renderAll();
+        });
+      }
+
+      // 月度折線圖切換
       document.querySelectorAll('.seg-btn[data-mtype]').forEach(btn => {
         btn.addEventListener('click', function() {
           document.querySelectorAll('.seg-btn[data-mtype]').forEach(b => b.classList.remove('active'));
