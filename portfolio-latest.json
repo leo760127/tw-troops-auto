@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11 14:26",
+  "updatedAt": "2026-12-11 15:37",
   "holdings": [
     {
       "code": "00919",
@@ -46,24 +46,6 @@
       "dVal": 30.2,
       "bias20": -6.78,
       "volRatio": 2.87,
-      "pe": null,
-      "yieldRate": null,
-      "trend": "down",
-      "trendNote": "越跌越買撿便宜",
-      "healthLight": "blue",
-      "healthLabel": "超跌低買",
-      "healthAction": "越跌越買撿便宜",
-      "synced": true
-    },
-    {
-      "code": "0050",
-      "name": "元大台灣50",
-      "group": "核心地基",
-      "currentPrice": 86.15,
-      "kVal": 23.4,
-      "dVal": 43.2,
-      "bias20": -7.72,
-      "volRatio": 3.29,
       "pe": null,
       "yieldRate": null,
       "trend": "down",
@@ -258,8 +240,8 @@
       "name": "台半",
       "group": "突擊個股",
       "currentPrice": 62.1,
-      "kVal": 26.9,
-      "dVal": 40.5,
+      "kVal": 27.3,
+      "dVal": 40.7,
       "bias20": -8.56,
       "volRatio": 1.19,
       "pe": 21.21,
