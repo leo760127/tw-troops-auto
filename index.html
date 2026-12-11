@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="三大部隊戰情室" />
-  <title>台股三大部隊・個人資產戰情室 v12.3</title>
+  <title>台股三大部隊・個人資產戰情室 v12.4</title>
   <style>
     :root {
       --bg-body: #020617;
@@ -305,6 +305,34 @@
     .score-high { background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(52, 211, 153, 0.45); }
     .src-tag-watch { background: rgba(168, 85, 247, 0.18); color: #c084fc; border: 1px solid rgba(192, 132, 252, 0.4); padding: 2px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 700; }
     .src-tag-scan { background: rgba(14, 165, 233, 0.16); color: #7dd3fc; border: 1px solid rgba(125, 211, 252, 0.35); padding: 2px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 700; }
+
+    /* v12.4 可收折操作指南卡樣式 */
+    .guide-wrap { margin-bottom: 10px; }
+    .guide-toggle-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(15, 23, 42, 0.92); color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    }
+    .guide-toggle-btn:hover { background: rgba(30, 41, 59, 0.95); }
+    .guide-panel {
+      display: none; margin-top: 8px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 12px; padding: 12px 14px;
+      font-size: 12px; color: #cbd5e1; line-height: 1.6;
+    }
+    .guide-panel.open { display: block; }
+    .guide-grid {
+      display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px;
+    }
+    @media (min-width: 768px) {
+      .guide-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .guide-item {
+      background: rgba(2, 6, 23, 0.65); border: 1px solid #1e293b;
+      border-radius: 8px; padding: 8px 10px;
+    }
   </style>
 </head>
 <body>
@@ -313,7 +341,7 @@
     <div class="container">
       <div class="header-top">
         <div class="title-wrap">
-          <h1><span class="dot-red"></span>台股三大部隊戰情室 v12.3</h1>
+          <h1><span class="dot-red"></span>台股三大部隊戰情室 v12.4</h1>
           <p>五燈號持股體檢 · Top 20 機會雷達 · 資金水位與週走勢</p>
         </div>
         <div class="btn-group">
@@ -515,6 +543,37 @@
 
     <!-- 分頁 2：庫存明細 -->
     <section id="sec-holdings" class="section">
+      <div class="guide-wrap">
+        <button type="button" class="guide-toggle-btn" data-guide-target="guide-panel-holdings">
+          📖 五燈號與操作說明（點擊展開 / 收回）
+        </button>
+        <div id="guide-panel-holdings" class="guide-panel">
+          <div style="font-weight:700; color:#38bdf8; font-size:13px;">💡 現有持股「五燈號體檢」操作指南（依最新收盤價與 9,3,3 KD / 20MA 乖離評估）</div>
+          <div class="guide-grid">
+            <div class="guide-item">
+              <strong style="color:#38bdf8;">🔵 藍燈｜超跌低買（左側撿便宜）</strong><br>
+              股價跌深或 KD 落入超賣區（≤20），適合動用現金分批低接（ETF 可越跌越買；突擊個股建議小額試單）。
+            </div>
+            <div class="guide-item">
+              <strong style="color:#34d399;">🟢 綠燈｜升溫買點（右側確認轉強）</strong><br>
+              KD 低檔黃金交叉向上且動能回溫，確認止跌轉強，適合分批加碼或補回先前調節部位。
+            </div>
+            <div class="guide-item">
+              <strong style="color:#fbbf24;">🟡 黃燈｜價值打底（續抱觀察）</strong><br>
+              盤整打底階段，先抱著觀察等明確訊號（高股息 ETF 平常以續抱領息為主）。
+            </div>
+            <div class="guide-item">
+              <strong style="color:#94a3b8;">⚪ 灰燈｜弱勢整理（先觀望不接刀）</strong><br>
+              趨勢偏弱仍在下跌或整理中段，先按兵不動，避免太早攤平把子彈一次打光。
+            </div>
+            <div class="guide-item" style="grid-column: 1 / -1; border-color: rgba(251, 113, 133, 0.35);">
+              <strong style="color:#fb7185;">🔴 紅燈｜高檔賣點（分批收割轉現金）</strong><br>
+              漲多正乖離過大或高檔轉弱時亮燈，依建議比例獲利轉回現金（<strong>市值型約 30%、主動式約 40%～50%</strong>）。<br>
+              <span style="color:#fcd34d;">※ 系統防呆紀律：高股息 ETF（00919/00878/00918）自動關閉紅燈（只買不賣領息）；其餘標的必須「現價 ＞ 成本均價（帳面已翻正）」才會亮紅燈。</span>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="filter-row">
         <div class="filter-pills" id="filter-pills">
           <button type="button" class="pill active" data-group="全部">全部</button>
@@ -557,6 +616,31 @@
 
     <!-- 分頁 6：🎯 機會雷達 (Top 20) -->
     <section id="sec-radar" class="section">
+      <div class="guide-wrap">
+        <button type="button" class="guide-toggle-btn" data-guide-target="guide-panel-radar">
+          📖 雷達分數與燈號操作說明（點擊展開 / 收回）
+        </button>
+        <div id="guide-panel-radar" class="guide-panel">
+          <div style="font-weight:700; color:#38bdf8; font-size:13px;">🎯 機會雷達「先看分數挑候選，再看燈號抓出手時機」（已自動排除現有持股）</div>
+          <div class="guide-grid">
+            <div class="guide-item">
+              <strong style="color:#34d399;">1️⃣ 機會總分（0～100 分）怎麼看？</strong><br>
+              • <strong>75 分以上（綠底徽章）</strong>：估值、KD/MACD、月線位階與量能配合度最高，列為優先研究名單。<br>
+              • <strong>60～74 分</strong>：條件中等偏佳，可先加「📌 手動觀察」等轉強訊號。
+            </div>
+            <div class="guide-item">
+              <strong style="color:#fbbf24;">2️⃣ 燈號怎麼搭配出手？</strong><br>
+              • <strong>🟢 升溫買點 + 高分</strong>：右側轉強（KD 低檔金叉 / MACD 翻紅 / 溫和出量），適合分批買進。<br>
+              • <strong>🔵 超跌低買 + 高分</strong>：左側撿便宜區，可小額分批試單，或等翻成 🟢 綠燈再加碼。<br>
+              • <strong>🟡 價值打底</strong>：估值便宜但量縮橫盤，先放觀察等表態。
+            </div>
+            <div class="guide-item" style="grid-column: 1 / -1;">
+              <strong style="color:#c084fc;">3️⃣ 每日 14:30 收盤評估與盤中下單提醒</strong><br>
+              雷達於每日 14:30 收盤後自動海選 1,800 檔＋手動觀察股計算分數（濾除盤中假訊號）；若隔天盤中準備下單，先在券商 App 確認未大幅跳空追高，再分批進場即可。
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="card" style="margin-bottom:12px; padding:12px 14px; border-color: rgba(56, 189, 248, 0.3);">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
           <div>
@@ -770,7 +854,7 @@
   <!-- 🔄 自動更新與跨裝置同步設定彈窗 -->
   <div id="autosync-modal" class="modal-backdrop">
     <div class="modal-box">
-      <h3>🔄 自動更新與跨裝置同步設定 (v12.3)</h3>
+      <h3>🔄 自動更新與跨裝置同步設定 (v12.4)</h3>
       <p style="font-size:12px; color:#94a3b8; margin-bottom:12px; line-height:1.55;">
         開啟戰情室時會自動嘗試抓取最新收盤價與你設定的自動更新 JSON 來源（GitHub Actions 產出的最新收盤、五燈號體檢與 Top 20 雷達 JSON）。
       </p>
