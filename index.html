@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="三大部隊戰情室" />
-  <title>台股三大部隊・個人資產戰情室 v12.1</title>
+  <title>台股三大部隊・個人資產戰情室 v12.3</title>
   <style>
     :root {
       --bg-body: #020617;
@@ -79,7 +79,6 @@
     .text-amber { color: var(--color-amber); }
     .text-sky { color: var(--color-sky); }
 
-    /* 上半部戰情列：資金與現金水位 + 已實現/股息/未來一個月股息 */
     .cmd-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -132,7 +131,6 @@
     .section { display: none; }
     .section.active { display: block; }
 
-    /* 圓餅圖與未來一個月配息並排區 */
     .dash-split {
       display: grid; grid-template-columns: 1fr; gap: 12px;
     }
@@ -169,7 +167,6 @@
     }
     .upcoming-item:last-child { margin-bottom: 0; }
 
-    /* 下半部戰情折線圖區（總現值週折線圖 / 每月已實現與配息折線圖） */
     .lower-charts-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -181,7 +178,6 @@
     }
     .chart-box { width: 100%; overflow-x: auto; margin-top: 8px; }
 
-    /* 表格與徽章 */
     .table-card {
       background-color: var(--bg-card); border: 1px solid var(--border-color);
       border-radius: 14px; overflow: hidden; margin-top: 14px;
@@ -241,7 +237,6 @@
     .seg-btn { padding: 4px 10px; font-size: 11.5px; border-radius: 6px; background: transparent; color: #94a3b8; font-weight: 600; }
     .seg-btn.active { background-color: #0c4a6e; color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
 
-    /* 月曆樣式 */
     .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .cal-month-title { font-size: 16px; font-weight: 700; }
     .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
@@ -268,7 +263,6 @@
     .snap-item:hover { background-color: rgba(30, 41, 59, 0.35); }
     .snap-item:last-child { border-bottom: none; }
 
-    /* 彈窗 */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
@@ -300,7 +294,7 @@
     .side-btn.active-teal { background-color: rgba(13, 148, 136, 0.24); color: #2dd4bf; border-color: #14b8a6; }
     .side-btn.active-amber { background-color: rgba(217, 119, 6, 0.24); color: #fbbf24; border-color: #f59e0b; }
 
-    /* v12.0 五燈號體檢與雷達樣式 */
+    /* v12.3 五燈號體檢與雷達樣式 */
     .light-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; border: 1px solid transparent; }
     .light-blue { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border-color: rgba(56, 189, 248, 0.45); }
     .light-green { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: rgba(52, 211, 153, 0.45); }
@@ -319,7 +313,7 @@
     <div class="container">
       <div class="header-top">
         <div class="title-wrap">
-          <h1><span class="dot-red"></span>台股三大部隊戰情室 v12.1</h1>
+          <h1><span class="dot-red"></span>台股三大部隊戰情室 v12.3</h1>
           <p>五燈號持股體檢 · Top 20 機會雷達 · 資金水位與週走勢</p>
         </div>
         <div class="btn-group">
@@ -334,7 +328,6 @@
   </header>
 
   <main class="container">
-    <!-- 上半部核心戰情列：持倉成本/現值/未實現損益/股息降本成本 -->
     <div class="cmd-grid tabular">
       <div class="card">
         <div class="kpi-label">三大部隊總成本</div>
@@ -358,7 +351,6 @@
       </div>
     </div>
 
-    <!-- 資金水位與已實現/月平均損益橫幅 -->
     <div class="cash-banner tabular">
       <div class="cash-top">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
@@ -393,7 +385,6 @@
       </div>
     </div>
 
-    <!-- 每日總財產與年度總財產損益條 (v11.2) -->
     <div class="card tabular" style="margin-bottom:14px; border-color: rgba(56, 189, 248, 0.28); background: rgba(15, 23, 42, 0.92);">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
         <div>
@@ -411,7 +402,6 @@
       </div>
     </div>
 
-    <!-- 損益計算口徑切換條 -->
     <div class="mode-strip">
       <div style="color:#cbd5e1;">
         📐 <strong>損益口徑</strong>：<span id="pnl-mode-desc">元大帳面口徑（已預扣賣出 2.28 折手續費＋證交稅）</span>
@@ -423,7 +413,6 @@
       <button type="button" class="btn-slate" id="btn-open-autosync" style="padding:4px 9px; font-size:11.5px; color:#38bdf8;">⚙️ 自動更新設定</button>
     </div>
 
-    <!-- 分頁切換 -->
     <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="dashboard">📊 戰情總覽與走勢</button>
       <button type="button" class="tab-btn" data-tab="holdings" id="tab-holdings-label">📋 庫存與體檢燈號 (20)</button>
@@ -433,7 +422,7 @@
       <button type="button" class="tab-btn" data-tab="history" id="tab-history-label">📅 每日損益月曆</button>
     </div>
 
-    <!-- 分頁 1：戰情總覽（上半部：部隊配置 + 未來一個月即將入帳股息 + 三大部隊總結表；下半部：總現值週折線圖 + 每月已實現與配息折線圖） -->
+    <!-- 分頁 1：戰情總覽 -->
     <section id="sec-dashboard" class="section active">
       <div class="dash-split tabular">
         <div class="card">
@@ -462,7 +451,6 @@
         </div>
       </div>
 
-      <!-- 三大部隊總結表 -->
       <div class="table-card">
         <div class="table-head-bar">
           <h2>三大部隊資產總結表（含股息降本參考）</h2>
@@ -490,7 +478,6 @@
         </div>
       </div>
 
-      <!-- 下半部戰情折線圖區：總現值資產週折線圖 + 每月已實現損益與配息折線圖 -->
       <div class="lower-charts-grid tabular">
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
@@ -515,9 +502,10 @@
                 <option value="2027">2027 年</option>
               </select>
               <div class="seg-control" id="monthly-mode-group">
-              <button type="button" class="seg-btn active" data-mtype="all">合計落袋</button>
-              <button type="button" class="seg-btn" data-mtype="realized">已實現價差</button>
-              <button type="button" class="seg-btn" data-mtype="div">每月股息</button>
+                <button type="button" class="seg-btn active" data-mtype="all">合計落袋</button>
+                <button type="button" class="seg-btn" data-mtype="realized">已實現價差</button>
+                <button type="button" class="seg-btn" data-mtype="div">每月股息</button>
+              </div>
             </div>
           </div>
           <div class="chart-box" id="monthly-cashflow-chart"></div>
@@ -525,7 +513,7 @@
       </div>
     </section>
 
-    <!-- 分頁 2：庫存明細 + 9,3,3 KD 與趨勢 -->
+    <!-- 分頁 2：庫存明細 -->
     <section id="sec-holdings" class="section">
       <div class="filter-row">
         <div class="filter-pills" id="filter-pills">
@@ -567,15 +555,14 @@
       </div>
     </section>
 
-
     <!-- 分頁 6：🎯 機會雷達 (Top 20) -->
     <section id="sec-radar" class="section">
       <div class="card" style="margin-bottom:12px; padding:12px 14px; border-color: rgba(56, 189, 248, 0.3);">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
           <div>
-            <h2 style="font-size:15px; font-weight:700; color:#38bdf8;">🎯 全市場＋口袋名單 機會雷達（純總分 Top 20）</h2>
+            <h2 style="font-size:15px; font-weight:700; color:#38bdf8;">🎯 手動觀察＋市場海選 機會雷達（純總分 Top 20）</h2>
             <p style="font-size:11.5px; color:var(--text-muted); margin-top:2px;" id="radar-updated-note">
-              每日 14:30 由 GitHub Actions 自動海選 1,800 檔＋口袋名單評分更新（🔵超跌低買 / 🟢升溫買點 / 🟡價值打底）
+              每日 14:30 由 GitHub Actions 自動海選 1,800 檔＋手動觀察評分更新（已自動排除現有持股）
             </p>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
@@ -588,7 +575,6 @@
         <div class="filter-pills" id="radar-filter-pills" style="margin-top:10px;">
           <button type="button" class="pill active" data-rfilter="ALL">全部 Top 20</button>
           <button type="button" class="pill" data-rfilter="MANUAL" id="pill-manual-count">📌 手動觀察 (0)</button>
-          <button type="button" class="pill" data-rfilter="WATCHLIST">⭐ 口袋名單</button>
           <button type="button" class="pill" data-rfilter="SCAN">🔍 市場海選</button>
           <button type="button" class="pill" data-rfilter="BLUE">🔵 超跌低買</button>
           <button type="button" class="pill" data-rfilter="GREEN">🟢 升溫買點</button>
@@ -751,7 +737,7 @@
       </div>
     </section>
 
-    <!-- 分頁 5：每日損益月曆（含三大部隊每日損益明細） -->
+    <!-- 分頁 5：每日損益月曆 -->
     <section id="sec-history" class="section">
       <div class="card">
         <div class="cal-header">
@@ -781,12 +767,12 @@
     </section>
   </main>
 
-  <!-- 🔄 自動更新與跨裝置同步設定彈窗 (v11) -->
+  <!-- 🔄 自動更新與跨裝置同步設定彈窗 -->
   <div id="autosync-modal" class="modal-backdrop">
     <div class="modal-box">
-      <h3>🔄 自動更新與跨裝置同步設定 (v11)</h3>
+      <h3>🔄 自動更新與跨裝置同步設定 (v12.3)</h3>
       <p style="font-size:12px; color:#94a3b8; margin-bottom:12px; line-height:1.55;">
-        開啟戰情室時會自動嘗試抓取最新收盤價與你設定的自動更新 JSON 來源（例如 GitHub Actions 產出的最新收盤與配息 JSON），夫妻兩邊打開網址即可同步。
+        開啟戰情室時會自動嘗試抓取最新收盤價與你設定的自動更新 JSON 來源（GitHub Actions 產出的最新收盤、五燈號體檢與 Top 20 雷達 JSON）。
       </p>
       <form id="autosync-form">
         <div class="form-grid">
@@ -798,12 +784,12 @@
             </select>
           </div>
           <div class="form-field" style="grid-column: span 2;">
-            <label>雲端自動更新 JSON 網址（選填，例如 GitHub Raw 連結）</label>
+            <label>雲端自動更新 JSON 網址</label>
             <input type="url" id="as-url" placeholder="https://raw.githubusercontent.com/.../portfolio-latest.json" />
           </div>
           <div class="form-field" style="grid-column: span 2;">
-            <label>每週五固定檢視節奏提示</label>
-            <input type="text" id="as-schedule" value="每週五 20:00 週報檢視" readonly style="color:#38bdf8;" />
+            <label>每日排程檢視節奏提示</label>
+            <input type="text" id="as-schedule" value="每日 14:30 自動更新收盤與雷達" readonly style="color:#38bdf8;" />
           </div>
         </div>
         <div class="modal-actions" style="justify-content:flex-end;">
@@ -1060,20 +1046,15 @@
   <script>
     (function() {
       const DEFAULT_HOLDINGS = [
-        // 核心地基
         { id: '00919', code: '00919', name: '群益台灣精選高息', group: '核心地基', shares: 25450, avgCost: 23.64, currentPrice: 23.70, market: 'TW', kVal: 54.2, dVal: 48.6, trend: 'up', trendNote: '黃金交叉', synced: true },
         { id: '009816', code: '009816', name: '凱基台灣TOP50', group: '核心地基', shares: 42125, avgCost: 11.62, currentPrice: 12.15, market: 'TW', kVal: 61.5, dVal: 55.1, trend: 'up', trendNote: '沿5MA上攻', synced: true },
         { id: '00878', code: '00878', name: '國泰永續高股息', group: '核心地基', shares: 6020, avgCost: 21.01, currentPrice: 22.35, market: 'TW', kVal: 58.0, dVal: 52.3, trend: 'up', trendNote: 'K>D偏多', synced: true },
         { id: '0050', code: '0050', name: '元大台灣50', group: '核心地基', shares: 1199, avgCost: 75.77, currentPrice: 256.80, market: 'TW', kVal: 64.8, dVal: 59.0, trend: 'up', trendNote: '多頭排列', synced: true },
         { id: '00918', code: '00918', name: '大華優利高填息30', group: '核心地基', shares: 2931, avgCost: 33.09, currentPrice: 24.13, market: 'TW', kVal: 42.1, dVal: 45.8, trend: 'down', trendNote: 'K<D整理', synced: true },
-
-        // 加速器
         { id: '00981A', code: '00981A', name: '主動統一台股增長', group: '加速器', shares: 24580, avgCost: 21.43, currentPrice: 18.25, market: 'TW', kVal: 48.5, dVal: 41.2, trend: 'up', trendNote: '低檔翻揚', synced: true },
         { id: '00982A', code: '00982A', name: '主動群益台灣強棒', group: '加速器', shares: 25863, avgCost: 16.60, currentPrice: 14.80, market: 'TW', kVal: 44.0, dVal: 39.5, trend: 'up', trendNote: '築底回溫', synced: true },
         { id: '00991A', code: '00991A', name: '主動復華未來50', group: '加速器', shares: 31319, avgCost: 18.77, currentPrice: 16.50, market: 'TW', kVal: 46.2, dVal: 42.0, trend: 'up', trendNote: 'K向上穿越D', synced: true },
         { id: '00988A', code: '00988A', name: '主動統一全球創新', group: '加速器', shares: 27110, avgCost: 13.89, currentPrice: 11.65, market: 'TW', kVal: 52.8, dVal: 46.4, trend: 'up', trendNote: '創新題材回溫', synced: true },
-
-        // 突擊個股
         { id: '2313', code: '2313', name: '華通', group: '突擊個股', shares: 688, avgCost: 244.28, currentPrice: 217.00, market: 'TW', kVal: 74.6, dVal: 66.2, trend: 'up', trendNote: '5MA強勢守穩', synced: true },
         { id: '2449', code: '2449', name: '京元電子', group: '突擊個股', shares: 774, avgCost: 284.40, currentPrice: 201.00, market: 'TW', kVal: 71.2, dVal: 63.8, trend: 'up', trendNote: 'KD高檔鈍化', synced: true },
         { id: '2406', code: '2406', name: '國碩', group: '突擊個股', shares: 4150, avgCost: 43.76, currentPrice: 24.50, market: 'TW', kVal: 31.4, dVal: 36.9, trend: 'down', trendNote: '弱勢築底', synced: true },
@@ -1095,65 +1076,44 @@
       };
 
       const DEFAULT_DIVIDENDS = [
-        // 近期已公告待發放股息（含 2026/12/11 00878 與 00982A，以及跨年 2027/01 公告股息）
         { id: 'UP_00878_1211', status: 'UPCOMING', code: '00878', name: '國泰永續高股息', group: '核心地基', shares: 6020, exDate: '2026-11-17', payDate: '2026-12-11', perShare: 1.25, amount: 7525, note: '2026/11/17除息 · 12/11發放' },
         { id: 'UP_00982A_1211', status: 'UPCOMING', code: '00982A', name: '主動群益台灣強棒', group: '加速器', shares: 25478, exDate: '2026-11-17', payDate: '2026-12-11', perShare: 0.78, amount: 19873, note: '2026/11/17除息 · 12/11發放' },
         { id: 'UP_00919', status: 'UPCOMING', code: '00919', name: '群益台灣精選高息', group: '核心地基', shares: 25450, exDate: '2026-12-16', payDate: '2027-01-13', perShare: 1.25, amount: 31812, note: '12/16除息 · 1/13發放' },
         { id: 'UP_00981A', status: 'UPCOMING', code: '00981A', name: '主動統一台股增長', group: '加速器', shares: 24580, exDate: '2026-12-16', payDate: '2027-01-11', perShare: 0.47, amount: 11553, note: '12/16除息 · 1/11發放' },
         { id: 'UP_00918', status: 'UPCOMING', code: '00918', name: '大華優利高填息30', group: '核心地基', shares: 2931, exDate: '2026-12-18', payDate: '2027-01-13', perShare: 1.55, amount: 4543, note: '12/18除息 · 1/13發放' },
-
-        // 2026-01 實際入帳股息（含 2025/12 除息、2026/01 實際發放之 3 筆，合計 $13,848）
         { id: 'D_940_0102', status: 'RECEIVED', code: '00940', name: '元大台灣價值高息', group: '核心地基', shares: 75000, exDate: '2025-12-10', payDate: '2026-01-02', perShare: 0.045, amount: 3375, note: '2025/12/10除息 · 2026/01/02發放' },
         { id: 'D_933B_0113', status: 'RECEIVED', code: '00933B', name: '國泰10Y+金融債', group: '核心地基', shares: 6490, exDate: '2025-12-16', payDate: '2026-01-13', perShare: 0.072, amount: 467, note: '2025/12/16除息 · 2026/01/13發放' },
         { id: 'D_919_0113', status: 'RECEIVED', code: '00919', name: '群益台灣精選高息', group: '核心地基', shares: 18530, exDate: '2025-12-16', payDate: '2026-01-13', perShare: 0.54, amount: 10006, note: '2025/12/16除息 · 2026/01/13發放' },
-
-        // 2026-02 實際入帳股息
         { id: 'D_940_0202', status: 'RECEIVED', code: '00940', name: '元大台灣價值高息', group: '核心地基', shares: 76950, exDate: '2026-01-08', payDate: '2026-02-02', perShare: 0.045, amount: 3462, note: '2026/01/08除息 · 02/02發放' },
         { id: 'D_5483_0206', status: 'RECEIVED', code: '5483', name: '中美晶', group: '突擊個股', shares: 1000, exDate: '2026-01-08', payDate: '2026-02-06', perShare: 1.0, amount: 1000, note: '2026/01/08除息 · 02/06發放' },
-
-        // 2026-03 實際入帳股息
         { id: 'D_940_0302', status: 'RECEIVED', code: '00940', name: '元大台灣價值高息', group: '核心地基', shares: 77500, exDate: '2026-02-02', payDate: '2026-03-02', perShare: 0.045, amount: 3487, note: '2026/02/02除息 · 03/02發放' },
         { id: 'D_679B_0320', status: 'RECEIVED', code: '00679B', name: '元大美債20年', group: '核心地基', shares: 16000, exDate: '2026-02-26', payDate: '2026-03-20', perShare: 0.28, amount: 4480, note: '2026/02/26除息 · 03/20發放' },
         { id: 'D_878_0323', status: 'RECEIVED', code: '00878', name: '國泰永續高股息', group: '核心地基', shares: 5000, exDate: '2026-02-26', payDate: '2026-03-23', perShare: 0.42, amount: 2100, note: '2026/02/26除息 · 03/23發放' },
         { id: 'D_982A_0325', status: 'RECEIVED', code: '00982A', name: '主動群益台灣強棒', group: '加速器', shares: 11470, exDate: '2026-02-26', payDate: '2026-03-25', perShare: 0.377, amount: 4324, note: '2026/02/26除息 · 03/25發放' },
-
-        // 2026-04 實際入帳股息
         { id: 'D_981A_0410', status: 'RECEIVED', code: '00981A', name: '主動統一台股增長', group: '加速器', shares: 15468, exDate: '2026-03-17', payDate: '2026-04-10', perShare: 0.41, amount: 6342, note: '2026/03/17除息 · 04/10發放' },
         { id: 'D_919_0414', status: 'RECEIVED', code: '00919', name: '群益台灣精選高息', group: '核心地基', shares: 20074, exDate: '2026-03-17', payDate: '2026-04-14', perShare: 0.78, amount: 15658, note: '2026/03/17除息 · 04/14發放' },
         { id: 'D_4966_0428', status: 'RECEIVED', code: '4966', name: '譜瑞-KY', group: '突擊個股', shares: 622, exDate: '2026-04-02', payDate: '2026-04-28', perShare: 8.909, amount: 5541, note: '2026/04/02除息 · 04/28發放' },
-
-        // 2026-06 實際入帳股息
         { id: 'D_878_0612', status: 'RECEIVED', code: '00878', name: '國泰永續高股息', group: '核心地基', shares: 6020, exDate: '2026-05-19', payDate: '2026-06-12', perShare: 0.66, amount: 3973, note: '2026/05/19除息 · 06/12發放' },
         { id: 'D_679B_0612', status: 'RECEIVED', code: '00679B', name: '元大美債20年', group: '核心地基', shares: 16000, exDate: '2026-05-22', payDate: '2026-06-12', perShare: 0.28, amount: 4480, note: '2026/05/22除息 · 06/12發放' },
         { id: 'D_982A_0612', status: 'RECEIVED', code: '00982A', name: '主動群益台灣強棒', group: '加速器', shares: 18623, exDate: '2026-05-19', payDate: '2026-06-12', perShare: 0.64, amount: 11919, note: '2026/05/19除息 · 06/12發放' },
         { id: 'D_2313_0626', status: 'RECEIVED', code: '2313', name: '華通', group: '突擊個股', shares: 636, exDate: '2026-06-02', payDate: '2026-06-26', perShare: 2.8, amount: 1780, note: '2026/06/02除息 · 06/26發放' },
-
-        // 2026-07 實際入帳股息
         { id: 'D_981A_0709', status: 'RECEIVED', code: '00981A', name: '主動統一台股增長', group: '加速器', shares: 20428, exDate: '2026-06-16', payDate: '2026-07-09', perShare: 0.63, amount: 12870, note: '2026/06/16除息 · 07/09發放' },
         { id: 'D_919_0714', status: 'RECEIVED', code: '00919', name: '群益台灣精選高息', group: '核心地基', shares: 24315, exDate: '2026-06-16', payDate: '2026-07-14', perShare: 1.0, amount: 24315, note: '2026/06/16除息 · 07/14發放' },
         { id: 'D_8422_0724', status: 'RECEIVED', code: '8422', name: '可寧衛*', group: '突擊個股', shares: 592, exDate: '2026-06-29', payDate: '2026-07-24', perShare: 1.198, amount: 709, note: '2026/06/29除息 · 07/24發放' },
         { id: 'D_6173_0729', status: 'RECEIVED', code: '6173', name: '信昌電', group: '突擊個股', shares: 208, exDate: '2026-07-09', payDate: '2026-07-29', perShare: 1.8, amount: 374, note: '2026/07/09除息 · 07/29發放' },
         { id: 'D_6155_0731', status: 'RECEIVED', code: '6155', name: '鈞寶', group: '突擊個股', shares: 1225, exDate: '2026-07-06', payDate: '2026-07-31', perShare: 0.8, amount: 980, note: '2026/07/06除息 · 07/31發放' },
         { id: 'D_6693_0731', status: 'RECEIVED', code: '6693', name: '廣閎科', group: '突擊個股', shares: 693, exDate: '2026-07-08', payDate: '2026-07-31', perShare: 0.6, amount: 415, note: '2026/07/08除息 · 07/31發放' },
-
-        // 2026-08 實際入帳股息
         { id: 'D_2609_0805', status: 'RECEIVED', code: '2609', name: '陽明', group: '突擊個股', shares: 2525, exDate: '2026-07-14', payDate: '2026-08-05', perShare: 2.0, amount: 5050, note: '2026/07/14除息 · 08/05發放' },
         { id: 'D_0050_0810', status: 'RECEIVED', code: '0050', name: '元大台灣50', group: '核心地基', shares: 1134, exDate: '2026-07-21', payDate: '2026-08-10', perShare: 0.6, amount: 680, note: '2026/07/21除息 · 08/10發放' },
         { id: 'D_991A_0814', status: 'RECEIVED', code: '00991A', name: '主動復華未來50', group: '加速器', shares: 17615, exDate: '2026-07-21', payDate: '2026-08-14', perShare: 0.77, amount: 13563, note: '2026/07/21除息 · 08/14發放' },
         { id: 'D_2449_0820', status: 'RECEIVED', code: '2449', name: '京元電子', group: '突擊個股', shares: 738, exDate: '2026-07-28', payDate: '2026-08-20', perShare: 1.0, amount: 738, note: '2026/07/28除息 · 08/20發放（另有股票股利36股）' },
         { id: 'D_5425_0821', status: 'RECEIVED', code: '5425', name: '台半', group: '突擊個股', shares: 590, exDate: '2026-07-27', payDate: '2026-08-21', perShare: 2.022, amount: 1192, note: '2026/07/27除息 · 08/21發放' },
-
-        // 2026-09 實際入帳股息
         { id: 'D_878_0911', status: 'RECEIVED', code: '00878', name: '國泰永續高股息', group: '核心地基', shares: 6020, exDate: '2026-08-18', payDate: '2026-09-11', perShare: 1.01, amount: 6080, note: '2026/08/18除息 · 09/11發放' },
         { id: 'D_982A_0911', status: 'RECEIVED', code: '00982A', name: '主動群益台灣強棒', group: '加速器', shares: 21468, exDate: '2026-08-18', payDate: '2026-09-11', perShare: 0.64, amount: 13740, note: '2026/08/18除息 · 09/11發放' },
-
-        // 2026-10 實際入帳股息
         { id: 'D_981A_1013', status: 'RECEIVED', code: '00981A', name: '主動統一台股增長', group: '加速器', shares: 22304, exDate: '2026-09-16', payDate: '2026-10-13', perShare: 0.63, amount: 14052, note: '2026/09/16除息 · 10/13發放' },
         { id: 'D_919_1015', status: 'RECEIVED', code: '00919', name: '群益台灣精選高息', group: '核心地基', shares: 25260, exDate: '2026-09-16', payDate: '2026-10-15', perShare: 1.1, amount: 27787, note: '2026/09/16除息 · 10/15發放' },
         { id: 'D_918_1015', status: 'RECEIVED', code: '00918', name: '大華優利高填息30', group: '核心地基', shares: 850, exDate: '2026-09-18', payDate: '2026-10-15', perShare: 1.75, amount: 1487, note: '2026/09/18除息 · 10/15發放' }
       ];
-
-      // 內建近幾週收盤快照，讓總現值「週折線圖」一打開就有完整週走勢可看
 
       const DEFAULT_TRADES = [{"id": "T_KJ_1", "date": "2026-01-08", "side": "SELL", "code": "2883", "name": "凱基金", "group": "突擊個股", "shares": 330, "price": 17.55, "fee": 1, "tax": 17, "netAmount": 5773, "realizedPnl": 47}, {"id": "T_KJ_2", "date": "2026-01-08", "side": "SELL", "code": "2883", "name": "凱基金", "group": "突擊個股", "shares": 330, "price": 17.5, "fee": 1, "tax": 17, "netAmount": 5757, "realizedPnl": 14}, {"id": "T_BD_1", "date": "2026-01-09", "side": "SELL", "code": "00933B", "name": "國泰10Y+金融債", "group": "核心地基", "shares": 360, "price": 16.55, "fee": 2, "tax": 0, "netAmount": 5957, "realizedPnl": 34}, {"id": "T_BD_2", "date": "2026-01-16", "side": "SELL", "code": "00933B", "name": "國泰10Y+金融債", "group": "核心地基", "shares": 355, "price": 16.6, "fee": 2, "tax": 0, "netAmount": 5892, "realizedPnl": 51}, {"id": "T_BD_3", "date": "2026-01-16", "side": "SELL", "code": "00933B", "name": "國泰10Y+金融債", "group": "核心地基", "shares": 274, "price": 16.61, "fee": 1, "tax": 0, "netAmount": 4550, "realizedPnl": 42}, {"id": "T_BD_4", "date": "2026-01-16", "side": "SELL", "code": "00933B", "name": "國泰10Y+金融債", "group": "核心地基", "shares": 86, "price": 16.62, "fee": 1, "tax": 0, "netAmount": 1429, "realizedPnl": 14}, {"id": "T_BD_5", "date": "2026-01-16", "side": "SELL", "code": "00933B", "name": "國泰10Y+金融債", "group": "核心地基", "shares": 360, "price": 16.58, "fee": 2, "tax": 0, "netAmount": 5967, "realizedPnl": 44}, {"id": "T_BD_6", "date": "2026-01-16", "side": "SELL", "code": "00933B", "name": "國泰10Y+金融債", "group": "核心地基", "shares": 360, "price": 16.58, "fee": 2, "tax": 0, "netAmount": 5967, "realizedPnl": 384}, {"id": "T_SIL_1", "date": "2026-01-22", "side": "SELL", "code": "2363", "name": "矽統", "group": "突擊個股", "shares": 499, "price": 56.6, "fee": 8, "tax": 85, "netAmount": 28150, "realizedPnl": 4091}, {"id": "T_SIL_2", "date": "2026-01-22", "side": "SELL", "code": "2363", "name": "矽統", "group": "突擊個股", "shares": 1, "price": 56.5, "fee": 1, "tax": 0, "netAmount": 56, "realizedPnl": 8}, {"id": "T_TXC_1", "date": "2026-01-22", "side": "SELL", "code": "6271", "name": "同欣電", "group": "突擊個股", "shares": 3000, "price": 140.5, "fee": 144, "tax": 1264, "netAmount": 420100, "realizedPnl": -26158}, {"id": "T_TXC_2", "date": "2026-01-22", "side": "SELL", "code": "6271", "name": "同欣電", "group": "突擊個股", "shares": 3000, "price": 145.0, "fee": 148, "tax": 1305, "netAmount": 433547, "realizedPnl": 34431}, {"id": "T_SIL_3", "date": "2026-01-23", "side": "SELL", "code": "2363", "name": "矽統", "group": "突擊個股", "shares": 100, "price": 54.0, "fee": 2, "tax": 16, "netAmount": 5383, "realizedPnl": 482}, {"id": "T_TXC_3", "date": "2026-01-23", "side": "SELL", "code": "6271", "name": "同欣電", "group": "突擊個股", "shares": 145, "price": 146.0, "fee": 7, "tax": 63, "netAmount": 21101, "realizedPnl": 721}, {"id": "T_TXC_4", "date": "2026-01-23", "side": "SELL", "code": "6271", "name": "同欣電", "group": "突擊個股", "shares": 100, "price": 143.5, "fee": 5, "tax": 43, "netAmount": 14303, "realizedPnl": 249}, {"id": "T_TXC_5", "date": "2026-01-23", "side": "SELL", "code": "6271", "name": "同欣電", "group": "突擊個股", "shares": 55, "price": 144.5, "fee": 3, "tax": 24, "netAmount": 7922, "realizedPnl": 192}, {"id": "T_TXC_6", "date": "2026-01-23", "side": "SELL", "code": "6271", "name": "同欣電", "group": "突擊個股", "shares": 200, "price": 146.0, "fee": 10, "tax": 87, "netAmount": 29104, "realizedPnl": 996}, {"id": "T_SIL_4", "date": "2026-01-28", "side": "SELL", "code": "2363", "name": "矽統", "group": "突擊個股", "shares": 200, "price": 58.0, "fee": 3, "tax": 35, "netAmount": 11563, "realizedPnl": 1760}, {"id": "T_SIL_5", "date": "2026-01-29", "side": "SELL", "code": "2363", "name": "矽統", "group": "突擊個股", "shares": 350, "price": 54.6, "fee": 6, "tax": 57, "netAmount": 19047, "realizedPnl": 1191}, {"id": "T_SIL_6", "date": "2026-01-29", "side": "SELL", "code": "2363", "name": "矽統", "group": "突擊個股", "shares": 350, "price": 55.0, "fee": 6, "tax": 58, "netAmount": 19187, "realizedPnl": 1732}, {"id": "T_QT_1", "date": "2026-02-23", "side": "SELL", "code": "2382", "name": "廣達", "group": "突擊個股", "shares": 115, "price": 284.5, "fee": 11, "tax": 98, "netAmount": 32609, "realizedPnl": 169}, {"id": "T_940_1", "date": "2026-02-24", "side": "SELL", "code": "00940", "name": "元大台灣價值高息", "group": "核心地基", "shares": 500, "price": 9.87, "fee": 1, "tax": 5, "netAmount": 4930, "realizedPnl": -70}, {"id": "T_940_2", "date": "2026-02-24", "side": "SELL", "code": "00940", "name": "元大台灣價值高息", "group": "核心地基", "shares": 500, "price": 9.87, "fee": 1, "tax": 5, "netAmount": 4930, "realizedPnl": -70}, {"id": "T_940_3", "date": "2026-02-25", "side": "SELL", "code": "00940", "name": "元大台灣價值高息", "group": "核心地基", "shares": 50000, "price": 9.9, "fee": 162, "tax": 494, "netAmount": 494345, "realizedPnl": -4097}, {"id": "T_940_4", "date": "2026-02-25", "side": "SELL", "code": "00940", "name": "元大台灣價值高息", "group": "核心地基", "shares": 500, "price": 9.89, "fee": 1, "tax": 5, "netAmount": 4940, "realizedPnl": -218}, {"id": "T_940_5", "date": "2026-02-25", "side": "SELL", "code": "00940", "name": "元大台灣價值高息", "group": "核心地基", "shares": 16000, "price": 9.9, "fee": 52, "tax": 158, "netAmount": 158191, "realizedPnl": 4045}, {"id": "T_940_6", "date": "2026-02-25", "side": "SELL", "code": "00940", "name": "元大台灣價值高息", "group": "核心地基", "shares": 10000, "price": 9.91, "fee": 32, "tax": 99, "netAmount": 98969, "realizedPnl": 2598}, {"id": "T_940_7", "date": "2026-02-25", "side": "SELL", "code": "00940", "name": "元大台灣價值高息", "group": "核心地基", "shares": 1000, "price": 9.9, "fee": 3, "tax": 10, "netAmount": 9887, "realizedPnl": 173}, {"id": "T_GL_1", "date": "2026-03-02", "side": "SELL", "code": "1802", "name": "台玻", "group": "突擊個股", "shares": 1000, "price": 59.5, "fee": 19, "tax": 178, "netAmount": 59302, "realizedPnl": 7039}, {"id": "T_YM_1", "date": "2026-03-04", "side": "SELL", "code": "2609", "name": "陽明", "group": "突擊個股", "shares": 2000, "price": 64.8, "fee": 45, "tax": 388, "netAmount": 129170, "realizedPnl": 12235}, {"id": "T_KBQ_1", "date": "2026-03-12", "side": "SELL", "code": "6197", "name": "佳必琪", "group": "突擊個股", "shares": 400, "price": 170.0, "fee": 24, "tax": 204, "netAmount": 67774, "realizedPnl": 8577}, {"id": "T_KBQ_2", "date": "2026-03-13", "side": "SELL", "code": "6197", "name": "佳必琪", "group": "突擊個股", "shares": 300, "price": 176.0, "fee": 19, "tax": 158, "netAmount": 52625, "realizedPnl": 8212}, {"id": "T_KBQ_3", "date": "2026-03-16", "side": "SELL", "code": "6197", "name": "佳必琪", "group": "突擊個股", "shares": 200, "price": 173.5, "fee": 12, "tax": 104, "netAmount": 34585, "realizedPnl": 4976}, {"id": "T_KBQ_4", "date": "2026-03-16", "side": "SELL", "code": "6197", "name": "佳必琪", "group": "突擊個股", "shares": 100, "price": 174.0, "fee": 6, "tax": 52, "netAmount": 17343, "realizedPnl": 2538}, {"id": "T_KBQ_5", "date": "2026-03-17", "side": "SELL", "code": "6197", "name": "佳必琪", "group": "突擊個股", "shares": 100, "price": 193.0, "fee": 7, "tax": 58, "netAmount": 19237, "realizedPnl": 4483}, {"id": "T_KBQ_6", "date": "2026-03-17", "side": "SELL", "code": "6197", "name": "佳必琪", "group": "突擊個股", "shares": 100, "price": 193.0, "fee": 7, "tax": 58, "netAmount": 19237, "realizedPnl": 4482}, {"id": "T_KBQ_7", "date": "2026-03-19", "side": "SELL", "code": "6197", "name": "佳必琪", "group": "突擊個股", "shares": 100, "price": 192.0, "fee": 7, "tax": 57, "netAmount": 19137, "realizedPnl": 4433}, {"id": "T_KBQ_8", "date": "2026-03-26", "side": "SELL", "code": "6197", "name": "佳必琪", "group": "突擊個股", "shares": 95, "price": 176.0, "fee": 6, "tax": 50, "netAmount": 16665, "realizedPnl": 2696}, {"id": "T_KBQ_9", "date": "2026-03-26", "side": "SELL", "code": "6197", "name": "佳必琪", "group": "突擊個股", "shares": 5, "price": 176.5, "fee": 1, "tax": 2, "netAmount": 880, "realizedPnl": 144}, {"id": "T_SAS_1", "date": "2026-04-20", "side": "SELL", "code": "5483", "name": "中美晶", "group": "突擊個股", "shares": 300, "price": 135.0, "fee": 13, "tax": 121, "netAmount": 40366, "realizedPnl": 3150}, {"id": "T_SAS_2", "date": "2026-04-20", "side": "SELL", "code": "5483", "name": "中美晶", "group": "突擊個股", "shares": 300, "price": 131.0, "fee": 13, "tax": 118, "netAmount": 39171, "realizedPnl": 1955}, {"id": "T_SAS_3", "date": "2026-04-21", "side": "SELL", "code": "5483", "name": "中美晶", "group": "突擊個股", "shares": 303, "price": 140.0, "fee": 14, "tax": 127, "netAmount": 42280, "realizedPnl": 4692}, {"id": "T_PR_1", "date": "2026-04-22", "side": "SELL", "code": "4966", "name": "譜瑞-KY", "group": "突擊個股", "shares": 100, "price": 590.0, "fee": 19, "tax": 177, "netAmount": 58804, "realizedPnl": 1551}, {"id": "T_PR_2", "date": "2026-04-22", "side": "SELL", "code": "4966", "name": "譜瑞-KY", "group": "突擊個股", "shares": 147, "price": 590.0, "fee": 28, "tax": 260, "netAmount": 86442, "realizedPnl": 2625}, {"id": "T_ARK_1", "date": "2026-04-22", "side": "SELL", "code": "00983A", "name": "主動中信 ARK 創新", "group": "加速器", "shares": 432, "price": 11.63, "fee": 2, "tax": 5, "netAmount": 5018, "realizedPnl": -727}, {"id": "T_ARK_2", "date": "2026-04-22", "side": "SELL", "code": "00983A", "name": "主動中信 ARK 創新", "group": "加速器", "shares": 470, "price": 11.63, "fee": 2, "tax": 5, "netAmount": 5460, "realizedPnl": -791}, {"id": "T_ARK_3", "date": "2026-04-22", "side": "SELL", "code": "00983A", "name": "主動中信 ARK 創新", "group": "加速器", "shares": 6000, "price": 11.61, "fee": 22, "tax": 69, "netAmount": 69569, "realizedPnl": 3889}, {"id": "T_ARK_4", "date": "2026-04-22", "side": "SELL", "code": "00983A", "name": "主動中信 ARK 創新", "group": "加速器", "shares": 168, "price": 11.61, "fee": 1, "tax": 2, "netAmount": 1948, "realizedPnl": 207}, {"id": "T_SAS_4", "date": "2026-04-22", "side": "SELL", "code": "5483", "name": "中美晶", "group": "突擊個股", "shares": 200, "price": 135.5, "fee": 9, "tax": 81, "netAmount": 27011, "realizedPnl": 5412}, {"id": "T_SAS_5", "date": "2026-04-22", "side": "SELL", "code": "5483", "name": "中美晶", "group": "突擊個股", "shares": 300, "price": 133.5, "fee": 13, "tax": 120, "netAmount": 39917, "realizedPnl": 4810}, {"id": "T_RW_1", "date": "2026-04-22", "side": "SELL", "code": "4968", "name": "立積", "group": "突擊個股", "shares": 236, "price": 131.0, "fee": 10, "tax": 93, "netAmount": 30814, "realizedPnl": 1436}, {"id": "T_PR_3", "date": "2026-04-23", "side": "SELL", "code": "4966", "name": "譜瑞-KY", "group": "突擊個股", "shares": 100, "price": 595.0, "fee": 19, "tax": 178, "netAmount": 59303, "realizedPnl": 3525}, {"id": "T_PR_4", "date": "2026-04-24", "side": "SELL", "code": "4966", "name": "譜瑞-KY", "group": "突擊個股", "shares": 50, "price": 650.0, "fee": 10, "tax": 97, "netAmount": 32393, "realizedPnl": 5484}, {"id": "T_SAS_6", "date": "2026-04-24", "side": "SELL", "code": "5483", "name": "中美晶", "group": "突擊個股", "shares": 100, "price": 130.0, "fee": 4, "tax": 39, "netAmount": 12957, "realizedPnl": 2049}, {"id": "T_SAS_7", "date": "2026-04-27", "side": "SELL", "code": "5483", "name": "中美晶", "group": "突擊個股", "shares": 100, "price": 143.0, "fee": 5, "tax": 43, "netAmount": 14254, "realizedPnl": 3609}, {"id": "T_RW_2", "date": "2026-04-28", "side": "SELL", "code": "4968", "name": "立積", "group": "突擊個股", "shares": 88, "price": 120.0, "fee": 3, "tax": 32, "netAmount": 10526, "realizedPnl": -389}, {"id": "T_PR_5", "date": "2026-04-29", "side": "SELL", "code": "4966", "name": "譜瑞-KY", "group": "突擊個股", "shares": 200, "price": 575.0, "fee": 38, "tax": 344, "netAmount": 114618, "realizedPnl": 11870}, {"id": "T_PR_6", "date": "2026-05-11", "side": "SELL", "code": "4966", "name": "譜瑞-KY", "group": "突擊個股", "shares": 210, "price": 735.0, "fee": 50, "tax": 463, "netAmount": 153837, "realizedPnl": 30026}, {"id": "T_RW_3", "date": "2026-05-25", "side": "SELL", "code": "4968", "name": "立積", "group": "突擊個股", "shares": 872, "price": 121.0, "fee": 34, "tax": 316, "netAmount": 105162, "realizedPnl": 7671}, {"id": "T_YS_1", "date": "2026-05-26", "side": "SELL", "code": "5243", "name": "乙盛-KY", "group": "突擊個股", "shares": 319, "price": 133.0, "fee": 14, "tax": 127, "netAmount": 42287, "realizedPnl": 8206}, {"id": "T_YD_1", "date": "2026-05-28", "side": "SELL", "code": "3189", "name": "亞電", "group": "突擊個股", "shares": 135, "price": 45.2, "fee": 1, "tax": 18, "netAmount": 6083, "realizedPnl": -253}, {"id": "T_YD_2", "date": "2026-05-28", "side": "SELL", "code": "3189", "name": "亞電", "group": "突擊個股", "shares": 135, "price": 45.2, "fee": 1, "tax": 18, "netAmount": 6083, "realizedPnl": -111}, {"id": "T_YD_3", "date": "2026-05-28", "side": "SELL", "code": "3189", "name": "亞電", "group": "突擊個股", "shares": 189, "price": 45.3, "fee": 2, "tax": 26, "netAmount": 8534, "realizedPnl": 1238}, {"id": "T_YD_4", "date": "2026-05-28", "side": "SELL", "code": "3189", "name": "亞電", "group": "突擊個股", "shares": 1000, "price": 45.2, "fee": 15, "tax": 135, "netAmount": 45045, "realizedPnl": 1806}, {"id": "T_YS_2", "date": "2026-05-28", "side": "SELL", "code": "5243", "name": "乙盛-KY", "group": "突擊個股", "shares": 100, "price": 130.0, "fee": 4, "tax": 39, "netAmount": 12957, "realizedPnl": 2324}, {"id": "T_CSC_1", "date": "2026-05-28", "side": "SELL", "code": "2002", "name": "中鋼", "group": "核心地基", "shares": 310, "price": 19.2, "fee": 2, "tax": 18, "netAmount": 5934, "realizedPnl": 144}, {"id": "T_CSC_2", "date": "2026-05-28", "side": "SELL", "code": "2002", "name": "中鋼", "group": "核心地基", "shares": 180, "price": 19.15, "fee": 1, "tax": 10, "netAmount": 3436, "realizedPnl": 61}, {"id": "T_CSC_3", "date": "2026-05-28", "side": "SELL", "code": "2002", "name": "中鋼", "group": "核心地基", "shares": 180, "price": 19.2, "fee": 1, "tax": 10, "netAmount": 3445, "realizedPnl": 86}, {"id": "T_CSC_4", "date": "2026-05-28", "side": "SELL", "code": "2002", "name": "中鋼", "group": "核心地基", "shares": 100, "price": 19.2, "fee": 1, "tax": 6, "netAmount": 1913, "realizedPnl": 109}, {"id": "T_WS_1", "date": "2026-05-28", "side": "SELL", "code": "1605", "name": "華新", "group": "突擊個股", "shares": 235, "price": 37.25, "fee": 3, "tax": 26, "netAmount": 8725, "realizedPnl": 57}, {"id": "T_WS_2", "date": "2026-06-01", "side": "SELL", "code": "1605", "name": "華新", "group": "突擊個股", "shares": 2000, "price": 40.05, "fee": 26, "tax": 240, "netAmount": 79834, "realizedPnl": 13245}, {"id": "T_YS_3", "date": "2026-06-02", "side": "SELL", "code": "5243", "name": "乙盛-KY", "group": "突擊個股", "shares": 1000, "price": 121.0, "fee": 39, "tax": 363, "netAmount": 120598, "realizedPnl": 14021}, {"id": "T_YS_4", "date": "2026-06-02", "side": "SELL", "code": "5243", "name": "乙盛-KY", "group": "突擊個股", "shares": 100, "price": 121.0, "fee": 4, "tax": 36, "netAmount": 12061, "realizedPnl": 1879}, {"id": "T_WS_3", "date": "2026-06-02", "side": "SELL", "code": "1605", "name": "華新", "group": "突擊個股", "shares": 3000, "price": 40.0, "fee": 39, "tax": 360, "netAmount": 119601, "realizedPnl": 25013}, {"id": "T_WSC_1", "date": "2026-06-02", "side": "SELL", "code": "2492", "name": "華新科", "group": "突擊個股", "shares": 66, "price": 416.0, "fee": 9, "tax": 82, "netAmount": 27366, "realizedPnl": 4186}, {"id": "T_FPC_1", "date": "2026-06-10", "side": "SELL", "code": "4931", "name": "新盛力", "group": "突擊個股", "shares": 181, "price": 253.0, "fee": 15, "tax": 137, "netAmount": 45642, "realizedPnl": 3824}, {"id": "T_FPC_2", "date": "2026-06-10", "side": "SELL", "code": "4931", "name": "新盛力", "group": "突擊個股", "shares": 200, "price": 252.5, "fee": 16, "tax": 151, "netAmount": 50333, "realizedPnl": 2492}, {"id": "T_PTI_1", "date": "2026-06-15", "side": "SELL", "code": "6239", "name": "力成", "group": "突擊個股", "shares": 158, "price": 339.0, "fee": 17, "tax": 161, "netAmount": 53385, "realizedPnl": -1833}, {"id": "T_PTI_2", "date": "2026-06-15", "side": "SELL", "code": "6239", "name": "力成", "group": "突擊個股", "shares": 100, "price": 336.0, "fee": 11, "tax": 101, "netAmount": 33490, "realizedPnl": 2697}, {"id": "T_PTI_3", "date": "2026-06-15", "side": "SELL", "code": "6239", "name": "力成", "group": "突擊個股", "shares": 100, "price": 336.0, "fee": 11, "tax": 101, "netAmount": 33490, "realizedPnl": 789}, {"id": "T_AZ_1", "date": "2026-06-23", "side": "SELL", "code": "00984A", "name": "主動安聯台灣", "group": "加速器", "shares": 385, "price": 14.5, "fee": 2, "tax": 6, "netAmount": 5576, "realizedPnl": 1533}, {"id": "T_AZ_2", "date": "2026-06-23", "side": "SELL", "code": "00984A", "name": "主動安聯台灣", "group": "加速器", "shares": 25000, "price": 14.5, "fee": 117, "tax": 362, "netAmount": 362021, "realizedPnl": 106302}, {"id": "T_AZ_3", "date": "2026-06-23", "side": "SELL", "code": "00984A", "name": "主動安聯台灣", "group": "加速器", "shares": 415, "price": 14.54, "fee": 2, "tax": 6, "netAmount": 6027, "realizedPnl": 859}, {"id": "T_AZ_4", "date": "2026-06-23", "side": "SELL", "code": "00984A", "name": "主動安聯台灣", "group": "加速器", "shares": 400, "price": 14.54, "fee": 2, "tax": 6, "netAmount": 5810, "realizedPnl": 1624}, {"id": "T_AZ_5", "date": "2026-06-23", "side": "SELL", "code": "00984A", "name": "主動安聯台灣", "group": "加速器", "shares": 400, "price": 14.54, "fee": 2, "tax": 6, "netAmount": 5810, "realizedPnl": 822}, {"id": "T_AZ_6", "date": "2026-06-23", "side": "SELL", "code": "00984A", "name": "主動安聯台灣", "group": "加速器", "shares": 415, "price": 14.54, "fee": 2, "tax": 6, "netAmount": 6027, "realizedPnl": 1361}, {"id": "T_679B_1", "date": "2026-07-01", "side": "SELL", "code": "00679B", "name": "元大美債20年", "group": "核心地基", "shares": 12000, "price": 27.04, "fee": 104, "tax": 0, "netAmount": 324375, "realizedPnl": -20196}, {"id": "T_679B_2", "date": "2026-07-01", "side": "SELL", "code": "00679B", "name": "元大美債20年", "group": "核心地基", "shares": 4000, "price": 27.05, "fee": 36, "tax": 0, "netAmount": 108165, "realizedPnl": -9415}, {"id": "T_BH_1", "date": "2026-07-17", "side": "SELL", "code": "9938", "name": "百和", "group": "突擊個股", "shares": 3000, "price": 47.0, "fee": 46, "tax": 422, "netAmount": 140532, "realizedPnl": -674}, {"id": "T_BH_2", "date": "2026-07-17", "side": "SELL", "code": "9938", "name": "百和", "group": "突擊個股", "shares": 697, "price": 46.8, "fee": 11, "tax": 98, "netAmount": 32512, "realizedPnl": 2485}, {"id": "T_YM_2", "date": "2026-08-19", "side": "SELL", "code": "2609", "name": "陽明", "group": "突擊個股", "shares": 525, "price": 57.0, "fee": 10, "tax": 89, "netAmount": 29827, "realizedPnl": -744}, {"id": "T_YM_3", "date": "2026-08-20", "side": "SELL", "code": "2609", "name": "陽明", "group": "突擊個股", "shares": 500, "price": 59.1, "fee": 10, "tax": 88, "netAmount": 29453, "realizedPnl": 3029}, {"id": "T_YM_4", "date": "2026-08-20", "side": "SELL", "code": "2609", "name": "陽明", "group": "突擊個股", "shares": 500, "price": 60.0, "fee": 10, "tax": 90, "netAmount": 29901, "realizedPnl": 4071}, {"id": "T_FC_1", "date": "2026-08-24", "side": "SELL", "code": "1815", "name": "富喬", "group": "突擊個股", "shares": 574, "price": 112.0, "fee": 20, "tax": 193, "netAmount": 64077, "realizedPnl": 1890}, {"id": "T_FC_2", "date": "2026-08-25", "side": "SELL", "code": "1815", "name": "富喬", "group": "突擊個股", "shares": 1000, "price": 107.5, "fee": 34, "tax": 322, "netAmount": 107144, "realizedPnl": 3928}, {"id": "T_FC_3", "date": "2026-08-26", "side": "SELL", "code": "1815", "name": "富喬", "group": "突擊個股", "shares": 300, "price": 116.5, "fee": 11, "tax": 105, "netAmount": 34835, "realizedPnl": 6193}, {"id": "T_YM_5", "date": "2026-08-26", "side": "SELL", "code": "2609", "name": "陽明", "group": "突擊個股", "shares": 1000, "price": 59.5, "fee": 20, "tax": 178, "netAmount": 59302, "realizedPnl": 9077}, {"id": "T_FC_4", "date": "2026-08-27", "side": "SELL", "code": "1815", "name": "富喬", "group": "突擊個股", "shares": 300, "price": 114.0, "fee": 11, "tax": 102, "netAmount": 34087, "realizedPnl": 7007}, {"id": "T_FC_5", "date": "2026-08-28", "side": "SELL", "code": "1815", "name": "富喬", "group": "突擊個股", "shares": 200, "price": 120.0, "fee": 8, "tax": 72, "netAmount": 23921, "realizedPnl": 6437}, {"id": "T_FC_6", "date": "2026-08-31", "side": "SELL", "code": "1815", "name": "富喬", "group": "突擊個股", "shares": 200, "price": 126.0, "fee": 8, "tax": 75, "netAmount": 25117, "realizedPnl": 6888}, {"id": "T_PSA_1", "date": "2026-09-21", "side": "SELL", "code": "6173", "name": "信昌電", "group": "突擊個股", "shares": 355, "price": 310.0, "fee": 35, "tax": 330, "netAmount": 109685, "realizedPnl": 25998}, {"id": "T_ADJ_423105", "date": "2026-09-25", "side": "SELL", "code": "9999", "name": "其他已賣出標的彙總校準", "group": "突擊個股", "shares": 1, "price": 9926, "fee": 0, "tax": 0, "netAmount": 9926, "realizedPnl": 9926}];
 
@@ -1220,7 +1180,6 @@
       }
 
       function evaluateStockHealth(h) {
-        // 若雲端 JSON 已帶入完整燈號，且需確保「未翻正不亮紅燈」紀律
         const cost = Number(h.avgCost) || 0;
         const price = Number(h.currentPrice) || 0;
         const isProfit = cost > 0 ? (price > cost) : false;
@@ -1249,7 +1208,6 @@
         const bias = h.bias20 !== undefined && h.bias20 !== null ? Number(h.bias20) : 0;
         const pe = h.pe !== undefined && h.pe !== null ? Number(h.pe) : null;
 
-        // 1. 紅燈：高檔賣點（高股息關閉紅燈；其餘必須已翻正才亮紅燈）
         if (assetType !== 'high_div' && isProfit) {
           const redBias = assetType === 'market_etf' ? 8 : (assetType === 'active_etf' ? 10 : 12);
           const redAction = assetType === 'market_etf' ? '調節30%轉現金' : (assetType === 'active_etf' ? '調節40~50%轉現金' : '已翻正分批停利');
@@ -1258,24 +1216,20 @@
           }
         }
 
-        // 2. 藍燈：超跌低買（左側撿便宜）
         const blueBias = assetType === 'high_div' ? -5 : (assetType === 'market_etf' ? -7 : (assetType === 'active_etf' ? -8 : -10));
         const peOk = (assetType !== 'stock') || (pe === null || pe > 0);
         if ((bias <= blueBias || k <= 20) && peOk) {
           return { light: 'blue', icon: '🔵', label: '超跌低買', action: assetType === 'stock' ? '左側小額試單' : '越跌越買撿便宜' };
         }
 
-        // 3. 綠燈：升溫買點（右側轉強）
         if (k > d && k <= 55 && h.trend === 'up') {
           return { light: 'green', icon: '🟢', label: '升溫買點', action: assetType === 'high_div' ? '分批加碼領息' : '底部轉強可加碼' };
         }
 
-        // 4. 灰燈：弱勢整理（不接刀）
         if (k < d && (bias < -2 || h.trend === 'down')) {
           return { light: 'gray', icon: '⚪', label: '弱勢整理', action: '先觀望不接刀' };
         }
 
-        // 5. 黃燈：價值打底 / 觀察
         return { light: 'yellow', icon: '🟡', label: '價值打底', action: assetType === 'high_div' ? '續抱領息' : '觀察等翻綠' };
       }
 
@@ -1298,7 +1252,7 @@
           manualWatchList.splice(idx, 1);
           saveManualWatch();
           renderRadarTable();
-          showStatus('📌 已從手動觀察清單移除 ' + c, false);
+          showStatus('📌 已從手動觀察移除 ' + c, false);
         } else {
           const hMatch = holdings.find(h => h.code === c);
           const rMatch = (radarData.items || []).find(r => r.code === c);
@@ -1306,7 +1260,7 @@
           manualWatchList.unshift({ code: c, name: resolvedName, addedAt: todayISO });
           saveManualWatch();
           renderRadarTable();
-          showStatus('✅ 已將 ' + c + ' ' + resolvedName + ' 加入手動觀察清單！', false);
+          showStatus('✅ 已將 ' + c + ' ' + resolvedName + ' 加入手動觀察！', false);
         }
       }
 
@@ -1321,7 +1275,7 @@
         if (manPill) manPill.textContent = '📌 手動觀察 (' + manualWatchList.length + ')';
         if (tabEl) tabEl.textContent = '🎯 機會雷達 (' + allItems.length + ')';
         if (noteEl && radarData.updatedAt) {
-          noteEl.textContent = '最後更新：' + radarData.updatedAt + ' · 口袋名單＋全市場海選純總分 Top 20';
+          noteEl.textContent = '最後更新：' + radarData.updatedAt + ' · 手動觀察＋市場海選純總分 Top 20（已排除現有持股）';
         }
 
         const manCodeSet = new Set(manualWatchList.map(m => m.code));
@@ -1349,12 +1303,11 @@
               kVal: fromHold ? fromHold.kVal : 0,
               dVal: fromHold ? fromHold.dVal : 0,
               bias20: fromHold && fromHold.bias20 !== undefined ? fromHold.bias20 : 0,
-              reason: '手動加入觀察（下次 14:30 排程或加入 watchlist.txt 可納入全量評分）'
+              reason: '手動加入觀察（寫入 watchlist.txt 可納入每日 14:30 排程評分）'
             };
           });
         } else {
           listToShow = allItems.filter(it => {
-            if (radarFilter === 'WATCHLIST') return it.source === 'WATCHLIST';
             if (radarFilter === 'SCAN') return it.source !== 'WATCHLIST';
             if (radarFilter === 'BLUE') return it.light === 'blue';
             if (radarFilter === 'GREEN') return it.light === 'green';
@@ -1363,11 +1316,9 @@
         }
 
         if (!listToShow.length) {
-          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:28px;color:#94a3b8;line-height:1.7;">' +
-            (radarFilter === 'MANUAL'
-              ? '目前尚未加入手動觀察股，請在上方輸入股票代號並按「＋ 加觀察」。'
-              : '尚未讀取到 <code>radar-latest.json</code> 或此篩選條件下無標的。<br><span style="font-size:11.5px;color:#64748b;">請確認已在 Actions 執行一次更新排程產生 <code>radar-latest.json</code>。</span>') +
-            '</td></tr>';
+          let emptyMsg = '尚未讀取到 <code>radar-latest.json</code> 或此篩選條件下無標的。';
+          if (radarFilter === 'MANUAL') emptyMsg = '目前尚未加入手動觀察股，輸入股票代號按「＋ 加觀察」即可隨時加入。';
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:28px;color:#94a3b8;line-height:1.7;">' + emptyMsg + '</td></tr>';
           return;
         }
 
@@ -1375,7 +1326,7 @@
         tbody.innerHTML = listToShow.map((it, idx) => {
           const srcTag = it.isManual
             ? '<span class="src-tag-watch">📌 手動</span>'
-            : (it.source === 'WATCHLIST' ? '<span class="src-tag-watch">⭐ 口袋</span>' : '<span class="src-tag-scan">🔍 海選</span>');
+            : (it.source === 'WATCHLIST' ? '<span class="src-tag-watch">📌 觀察</span>' : '<span class="src-tag-scan">🔍 海選</span>');
           const lKey = it.light || 'yellow';
           const lIcon = iconMap[lKey] || '🟡';
           const scoreVal = (it.score === '--' || it.score === undefined || it.score === null) ? '--' : Math.round(Number(it.score));
@@ -1384,7 +1335,7 @@
           const yldTxt = it.yieldRate ? ('殖利率 ' + Number(it.yieldRate).toFixed(1) + '%') : '';
           const biasNum = Number(it.bias20 || 0);
           const biasStr = (biasNum > 0 ? '+' : '') + biasNum.toFixed(1) + '%';
-          const pinBtnLabel = it.isManual ? '★ 已觀察' : '＋ 觀察';
+          const pinBtnLabel = it.isManual ? '✕ 移除觀察' : '＋ 觀察';
           const pinBtnCls = it.isManual ? 'btn-amber btn-toggle-watch' : 'btn-slate btn-toggle-watch';
           return '<tr>' +
             '<td class="center"><div style="font-weight:800;font-size:13px;color:#f8fafc;">#' + (it.rank || (idx + 1)) + '</div><div style="margin-top:3px;">' + srcTag + '</div></td>' +
@@ -1422,7 +1373,6 @@
         if (isManual) showStatus('⚠️ 尚未在 GitHub 找到 radar-latest.json，請先執行一次 Actions', true);
         return false;
       }
-
 
       function loadData() {
         try {
@@ -1534,7 +1484,6 @@
         return { grandCost, grandVal, pnl: grandPnl, grandExitCost, pnlPct, gVals };
       }
 
-      // 依週別彙整快照，畫出「總現值資產週折線圖」
       function renderWeeklyNetChart() {
         const box = document.getElementById('weekly-net-chart');
         const sorted = [...snapshots].sort((a, b) => a.date.localeCompare(b.date));
@@ -1543,12 +1492,10 @@
           return;
         }
 
-        // 以每週五（或該週最後一筆快照）代表當週現值
         const weekMap = {};
         sorted.forEach(s => {
           const dt = new Date(s.date + 'T00:00:00');
           if (isNaN(dt.getTime())) return;
-          // 計算該週週五日期作為週標籤
           const day = dt.getDay();
           const diffToFri = 5 - day;
           const fri = new Date(dt);
@@ -1614,7 +1561,6 @@
         box.innerHTML = svg;
       }
 
-      // 彙整選定年度（預設 2026）1~12 月的「已實現價差損益」與「已領現金股息」，畫出「每月折線圖」
       function renderMonthlyCashflowChart() {
         syncYearSelectOptions();
         const box = document.getElementById('monthly-cashflow-chart');
@@ -1875,7 +1821,7 @@
           cell.addEventListener('click', function() {
             selectedDate = this.getAttribute('data-date');
             renderCalendar();
-        renderRadarTable();
+            renderRadarTable();
             openDayModal(selectedDate);
           });
         });
@@ -1995,7 +1941,6 @@
         const ytdRealizedTotal = trades.filter(t => t.side === 'SELL').reduce((acc, t) => acc + (Number(t.realizedPnl) || 0), 0);
         const ytdTotalPocket = ytdDivTotal + ytdRealizedTotal;
 
-        // 依 12 個月攤算月平均（亦顯示有紀錄月份平均）
         const monthlyAvgDiv = Math.round(ytdDivTotal / 12);
         const monthlyAvgRealized = Math.round(ytdRealizedTotal / 12);
         const monthlyAvgPocket = Math.round(ytdTotalPocket / 12);
@@ -2023,7 +1968,6 @@
         const grandPct = grandCost > 0 ? (grandPnl / grandCost) * 100 : 0;
         const grandAdjCost = Math.max(0, grandCost - ytdDivTotal);
 
-        // 上半部核心戰情 KPI
         document.getElementById('kpi-cost').textContent = fmtMoney(grandCost);
         document.getElementById('kpi-after-div-cost').textContent = '股息降本後：' + fmtMoney(grandAdjCost);
         document.getElementById('kpi-val').textContent = fmtMoney(grandVal);
@@ -2040,7 +1984,6 @@
         document.getElementById('kpi-ytd-div').textContent = fmtMoney(ytdDivTotal);
         document.getElementById('kpi-monthly-avg-div').textContent = '12月攤算月均：' + fmtMoney(monthlyAvgDiv) + '/月';
 
-        // 資金水位與已實現現金流橫幅
         const cashVal = Number(capital.cashAvailable) || 0;
         const settleVal = Number(capital.pendingSettle) || 0;
         const afterSettle = cashVal + settleVal;
@@ -2064,7 +2007,6 @@
         renderPieChart(stats, grandVal);
         renderNextMonthDividendsBox(upcomingList);
 
-        // 三大部隊總結表（含股息降本後成本）
         document.getElementById('summary-tbody').innerHTML = stats.map(s => {
           const ratio = grandVal > 0 ? (s.val / grandVal) * 100 : 0;
           return '<tr>' +
@@ -2088,7 +2030,6 @@
           '<td class="num">100.0%</td>' +
         '</tr>';
 
-        // 庫存明細
         const hBody = document.getElementById('holdings-tbody');
         const filtered = currentFilter === '全部' ? holdings : holdings.filter(h => h.group === currentFilter);
         hBody.innerHTML = filtered.map(h => {
@@ -2143,8 +2084,6 @@
           });
         });
 
-
-        // 計算每日總財產（僅現值＋現金）與年度總財產損益（現值＋現金 − 今年投入本金）
         const totalWealth = Math.round(grandVal + cashVal);
         const initCap = Number(capital.initialCost2026) || 0;
         const sortedSnaps = [...snapshots].sort((a, b) => b.date.localeCompare(a.date));
@@ -2178,8 +2117,8 @@
         renderDividendsTables();
         renderTradesTable();
         renderCalendar();
+        renderRadarTable();
 
-        // 三大部隊每日損益紀錄列表
         const histEl = document.getElementById('history-list');
         const sortedDesc = [...snapshots].sort((a, b) => b.date.localeCompare(a.date));
         histEl.innerHTML = sortedDesc.map((s, idx) => {
@@ -2204,7 +2143,6 @@
         });
       }
 
-      // 資金水位彈窗
       document.getElementById('btn-edit-capital').addEventListener('click', function() {
         document.getElementById('c-initial').value = capital.initialCost2026;
         document.getElementById('c-cash').value = capital.cashAvailable;
@@ -2225,7 +2163,6 @@
         showStatus('✅ 已更新今年本金與可動用現金水位', false);
       });
 
-      // 股息記帳彈窗
       function openDivModal(statusMode) {
         divModalStatus = statusMode || 'UPCOMING';
         updateDivModalUI();
@@ -2282,7 +2219,6 @@
           : '輸入每股配息金額後，系統將自動計算預計入帳總金額。';
       }
 
-      // 買賣記帳彈窗
       function openTradeModal(defaultSide) {
         tradeSide = defaultSide || 'BUY';
         updateTradeSideUI();
@@ -2397,7 +2333,7 @@
         saveData(); renderAll();
         btn1.disabled = false; btn2.disabled = false;
         if (!kdOnly) {
-          showStatus(okCount > 0 ? ('✅ 已更新 ' + okCount + '/' + holdings.length + ' 檔收盤價' + (missing.length ? ('（未更新：' + missing.join('、') + '）') : '')) : '⚠️ 目前網路環境限制外部報價連線，已保留 12/7 精準基準價', okCount === 0);
+          showStatus(okCount > 0 ? ('✅ 已更新 ' + okCount + '/' + holdings.length + ' 檔收盤價' + (missing.length ? ('（未更新：' + missing.join('、') + '）') : '')) : '⚠️ 目前網路環境限制外部報價連線，已保留基準價', okCount === 0);
         } else {
           showStatus('ℹ️ 目前網路環境限制K線連線，已保留現有 9,3,3 KD 數值', true);
         }
@@ -2477,7 +2413,6 @@
       loadData();
       renderAll();
 
-
       const tfGroup = document.getElementById('trade-filter-group');
       const tfStock = document.getElementById('trade-filter-stock');
       const tfReset = document.getElementById('trade-filter-reset');
@@ -2504,7 +2439,6 @@
         });
       }
 
-      
       const yrSel = document.getElementById('year-filter-select');
       if (yrSel) {
         yrSel.addEventListener('change', function() {
@@ -2512,7 +2446,6 @@
           renderAll();
         });
       }
-
 
       document.querySelectorAll('#radar-filter-pills .pill').forEach(p => {
         p.addEventListener('click', function() {
@@ -2526,7 +2459,6 @@
       if (btnRefreshRadar) {
         btnRefreshRadar.addEventListener('click', () => fetchRadarFeed(true));
       }
-
 
       const btnAddManualWatch = document.getElementById('btn-add-manual-watch');
       const inpManualCode = document.getElementById('manual-watch-code');
@@ -2551,7 +2483,6 @@
         });
       }
 
-      // 月度折線圖切換
       document.querySelectorAll('.seg-btn[data-mtype]').forEach(btn => {
         btn.addEventListener('click', function() {
           document.querySelectorAll('.seg-btn[data-mtype]').forEach(b => b.classList.remove('active'));
@@ -2793,7 +2724,6 @@
           return [h.group, h.code, h.name, h.shares, h.avgCost, m.cost, h.currentPrice, m.val, m.pnl, m.pct.toFixed(2)].join(',');
         });
         const csv = '\ufeff' + [headers.join(','), ...rows].join('\n');
-
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -2809,7 +2739,7 @@
         a.download = '三大部隊備份_' + todayISO + '.json';
         a.click();
       });
-    
+
       const KEY_AS = 'tw_troops_v11_2_1_autosync';
       const DEFAULT_FEED_URL = 'https://raw.githubusercontent.com/leo760127/tw-troops-auto/main/portfolio-latest.json';
       let autoSyncCfg = { enabled: true, feedUrl: DEFAULT_FEED_URL };
@@ -2850,7 +2780,7 @@
                 saveData();
                 renderAll();
                 updatedFromFeed = true;
-                showStatus('✅ 已從 GitHub 自動更新來源同步最新收盤價與 9,3,3 KD', false);
+                showStatus('✅ 已從 GitHub 自動更新來源同步最新收盤價、五燈號與 9,3,3 KD', false);
               }
             }
           } catch (err) {
@@ -2896,7 +2826,7 @@
       if (autoSyncCfg.enabled) {
         setTimeout(() => { runAutoUpdatePipeline(false); }, 350);
       }
-})();
+    })();
   </script>
 </body>
 </html>
