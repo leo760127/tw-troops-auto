@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11 16:17",
+  "updatedAt": "2026-12-11 16:30",
   "items": [
     {
       "code": "2618",
@@ -182,6 +182,24 @@
       "rank": 10
     },
     {
+      "code": "9904",
+      "name": "寶成",
+      "source": "SCAN",
+      "price": 24.35,
+      "score": 70,
+      "light": "yellow",
+      "lightLabel": "價值打底",
+      "action": "放口袋等翻綠",
+      "pe": 5.31,
+      "yieldRate": 5.19,
+      "kVal": 35.4,
+      "dVal": 34.3,
+      "bias20": -2.55,
+      "volRatio": 1.6,
+      "reason": "低PE(5.3) + 殖利率5.2% + KD低檔金叉",
+      "rank": 11
+    },
+    {
       "code": "2881",
       "name": "富邦金",
       "source": "SCAN",
@@ -197,7 +215,7 @@
       "bias20": -12.95,
       "volRatio": 1.39,
       "reason": "低PE(12.2) + 低PB(1.4) + KD超賣低檔",
-      "rank": 11
+      "rank": 12
     },
     {
       "code": "2834",
@@ -215,7 +233,7 @@
       "bias20": -3.91,
       "volRatio": 2.35,
       "reason": "低PE(12.1) + 殖利率6.2% + KD超賣低檔",
-      "rank": 12
+      "rank": 13
     },
     {
       "code": "2886",
@@ -233,7 +251,7 @@
       "bias20": -5.54,
       "volRatio": 1.05,
       "reason": "PE合理(17.4) + KD低檔金叉 + MACD縮腳翻紅",
-      "rank": 13
+      "rank": 14
     },
     {
       "code": "2880",
@@ -251,7 +269,7 @@
       "bias20": -8.56,
       "volRatio": 0.84,
       "reason": "PE合理(17.7) + KD低檔金叉 + MACD縮腳翻紅",
-      "rank": 14
+      "rank": 15
     },
     {
       "code": "2303",
@@ -269,7 +287,7 @@
       "bias20": -7.21,
       "volRatio": 0.93,
       "reason": "低PE(13.0) + KD超賣低檔 + 月線超跌(-7.2%)",
-      "rank": 15
+      "rank": 16
     },
     {
       "code": "2892",
@@ -287,7 +305,7 @@
       "bias20": -5.67,
       "volRatio": 0.37,
       "reason": "PE合理(16.6) + KD超賣低檔 + MACD縮腳翻紅",
-      "rank": 16
+      "rank": 17
     },
     {
       "code": "2337",
@@ -305,7 +323,7 @@
       "bias20": -8.9,
       "volRatio": 0.8,
       "reason": "低PE(6.5) + KD超賣低檔 + 月線超跌(-8.9%)",
-      "rank": 17
+      "rank": 18
     },
     {
       "code": "3231",
@@ -323,7 +341,7 @@
       "bias20": -6.3,
       "volRatio": 1.04,
       "reason": "低PE(10.5) + KD超賣低檔 + 月線超跌(-6.3%)",
-      "rank": 18
+      "rank": 19
     },
     {
       "code": "2891",
@@ -341,24 +359,6 @@
       "bias20": -14.86,
       "volRatio": 2.41,
       "reason": "低PE(14.6) + KD超賣低檔 + 溫和出量(2.4x)",
-      "rank": 19
-    },
-    {
-      "code": "1101",
-      "name": "台泥",
-      "source": "SCAN",
-      "price": 23.5,
-      "score": 63,
-      "light": "blue",
-      "lightLabel": "超跌低買",
-      "action": "左側分批撿便宜",
-      "pe": 69.71,
-      "yieldRate": 3.28,
-      "kVal": 14.8,
-      "dVal": 22.0,
-      "bias20": -5.94,
-      "volRatio": 2.54,
-      "reason": "低PB(0.8) + KD超賣低檔 + 月線超跌(-5.9%)",
       "rank": 20
     }
   ]
