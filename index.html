@@ -358,7 +358,7 @@
       <div class="header-top">
         <div class="title-wrap">
           <h1><span class="dot-red"></span>台股三大部隊戰情室 v12.8</h1>
-          <p>五燈號持股體檢 · Top 20 機會雷達 · 資金水位與週走勢</p>
+          <p>五燈號持股體檢 · Top 10 機會雷達 · 資金水位與週走勢</p>
         </div>
         <div class="btn-group">
           <button type="button" class="btn-amber" id="btn-open-trade">⚡ 買賣記帳</button>
@@ -462,11 +462,11 @@
 
     <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="dashboard">📊 戰情總覽與走勢</button>
+      <button type="button" class="tab-btn" data-tab="history" id="tab-history-label">📅 每日損益月曆</button>
       <button type="button" class="tab-btn" data-tab="holdings" id="tab-holdings-label">📋 庫存與體檢燈號 (20)</button>
       <button type="button" class="tab-btn" data-tab="radar" id="tab-radar-label">🎯 機會雷達 (Top 10)</button>
       <button type="button" class="tab-btn" data-tab="dividends" id="tab-div-label">💰 股息與配息行事曆</button>
       <button type="button" class="tab-btn" data-tab="trades" id="tab-trades-label">🧾 買賣交割明細 (0)</button>
-      <button type="button" class="tab-btn" data-tab="history" id="tab-history-label">📅 每日損益月曆</button>
     </div>
 
     <!-- 分頁 1：戰情總覽 -->
@@ -862,7 +862,7 @@
     <div class="modal-box">
       <h3>🔄 自動更新與跨裝置同步設定 (v12.8)</h3>
       <p style="font-size:12px; color:#94a3b8; margin-bottom:12px; line-height:1.55;">
-        開啟戰情室時會自動嘗試抓取最新收盤價與你設定的自動更新 JSON 來源（GitHub Actions 產出的最新收盤、五燈號體檢與 Top 20 雷達 JSON）。
+        開啟戰情室時會自動嘗試抓取最新收盤價與你設定的自動更新 JSON 來源（GitHub Actions 產出的最新收盤、五燈號體檢與 Top 10 雷達 JSON）。
       </p>
       <form id="autosync-form">
         <div class="form-grid">
@@ -1481,7 +1481,7 @@
               radarData = data;
               try { localStorage.setItem(KEY_RADAR, JSON.stringify(radarData)); } catch (e) {}
               renderRadarTable();
-              if (isManual) showStatus('✅ 已同步最新 Top 20 機會雷達清單（' + data.items.length + ' 檔）', false);
+              if (isManual) showStatus('✅ 已同步最新 Top 10 機會雷達清單（' + data.items.length + ' 檔）', false);
               return true;
             }
           }
