@@ -25,13 +25,13 @@ jobs:
         run: pip install yfinance
 
       - name: Run market updater
-        run: python scripts/fetch_kd_and_close.py
+        run: python fetch_kd_and_close.py
 
       - name: Commit updated JSON
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add portfolio-latest.json
+          git add portfolio-latest.json radar-latest.json
           if git diff --staged --quiet; then
             echo "No changes to commit"
           else
