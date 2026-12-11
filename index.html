@@ -2865,14 +2865,30 @@
                 if (Array.isArray(payload.holdings) && payload.holdings.length) {
                   const prevMap = {};
                   holdings.forEach(h => { prevMap[h.code] = h; });
+                  const defMap = {};
+                  DEFAULT_HOLDINGS.forEach(dh => { defMap[dh.code] = dh; });
                   holdings = payload.holdings.map(nh => {
                     const old = prevMap[nh.code] || {};
+                    const def = defMap[nh.code] || {};
+                    const resolvedShares = (old.shares !== undefined && Number(old.shares) > 0)
+                      ? Number(old.shares)
+                      : ((nh.shares !== undefined && Number(nh.shares) > 0) ? Number(nh.shares) : (Number(def.shares) || 0));
+                    const resolvedAvgCost = (old.avgCost !== undefined && Number(old.avgCost) > 0)
+                      ? Number(old.avgCost)
+                      : ((nh.avgCost !== undefined && Number(nh.avgCost) > 0) ? Number(nh.avgCost) : (Number(def.avgCost) || 0));
+                    const resolvedPrice = (nh.currentPrice !== undefined && Number(nh.currentPrice) > 0)
+                      ? Number(nh.currentPrice)
+                      : ((old.currentPrice !== undefined && Number(old.currentPrice) > 0) ? Number(old.currentPrice) : (Number(def.currentPrice) || 0));
                     return {
+                      ...def,
                       ...old,
                       ...nh,
-                      shares: old.shares !== undefined ? old.shares : nh.shares,
-                      avgCost: old.avgCost !== undefined ? old.avgCost : nh.avgCost,
-                      group: old.group || nh.group
+                      id: old.id || nh.id || nh.code,
+                      name: nh.name || old.name || def.name || nh.code,
+                      shares: resolvedShares,
+                      avgCost: resolvedAvgCost,
+                      currentPrice: resolvedPrice,
+                      group: old.group || nh.group || def.group || '核心地基'
                     };
                   });
                 }
