@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="三大部隊戰情室" />
-  <title>台股三大部隊・個人資產戰情室 v12.0</title>
+  <title>台股三大部隊・個人資產戰情室 v12.1</title>
   <style>
     :root {
       --bg-body: #020617;
@@ -319,7 +319,7 @@
     <div class="container">
       <div class="header-top">
         <div class="title-wrap">
-          <h1><span class="dot-red"></span>台股三大部隊戰情室 v12.0</h1>
+          <h1><span class="dot-red"></span>台股三大部隊戰情室 v12.1</h1>
           <p>五燈號持股體檢 · Top 20 機會雷達 · 資金水位與週走勢</p>
         </div>
         <div class="btn-group">
@@ -578,10 +578,16 @@
               每日 14:30 由 GitHub Actions 自動海選 1,800 檔＋口袋名單評分更新（🔵超跌低買 / 🟢升溫買點 / 🟡價值打底）
             </p>
           </div>
-          <button type="button" class="btn-sky" id="btn-refresh-radar">🔄 重新讀取雷達</button>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <input type="text" id="manual-watch-code" placeholder="輸入代號如 2330" style="width:126px; background:#020617; border:1px solid #334155; color:#fff; padding:6px 8px; border-radius:8px; font-size:12px;" />
+            <input type="text" id="manual-watch-name" placeholder="名稱(選填)" style="width:104px; background:#020617; border:1px solid #334155; color:#fff; padding:6px 8px; border-radius:8px; font-size:12px;" />
+            <button type="button" class="btn-emerald" id="btn-add-manual-watch">＋ 加觀察</button>
+            <button type="button" class="btn-sky" id="btn-refresh-radar">🔄 重新讀取雷達</button>
+          </div>
         </div>
         <div class="filter-pills" id="radar-filter-pills" style="margin-top:10px;">
           <button type="button" class="pill active" data-rfilter="ALL">全部 Top 20</button>
+          <button type="button" class="pill" data-rfilter="MANUAL" id="pill-manual-count">📌 手動觀察 (0)</button>
           <button type="button" class="pill" data-rfilter="WATCHLIST">⭐ 口袋名單</button>
           <button type="button" class="pill" data-rfilter="SCAN">🔍 市場海選</button>
           <button type="button" class="pill" data-rfilter="BLUE">🔵 超跌低買</button>
@@ -1273,56 +1279,130 @@
         return { light: 'yellow', icon: '🟡', label: '價值打底', action: assetType === 'high_div' ? '續抱領息' : '觀察等翻綠' };
       }
 
+      const KEY_MANUAL_WATCH = 'tw_troops_v12_manual_watch';
+      let manualWatchList = [];
+      try {
+        const savedMW = JSON.parse(localStorage.getItem(KEY_MANUAL_WATCH));
+        if (Array.isArray(savedMW)) manualWatchList = savedMW;
+      } catch (e) {}
+
+      function saveManualWatch() {
+        try { localStorage.setItem(KEY_MANUAL_WATCH, JSON.stringify(manualWatchList)); } catch (e) {}
+      }
+
+      function toggleManualWatch(code, name) {
+        const c = String(code || '').trim().toUpperCase();
+        if (!c) return;
+        const idx = manualWatchList.findIndex(x => x.code === c);
+        if (idx !== -1) {
+          manualWatchList.splice(idx, 1);
+          saveManualWatch();
+          renderRadarTable();
+          showStatus('📌 已從手動觀察清單移除 ' + c, false);
+        } else {
+          const hMatch = holdings.find(h => h.code === c);
+          const rMatch = (radarData.items || []).find(r => r.code === c);
+          const resolvedName = (name && name.trim()) || (hMatch && hMatch.name) || (rMatch && rMatch.name) || c;
+          manualWatchList.unshift({ code: c, name: resolvedName, addedAt: todayISO });
+          saveManualWatch();
+          renderRadarTable();
+          showStatus('✅ 已將 ' + c + ' ' + resolvedName + ' 加入手動觀察清單！', false);
+        }
+      }
+
       function renderRadarTable() {
         const tbody = document.getElementById('radar-tbody');
         const noteEl = document.getElementById('radar-updated-note');
         const tabEl = document.getElementById('tab-radar-label');
+        const manPill = document.getElementById('pill-manual-count');
         if (!tbody) return;
 
         const allItems = Array.isArray(radarData.items) ? radarData.items : [];
+        if (manPill) manPill.textContent = '📌 手動觀察 (' + manualWatchList.length + ')';
         if (tabEl) tabEl.textContent = '🎯 機會雷達 (' + allItems.length + ')';
         if (noteEl && radarData.updatedAt) {
           noteEl.textContent = '最後更新：' + radarData.updatedAt + ' · 口袋名單＋全市場海選純總分 Top 20';
         }
 
-        const filtered = allItems.filter(it => {
-          if (radarFilter === 'WATCHLIST') return it.source === 'WATCHLIST';
-          if (radarFilter === 'SCAN') return it.source !== 'WATCHLIST';
-          if (radarFilter === 'BLUE') return it.light === 'blue';
-          if (radarFilter === 'GREEN') return it.light === 'green';
-          return true;
-        });
+        const manCodeSet = new Set(manualWatchList.map(m => m.code));
+        const radarMap = new Map(allItems.map(it => [it.code, it]));
 
-        if (!filtered.length) {
+        let listToShow = [];
+        if (radarFilter === 'MANUAL') {
+          listToShow = manualWatchList.map((m, idx) => {
+            const fromRadar = radarMap.get(m.code);
+            const fromHold = holdings.find(h => h.code === m.code);
+            if (fromRadar) return { ...fromRadar, isManual: true, rank: idx + 1 };
+            return {
+              code: m.code,
+              name: m.name || (fromHold && fromHold.name) || m.code,
+              source: 'MANUAL',
+              isManual: true,
+              rank: idx + 1,
+              price: fromHold ? fromHold.currentPrice : 0,
+              score: '--',
+              light: 'yellow',
+              lightLabel: '手動觀察',
+              action: '加入於 ' + (m.addedAt || todayISO),
+              pe: null,
+              yieldRate: null,
+              kVal: fromHold ? fromHold.kVal : 0,
+              dVal: fromHold ? fromHold.dVal : 0,
+              bias20: fromHold && fromHold.bias20 !== undefined ? fromHold.bias20 : 0,
+              reason: '手動加入觀察（下次 14:30 排程或加入 watchlist.txt 可納入全量評分）'
+            };
+          });
+        } else {
+          listToShow = allItems.filter(it => {
+            if (radarFilter === 'WATCHLIST') return it.source === 'WATCHLIST';
+            if (radarFilter === 'SCAN') return it.source !== 'WATCHLIST';
+            if (radarFilter === 'BLUE') return it.light === 'blue';
+            if (radarFilter === 'GREEN') return it.light === 'green';
+            return true;
+          }).map(it => ({ ...it, isManual: manCodeSet.has(it.code) }));
+        }
+
+        if (!listToShow.length) {
           tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:28px;color:#94a3b8;line-height:1.7;">' +
-            '尚未讀取到 <code>radar-latest.json</code> 或此篩選條件下無標的。<br>' +
-            '<span style="font-size:11.5px;color:#64748b;">請確認已將新版 <code>fetch_kd_and_close.py</code> 與 <code>watchlist.txt</code> 上傳至 GitHub，並在 Actions 執行一次即可自動產生 Top 20 雷達清單。</span>' +
+            (radarFilter === 'MANUAL'
+              ? '目前尚未加入手動觀察股，請在上方輸入股票代號並按「＋ 加觀察」。'
+              : '尚未讀取到 <code>radar-latest.json</code> 或此篩選條件下無標的。<br><span style="font-size:11.5px;color:#64748b;">請確認已在 Actions 執行一次更新排程產生 <code>radar-latest.json</code>。</span>') +
             '</td></tr>';
           return;
         }
 
         const iconMap = { blue: '🔵', green: '🟢', yellow: '🟡', red: '🔴', gray: '⚪' };
-        tbody.innerHTML = filtered.map((it, idx) => {
-          const isWatch = it.source === 'WATCHLIST';
-          const srcTag = isWatch ? '<span class="src-tag-watch">⭐ 口袋</span>' : '<span class="src-tag-scan">🔍 海選</span>';
+        tbody.innerHTML = listToShow.map((it, idx) => {
+          const srcTag = it.isManual
+            ? '<span class="src-tag-watch">📌 手動</span>'
+            : (it.source === 'WATCHLIST' ? '<span class="src-tag-watch">⭐ 口袋</span>' : '<span class="src-tag-scan">🔍 海選</span>');
           const lKey = it.light || 'yellow';
           const lIcon = iconMap[lKey] || '🟡';
-          const scoreCls = Number(it.score) >= 75 ? 'score-badge score-high' : 'score-badge';
+          const scoreVal = (it.score === '--' || it.score === undefined || it.score === null) ? '--' : Math.round(Number(it.score));
+          const scoreCls = (scoreVal !== '--' && Number(scoreVal) >= 75) ? 'score-badge score-high' : 'score-badge';
           const peTxt = it.pe ? ('PE ' + Number(it.pe).toFixed(1)) : 'PE --';
           const yldTxt = it.yieldRate ? ('殖利率 ' + Number(it.yieldRate).toFixed(1) + '%') : '';
           const biasNum = Number(it.bias20 || 0);
           const biasStr = (biasNum > 0 ? '+' : '') + biasNum.toFixed(1) + '%';
+          const pinBtnLabel = it.isManual ? '★ 已觀察' : '＋ 觀察';
+          const pinBtnCls = it.isManual ? 'btn-amber btn-toggle-watch' : 'btn-slate btn-toggle-watch';
           return '<tr>' +
             '<td class="center"><div style="font-weight:800;font-size:13px;color:#f8fafc;">#' + (it.rank || (idx + 1)) + '</div><div style="margin-top:3px;">' + srcTag + '</div></td>' +
             '<td><div style="font-weight:700;">' + it.name + '</div><div style="font-size:11px;color:#94a3b8;">' + it.code + '</div></td>' +
             '<td class="num" style="font-weight:700;color:#fcd34d;">' + Number(it.price || 0).toFixed(2) + '</td>' +
-            '<td class="center"><span class="' + scoreCls + '">' + Math.round(Number(it.score || 0)) + '</span></td>' +
+            '<td class="center"><span class="' + scoreCls + '">' + scoreVal + '</span></td>' +
             '<td class="center"><span class="light-pill light-' + lKey + '">' + lIcon + ' ' + (it.lightLabel || '觀察') + '</span><div style="font-size:10.5px;color:#94a3b8;margin-top:3px;">' + (it.action || '') + '</div></td>' +
             '<td class="num" style="font-size:11.5px;color:#cbd5e1;">' + peTxt + (yldTxt ? ('<br><span style="color:#2dd4bf;">' + yldTxt + '</span>') : '') + '</td>' +
             '<td class="center" style="font-size:11.5px;">K ' + Number(it.kVal || 0).toFixed(1) + ' / D ' + Number(it.dVal || 0).toFixed(1) + '<br><span style="color:#94a3b8;">月線 ' + biasStr + '</span></td>' +
-            '<td style="font-size:11.5px;color:#cbd5e1;max-width:200px;">' + (it.reason || '') + '</td>' +
+            '<td style="font-size:11.5px;color:#cbd5e1;max-width:220px;"><div>' + (it.reason || '') + '</div><div style="margin-top:4px;"><button type="button" class="' + pinBtnCls + '" data-code="' + it.code + '" data-name="' + (it.name || '') + '" style="padding:2px 7px;font-size:10.5px;">' + pinBtnLabel + '</button></div></td>' +
           '</tr>';
         }).join('');
+
+        document.querySelectorAll('.btn-toggle-watch').forEach(btn => {
+          btn.addEventListener('click', function() {
+            toggleManualWatch(this.getAttribute('data-code'), this.getAttribute('data-name'));
+          });
+        });
       }
 
       async function fetchRadarFeed(isManual) {
@@ -2445,6 +2525,30 @@
       const btnRefreshRadar = document.getElementById('btn-refresh-radar');
       if (btnRefreshRadar) {
         btnRefreshRadar.addEventListener('click', () => fetchRadarFeed(true));
+      }
+
+
+      const btnAddManualWatch = document.getElementById('btn-add-manual-watch');
+      const inpManualCode = document.getElementById('manual-watch-code');
+      const inpManualName = document.getElementById('manual-watch-name');
+      function handleAddManualWatch() {
+        if (!inpManualCode) return;
+        const code = inpManualCode.value.trim().toUpperCase();
+        if (!code) { showStatus('⚠️ 請先輸入股票或 ETF 代號', true); return; }
+        const nm = inpManualName ? inpManualName.value.trim() : '';
+        if (!manualWatchList.some(x => x.code === code)) {
+          toggleManualWatch(code, nm);
+        } else {
+          showStatus('ℹ️ ' + code + ' 已經在手動觀察清單中', false);
+        }
+        inpManualCode.value = '';
+        if (inpManualName) inpManualName.value = '';
+      }
+      if (btnAddManualWatch) btnAddManualWatch.addEventListener('click', handleAddManualWatch);
+      if (inpManualCode) {
+        inpManualCode.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') { e.preventDefault(); handleAddManualWatch(); }
+        });
       }
 
       // 月度折線圖切換
