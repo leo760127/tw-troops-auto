@@ -21,8 +21,8 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install yfinance
-        run: pip install yfinance
+      - name: Install dependencies
+        run: pip install yfinance pandas numpy
 
       - name: Run market updater
         run: python fetch_kd_and_close.py
