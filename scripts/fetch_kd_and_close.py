@@ -1,83 +1,498 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+台股三大部隊戰情室 v12.3 自動更新腳本
+功能：
+1. 更新現有持股收盤價、9,3,3 KD、MACD、20MA乖離率、量比、PE/殖利率與「五燈號體檢」 -> portfolio-latest.json
+2. 排除現有持股，合併「手動觀察 (watchlist.txt)」＋「全市場基本面海選」-> 評分排行 Top 20 -> radar-latest.json
+"""
+
 import json
+import os
+from datetime import datetime, timezone, timedelta
+import urllib.request
+import pandas as pd
+import numpy as np
 import yfinance as yf
 
-HOLDINGS_BASE = [
-    {"id": "00919", "code": "00919", "name": "群益台灣精選高息", "group": "核心地基", "shares": 25450, "avgCost": 23.64, "currentPrice": 23.70, "market": "TW", "kVal": 54.2, "dVal": 48.6, "trend": "up", "trendNote": "黃金交叉"},
-    {"id": "009816", "code": "009816", "name": "凱基台灣TOP50", "group": "核心地基", "shares": 42125, "avgCost": 11.62, "currentPrice": 12.15, "market": "TW", "kVal": 61.5, "dVal": 55.1, "trend": "up", "trendNote": "沿5MA上攻"},
-    {"id": "00878", "code": "00878", "name": "國泰永續高股息", "group": "核心地基", "shares": 6020, "avgCost": 21.01, "currentPrice": 22.35, "market": "TW", "kVal": 58.0, "dVal": 52.3, "trend": "up", "trendNote": "K>D偏多"},
-    {"id": "0050", "code": "0050", "name": "元大台灣50", "group": "核心地基", "shares": 1199, "avgCost": 75.77, "currentPrice": 256.80, "market": "TW", "kVal": 64.8, "dVal": 59.0, "trend": "up", "trendNote": "多頭排列"},
-    {"id": "00918", "code": "00918", "name": "大華優利高填息30", "group": "核心地基", "shares": 2931, "avgCost": 33.09, "currentPrice": 24.13, "market": "TW", "kVal": 42.1, "dVal": 45.8, "trend": "down", "trendNote": "K<D整理"},
-    {"id": "00981A", "code": "00981A", "name": "主動統一台股增長", "group": "加速器", "shares": 24580, "avgCost": 21.43, "currentPrice": 18.25, "market": "TW", "kVal": 48.5, "dVal": 41.2, "trend": "up", "trendNote": "低檔翻揚"},
-    {"id": "00982A", "code": "00982A", "name": "主動群益台灣強棒", "group": "加速器", "shares": 25863, "avgCost": 16.60, "currentPrice": 14.80, "market": "TW", "kVal": 44.0, "dVal": 39.5, "trend": "up", "trendNote": "築底回溫"},
-    {"id": "00991A", "code": "00991A", "name": "主動復華未來50", "group": "加速器", "shares": 31319, "avgCost": 18.77, "currentPrice": 16.50, "market": "TW", "kVal": 46.2, "dVal": 42.0, "trend": "up", "trendNote": "K向上穿越D"},
-    {"id": "00988A", "code": "00988A", "name": "主動統一全球創新", "group": "加速器", "shares": 27110, "avgCost": 13.89, "currentPrice": 11.65, "market": "TW", "kVal": 52.8, "dVal": 46.4, "trend": "up", "trendNote": "創新題材回溫"},
-    {"id": "2313", "code": "2313", "name": "華通", "group": "突擊個股", "shares": 688, "avgCost": 244.28, "currentPrice": 217.00, "market": "TW", "kVal": 74.6, "dVal": 66.2, "trend": "up", "trendNote": "5MA強勢守穩"},
-    {"id": "2449", "code": "2449", "name": "京元電子", "group": "突擊個股", "shares": 774, "avgCost": 284.40, "currentPrice": 201.00, "market": "TW", "kVal": 71.2, "dVal": 63.8, "trend": "up", "trendNote": "KD高檔鈍化"},
-    {"id": "2406", "code": "2406", "name": "國碩", "group": "突擊個股", "shares": 4150, "avgCost": 43.76, "currentPrice": 24.50, "market": "TW", "kVal": 31.4, "dVal": 36.9, "trend": "down", "trendNote": "弱勢築底"},
-    {"id": "6155", "code": "6155", "name": "鈞寶", "group": "突擊個股", "shares": 1945, "avgCost": 80.83, "currentPrice": 37.85, "market": "TW", "kVal": 28.5, "dVal": 34.1, "trend": "down", "trendNote": "K<D偏弱"},
-    {"id": "6693", "code": "6693", "name": "廣閎科", "group": "突擊個股", "shares": 730, "avgCost": 233.79, "currentPrice": 100.50, "market": "TWO", "kVal": 35.2, "dVal": 38.0, "trend": "down", "trendNote": "均線下彎"},
-    {"id": "5425", "code": "5425", "name": "台半", "group": "突擊個股", "shares": 590, "avgCost": 122.62, "currentPrice": 78.50, "market": "TWO", "kVal": 39.8, "dVal": 41.2, "trend": "down", "trendNote": "整理待轉強"},
-    {"id": "6217", "code": "6217", "name": "中探針", "group": "突擊個股", "shares": 393, "avgCost": 226.95, "currentPrice": 112.00, "market": "TWO", "kVal": 43.5, "dVal": 40.1, "trend": "up", "trendNote": "低檔黃金交叉"},
-    {"id": "3357", "code": "3357", "name": "臺慶科", "group": "突擊個股", "shares": 189, "avgCost": 283.77, "currentPrice": 145.00, "market": "TWO", "kVal": 36.0, "dVal": 39.4, "trend": "down", "trendNote": "量縮整理"},
-    {"id": "2481", "code": "2481", "name": "強茂", "group": "突擊個股", "shares": 307, "avgCost": 194.49, "currentPrice": 82.00, "market": "TW", "kVal": 33.7, "dVal": 37.5, "trend": "down", "trendNote": "K值向下"},
-    {"id": "8422", "code": "8422", "name": "可寧衛", "group": "突擊個股", "shares": 592, "avgCost": 30.79, "currentPrice": 21.50, "market": "TW", "kVal": 45.0, "dVal": 44.8, "trend": "flat", "trendNote": "橫盤均線糾結"},
-    {"id": "6127", "code": "6127", "name": "九豪", "group": "突擊個股", "shares": 176, "avgCost": 69.10, "currentPrice": 36.50, "market": "TWO", "kVal": 29.8, "dVal": 35.2, "trend": "down", "trendNote": "弱勢整理"},
+TZ_TW = timezone(timedelta(hours=8))
+NOW_STR = datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M")
+
+HOLDINGS = [
+    {"code": "00919", "name": "群益台灣精選高息", "group": "核心地基", "market": "TW", "avgCost": 23.64},
+    {"code": "009816", "name": "凱基台灣TOP50", "group": "核心地基", "market": "TW", "avgCost": 11.62},
+    {"code": "00878", "name": "國泰永續高股息", "group": "核心地基", "market": "TW", "avgCost": 21.01},
+    {"code": "0050", "name": "元大台灣50", "group": "核心地基", "market": "TW", "avgCost": 75.77},
+    {"code": "00918", "name": "大華優利高填息30", "group": "核心地基", "market": "TW", "avgCost": 33.09},
+    {"code": "00981A", "name": "主動統一台股增長", "group": "加速器", "market": "TW", "avgCost": 21.43},
+    {"code": "00982A", "name": "主動群益台灣強棒", "group": "加速器", "market": "TW", "avgCost": 16.60},
+    {"code": "00991A", "name": "主動復華未來50", "group": "加速器", "market": "TW", "avgCost": 18.77},
+    {"code": "00988A", "name": "主動統一全球創新", "group": "加速器", "market": "TW", "avgCost": 13.89},
+    {"code": "2313", "name": "華通", "group": "突擊個股", "market": "TW", "avgCost": 244.28},
+    {"code": "2449", "name": "京元電子", "group": "突擊個股", "market": "TW", "avgCost": 284.40},
+    {"code": "2406", "name": "國碩", "group": "突擊個股", "market": "TW", "avgCost": 43.76},
+    {"code": "6155", "name": "鈞寶", "group": "突擊個股", "market": "TW", "avgCost": 80.83},
+    {"code": "6693", "name": "廣閎科", "group": "突擊個股", "market": "TWO", "avgCost": 233.79},
+    {"code": "5425", "name": "台半", "group": "突擊個股", "market": "TWO", "avgCost": 122.62},
+    {"code": "6217", "name": "中探針", "group": "突擊個股", "market": "TWO", "avgCost": 226.95},
+    {"code": "3357", "name": "臺慶科", "group": "突擊個股", "market": "TWO", "avgCost": 283.77},
+    {"code": "2481", "name": "強茂", "group": "突擊個股", "market": "TW", "avgCost": 194.49},
+    {"code": "8422", "name": "可寧衛", "group": "突擊個股", "market": "TW", "avgCost": 30.79},
+    {"code": "6127", "name": "九豪", "group": "突擊個股", "market": "TWO", "avgCost": 69.10},
 ]
 
-def calc_kd_933(df):
-    if df is None or len(df) < 10:
-        return None, None
-    highs = df["High"].dropna()
-    lows = df["Low"].dropna()
-    closes = df["Close"].dropna()
-    n = min(len(highs), len(lows), len(closes))
-    if n < 10:
-        return None, None
-    highs = highs.iloc[-n:].tolist()
-    lows = lows.iloc[-n:].tolist()
-    closes = closes.iloc[-n:].tolist()
+HIGH_DIV_ETFS = {"00919", "00878", "00918", "0056", "00940", "00713", "00929"}
+MARKET_ETFS = {"0050", "009816", "006208"}
 
-    k = 50.0
-    d = 50.0
-    for i in range(8, n):
-        h9 = max(highs[i - 8:i + 1])
-        l9 = min(lows[i - 8:i + 1])
-        c = closes[i]
-        rsv = 50.0 if h9 == l9 else ((c - l9) / (h9 - l9)) * 100.0
-        k = (2.0 / 3.0) * k + (1.0 / 3.0) * rsv
-        d = (2.0 / 3.0) * d + (1.0 / 3.0) * k
-    return round(k, 1), round(d, 1)
 
-result_holdings = []
-for item in HOLDINGS_BASE:
-    suffix = ".TWO" if item["market"] == "TWO" else ".TW"
-    ticker = f"{item['code']}{suffix}"
-    row = dict(item)
-    row["synced"] = False
+def fetch_json(url, timeout=20):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8", errors="ignore"))
+
+
+def to_float(val, default=None):
     try:
-        hist = yf.Ticker(ticker).history(period="2mo")
-        if hist is not None and not hist.empty:
-            closes = hist["Close"].dropna()
-            if not closes.empty:
-                latest_close = round(float(closes.iloc[-1]), 2)
-                row["currentPrice"] = latest_close
-                row["synced"] = True
-            k_val, d_val = calc_kd_933(hist)
-            if k_val is not None and d_val is not None:
-                row["kVal"] = k_val
-                row["dVal"] = d_val
-                if k_val > d_val:
-                    row["trend"] = "up"
-                    row["trendNote"] = "K>D偏多"
-                elif k_val < d_val:
-                    row["trend"] = "down"
-                    row["trendNote"] = "K<D整理"
-                else:
-                    row["trend"] = "flat"
-                    row["trendNote"] = "盤整觀察"
+        s = str(val).replace(",", "").strip()
+        if not s or s in ("-", "--", "N/A", "nan"):
+            return default
+        return float(s)
     except Exception:
-        pass
-    result_holdings.append(row)
+        return default
 
-with open("portfolio-latest.json", "w", encoding="utf-8") as f:
-    json.dump({"holdings": result_holdings}, f, ensure_ascii=False, indent=2)
+
+def load_market_fundamentals():
+    info = {}
+    try:
+        rows = fetch_json("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL")
+        for r in rows:
+            code = str(r.get("Code", "")).strip().upper()
+            if not code:
+                continue
+            close = to_float(r.get("ClosingPrice"))
+            vol = to_float(r.get("TradeVolume"), 0)
+            chg = to_float(r.get("Change"), 0)
+            pct = (chg / (close - chg) * 100) if (close and close > chg and (close - chg) > 0) else 0.0
+            info[code] = {
+                "code": code,
+                "name": str(r.get("Name", code)).strip(),
+                "market": "TW",
+                "close": close,
+                "volLots": (vol or 0) / 1000.0,
+                "chgPct": pct,
+                "pe": None,
+                "pb": None,
+                "yieldRate": None,
+            }
+    except Exception as e:
+        print("TWSE STOCK_DAY_ALL error:", e)
+
+    try:
+        rows = fetch_json("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL")
+        for r in rows:
+            code = str(r.get("Code", "")).strip().upper()
+            if code in info:
+                info[code]["pe"] = to_float(r.get("PEratio"))
+                info[code]["pb"] = to_float(r.get("PBratio"))
+                info[code]["yieldRate"] = to_float(r.get("DividendYield"))
+    except Exception as e:
+        print("TWSE BWIBBU_ALL error:", e)
+
+    try:
+        rows = fetch_json("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes")
+        for r in rows:
+            code = str(r.get("SecuritiesCompanyCode", "")).strip().upper()
+            if not code:
+                continue
+            close = to_float(r.get("Close"))
+            vol = to_float(r.get("TradingShares"), 0)
+            chg = to_float(r.get("Change"), 0)
+            pct = (chg / (close - chg) * 100) if (close and close > chg and (close - chg) > 0) else 0.0
+            info[code] = {
+                "code": code,
+                "name": str(r.get("CompanyName", code)).strip(),
+                "market": "TWO",
+                "close": close,
+                "volLots": (vol or 0) / 1000.0,
+                "chgPct": pct,
+                "pe": None,
+                "pb": None,
+                "yieldRate": None,
+            }
+    except Exception as e:
+        print("TPEx close error:", e)
+
+    try:
+        rows = fetch_json("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis")
+        for r in rows:
+            code = str(r.get("SecuritiesCompanyCode", "")).strip().upper()
+            if code in info:
+                info[code]["pe"] = to_float(r.get("PriceEarningRatio"))
+                info[code]["pb"] = to_float(r.get("PriceBookRatio"))
+                info[code]["yieldRate"] = to_float(r.get("YieldRatio"))
+    except Exception as e:
+        print("TPEx PE error:", e)
+
+    return info
+
+
+def calc_indicators(df):
+    if df is None or len(df) < 22:
+        return None
+    df = df.dropna(subset=["Close", "High", "Low"]).copy()
+    if len(df) < 22:
+        return None
+
+    close = df["Close"].astype(float)
+    high = df["High"].astype(float)
+    low = df["Low"].astype(float)
+    vol = df["Volume"].astype(float) if "Volume" in df.columns else pd.Series([0] * len(df))
+
+    low9 = low.rolling(9).min()
+    high9 = high.rolling(9).max()
+    rsv = ((close - low9) / (high9 - low9).replace(0, np.nan) * 100).fillna(50.0)
+    k_vals, d_vals = [], []
+    k_prev, d_prev = 50.0, 50.0
+    for r in rsv:
+        k_cur = (2.0 / 3.0) * k_prev + (1.0 / 3.0) * float(r)
+        d_cur = (2.0 / 3.0) * d_prev + (1.0 / 3.0) * k_cur
+        k_vals.append(k_cur)
+        d_vals.append(d_cur)
+        k_prev, d_prev = k_cur, d_cur
+
+    k_now, d_now = k_vals[-1], d_vals[-1]
+    k_prev1, d_prev1 = k_vals[-2], d_vals[-2]
+
+    ema12 = close.ewm(span=12, adjust=False).mean()
+    ema26 = close.ewm(span=26, adjust=False).mean()
+    dif = ema12 - ema26
+    dea = dif.ewm(span=9, adjust=False).mean()
+    hist = dif - dea
+    hist_now = float(hist.iloc[-1])
+    hist_prev = float(hist.iloc[-2])
+
+    ma20 = float(close.rolling(20).mean().iloc[-1])
+    cur_price = float(close.iloc[-1])
+    bias20 = ((cur_price - ma20) / ma20 * 100.0) if ma20 > 0 else 0.0
+
+    vol5 = float(vol.tail(6).iloc[:-1].mean()) if len(vol) >= 6 else float(vol.mean())
+    vol_now = float(vol.iloc[-1])
+    vol_ratio = (vol_now / vol5) if vol5 > 0 else 1.0
+
+    kd_golden = (k_prev1 <= d_prev1) and (k_now > d_now)
+    kd_death = (k_prev1 >= d_prev1) and (k_now < d_now)
+    return {
+        "price": round(cur_price, 2),
+        "kVal": round(k_now, 1),
+        "dVal": round(d_now, 1),
+        "kPrev": round(k_prev1, 1),
+        "dPrev": round(d_prev1, 1),
+        "kdGoldenCross": bool(kd_golden),
+        "kdDeathCross": bool(kd_death),
+        "macdHist": round(hist_now, 3),
+        "macdPrev": round(hist_prev, 3),
+        "macdHistDelta": round(hist_now - hist_prev, 3),
+        "macdTurningUp": (hist_now > hist_prev),
+        "bias20": round(bias20, 2),
+        "volRatio": round(vol_ratio, 2),
+    }
+
+
+def classify_asset(code, group=""):
+    c = str(code).upper()
+    if c in HIGH_DIV_ETFS:
+        return "high_div"
+    if c in MARKET_ETFS:
+        return "market_etf"
+    if c.startswith("00") and c.endswith("A"):
+        return "active_etf"
+    if c.startswith("00"):
+        return "active_etf" if group == "加速器" else "market_etf"
+    return "stock"
+
+
+def evaluate_holding_health(h, ind, pe):
+    asset = classify_asset(h["code"], h.get("group", ""))
+    price = ind["price"]
+    cost = h.get("avgCost", 0)
+    is_profit = price > cost if cost > 0 else False
+    k, d, bias = ind["kVal"], ind["dVal"], ind["bias20"]
+    k_up = k > d
+    kd_death = bool(ind.get("kdDeathCross", False))
+    macd_up = bool(ind.get("macdTurningUp", False))
+    macd_hist = ind.get("macdHist", 0.0) or 0.0
+    macd_weak = (not macd_up) and (macd_hist <= 0 or (ind.get("macdHistDelta", 0.0) or 0.0) < 0)
+
+    if asset != "high_div" and is_profit:
+        red_bias = 8.0 if asset == "market_etf" else (10.0 if asset == "active_etf" else 12.0)
+        red_act = "調節30%轉現金" if asset == "market_etf" else ("調節40~50%轉現金" if asset == "active_etf" else "已翻正分批停利")
+        if (k >= 85 and (kd_death or macd_weak or bias >= red_bias * 0.7)) or (bias >= red_bias and (kd_death or macd_weak)) or (k >= 80 and kd_death and macd_weak):
+            return "red", "高檔賣點", red_act
+
+    blue_bias = -5.0 if asset == "high_div" else (-7.0 if asset == "market_etf" else (-8.0 if asset == "active_etf" else -10.0))
+    pe_ok = (asset != "stock") or (pe is None or pe > 0)
+    if (k <= 20 or bias <= blue_bias) and pe_ok and (macd_up or k <= 15):
+        act = "左側小額試單" if asset == "stock" else "越跌越買撿便宜"
+        return "blue", "超跌低買", act
+
+    if k_up and k <= 60 and macd_up and (ind.get("kdGoldenCross", False) or ind["volRatio"] >= 1.1):
+        act = "分批加碼領息" if asset == "high_div" else "金叉＋MACD翻揚可加碼"
+        return "green", "升溫買點", act
+
+    if (not k_up) and (kd_death or bias < -1.5) and macd_weak:
+        return "gray", "弱勢整理", "先觀望不接刀"
+
+    return "yellow", "價值打底", ("續抱領息" if asset == "high_div" else "觀察等雙確認")
+
+
+def score_radar_candidate(item, ind):
+    score = 0
+    reasons = []
+    pe = item.get("pe")
+    pb = item.get("pb")
+    yld = item.get("yieldRate")
+    is_etf = str(item["code"]).startswith("00")
+
+    if is_etf:
+        score += 14
+        if yld and yld >= 5.0:
+            score += 10
+            reasons.append(f"高息{yld:.1f}%")
+    else:
+        if pe and 0 < pe <= 15:
+            score += 20
+            reasons.append(f"低PE({pe:.1f})")
+        elif pe and 15 < pe <= 20:
+            score += 10
+            reasons.append(f"PE合理({pe:.1f})")
+        if yld and yld >= 4.5:
+            score += 6
+            reasons.append(f"殖利率{yld:.1f}%")
+        elif pb and 0 < pb <= 1.4:
+            score += 5
+            reasons.append(f"低PB({pb:.1f})")
+
+    k, d = ind["kVal"], ind["dVal"]
+    kd_golden = bool(ind.get("kdGoldenCross", False))
+    kd_death = bool(ind.get("kdDeathCross", False))
+    macd_up = bool(ind.get("macdTurningUp", False))
+    macd_hist = ind.get("macdHist", 0.0) or 0.0
+
+    # 嚴格要求 KD 低檔/交叉 與 MACD 柱狀圖協同加分
+    if k <= 20 and macd_up:
+        score += 28
+        reasons.append("KD≤20＋MACD翻揚")
+    elif k <= 20:
+        score += 14
+        reasons.append("KD≤20低檔")
+
+    if kd_golden and macd_up and k <= 55:
+        score += 26
+        reasons.append("低檔金叉＋MACD轉強")
+    elif kd_golden and k <= 60:
+        score += 14
+        reasons.append("KD黃金交叉")
+    elif k > d and k <= 50 and macd_up:
+        score += 12
+        reasons.append("K>D低檔偏多")
+
+    if kd_death and k >= 75:
+        score -= 25
+        reasons.append("高檔死叉警戒")
+    elif k >= 85:
+        score -= 30
+        reasons.append("KD≥85高檔熱區")
+
+    if macd_up and macd_hist > 0:
+        score += 12
+        reasons.append("MACD柱狀翻紅放大")
+    elif macd_up:
+        score += 8
+        reasons.append("MACD柱狀收斂翻揚")
+    elif not macd_up and macd_hist < 0:
+        score -= 15
+        reasons.append("MACD柱狀轉弱")
+
+    bias = ind["bias20"]
+    if -12 <= bias <= -5 and macd_up:
+        score += 16
+        reasons.append(f"月線超跌回升({bias:.1f}%)")
+    elif -3 <= bias <= 4 and (kd_golden or macd_up):
+        score += 12
+        reasons.append("月線起漲區")
+    elif bias > 10:
+        score -= 20
+
+    vr = ind["volRatio"]
+    if 1.2 <= vr <= 2.5 and (kd_golden or macd_up):
+        score += 10
+        reasons.append(f"溫和出量({vr:.1f}x)")
+    elif vr > 3.5:
+        score -= 6
+
+    score = max(0, min(100, int(round(score))))
+
+    if k <= 20 and macd_up:
+        light, label, act = "blue", "超跌低買", "低檔超賣＋動能翻揚分批低接"
+    elif kd_golden and macd_up and k <= 60:
+        light, label, act = "green", "升溫買點", "金叉與MACD雙確認可分批買進"
+    else:
+        light, label, act = "yellow", "價值打底", "等待雙訊號共振再出手"
+
+    return score, light, label, act, " + ".join(reasons[:3]) or "嚴格篩選候選"
+
+
+def load_watchlist(filepath="watchlist.txt"):
+    codes = []
+    if not os.path.exists(filepath):
+        return codes
+    with open(filepath, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.split("#")[0].strip().upper()
+            if line:
+                codes.append(line)
+    return list(dict.fromkeys(codes))
+
+
+def download_history_batch(code_market_list):
+    yf_tickers = [f"{c}.{'TWO' if m == 'TWO' else 'TW'}" for c, m in code_market_list]
+    if not yf_tickers:
+        return {}
+    result = {}
+    chunk_size = 40
+    for i in range(0, len(yf_tickers), chunk_size):
+        chunk = yf_tickers[i:i + chunk_size]
+        try:
+            data = yf.download(chunk, period="3mo", interval="1d", group_by="ticker", progress=False, threads=True)
+            if len(chunk) == 1:
+                t = chunk[0]
+                code = t.split(".")[0]
+                result[code] = data
+            else:
+                for t in chunk:
+                    code = t.split(".")[0]
+                    if t in data.columns.get_level_values(0):
+                        result[code] = data[t]
+        except Exception as e:
+            print("yf.download chunk error:", e)
+    return result
+
+
+def main():
+    print(f"[{NOW_STR}] 開始執行台股三大部隊 v12.3 自動更新...")
+    market_info = load_market_fundamentals()
+    print(f"已載入全市場總表：{len(market_info)} 檔")
+
+    h_pairs = [(h["code"], h["market"]) for h in HOLDINGS]
+    h_hist = download_history_batch(h_pairs)
+
+    out_holdings = []
+    for h in HOLDINGS:
+        code = h["code"]
+        m_data = market_info.get(code, {})
+        ind = calc_indicators(h_hist.get(code))
+        if ind:
+            pe = m_data.get("pe")
+            yld = m_data.get("yieldRate")
+            light, label, action = evaluate_holding_health(h, ind, pe)
+            trend = "up" if ind["kVal"] > ind["dVal"] else ("down" if ind["kVal"] < ind["dVal"] else "flat")
+            out_holdings.append({
+                "code": code,
+                "name": h["name"],
+                "group": h["group"],
+                "currentPrice": ind["price"],
+                "kVal": ind["kVal"],
+                "dVal": ind["dVal"],
+                "kPrev": ind["kPrev"],
+                "dPrev": ind["dPrev"],
+                "kdGoldenCross": ind["kdGoldenCross"],
+                "kdDeathCross": ind["kdDeathCross"],
+                "macdHist": ind["macdHist"],
+                "macdPrev": ind["macdPrev"],
+                "macdTurningUp": ind["macdTurningUp"],
+                "bias20": ind["bias20"],
+                "volRatio": ind["volRatio"],
+                "pe": pe,
+                "yieldRate": yld,
+                "trend": trend,
+                "trendNote": action,
+                "healthLight": light,
+                "healthLabel": label,
+                "healthAction": action,
+                "synced": True,
+            })
+
+    with open("portfolio-latest.json", "w", encoding="utf-8") as f:
+        json.dump({"updatedAt": NOW_STR, "holdings": out_holdings}, f, ensure_ascii=False, indent=2)
+    print(f"已寫入 portfolio-latest.json（{len(out_holdings)} 檔）")
+
+    watchlist = load_watchlist("watchlist.txt")
+
+    scan_candidates = []
+    for code, it in market_info.items():
+        if not code.isdigit() and not code.startswith("00"):
+            continue
+        if len(code) > 6 or not it.get("close") or it["close"] < 10:
+            continue
+        if it["volLots"] < 1000 or it["chgPct"] > 7.0:
+            continue
+        pe, pb, yld = it.get("pe"), it.get("pb"), it.get("yieldRate")
+        is_val = (pe is not None and 0 < pe <= 22) or (yld is not None and yld >= 4.5) or (pb is not None and 0 < pb <= 1.6)
+        if is_val:
+            scan_candidates.append(it)
+
+    scan_candidates.sort(key=lambda x: x["volLots"], reverse=True)
+    scan_top = scan_candidates[:60]
+
+    held_codes = {str(h["code"]).strip().upper() for h in HOLDINGS}
+    merged = {}
+    for code in watchlist:
+        if code in held_codes:
+            continue
+        m = market_info.get(code, {"code": code, "name": code, "market": "TW"})
+        merged[code] = {**m, "source": "WATCHLIST"}
+    for it in scan_top:
+        if it["code"] not in merged and it["code"] not in held_codes:
+            merged[it["code"]] = {**it, "source": "SCAN"}
+
+    radar_pairs = [(c, v.get("market", "TW")) for c, v in merged.items()]
+    print(f"進入第二關技術面評分標的共 {len(radar_pairs)} 檔（手動觀察 {len(watchlist)} 檔）")
+    r_hist = download_history_batch(radar_pairs)
+
+    scored_list = []
+    for code, it in merged.items():
+        ind = calc_indicators(r_hist.get(code))
+        if not ind:
+            continue
+        score, light, label, act, reason = score_radar_candidate(it, ind)
+        scored_list.append({
+            "code": code,
+            "name": it.get("name", code),
+            "source": it["source"],
+            "price": ind["price"],
+            "score": score,
+            "light": light,
+            "lightLabel": label,
+            "action": act,
+            "pe": it.get("pe"),
+            "yieldRate": it.get("yieldRate"),
+            "kVal": ind["kVal"],
+            "dVal": ind["dVal"],
+            "bias20": ind["bias20"],
+            "volRatio": ind["volRatio"],
+            "reason": reason,
+        })
+
+    strict_filtered = [x for x in scored_list if x["score"] >= 55 and (x["kdGoldenCross"] or x["macdTurningUp"] or x["kVal"] <= 20)]
+    strict_filtered.sort(key=lambda x: x["score"], reverse=True)
+    top10 = strict_filtered[:10]
+    for idx, row in enumerate(top10, 1):
+        row["rank"] = idx
+
+    with open("radar-latest.json", "w", encoding="utf-8") as f:
+        json.dump({"updatedAt": NOW_STR, "items": top10}, f, ensure_ascii=False, indent=2)
+    print(f"已寫入 radar-latest.json（嚴格篩選 Top {len(top10)}）")
+
+
+if __name__ == "__main__":
+    main()
