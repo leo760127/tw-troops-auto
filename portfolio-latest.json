@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11 13:52",
+  "updatedAt": "2026-12-11 14:26",
   "holdings": [
     {
       "code": "00919",
@@ -258,8 +258,8 @@
       "name": "台半",
       "group": "突擊個股",
       "currentPrice": 62.1,
-      "kVal": 27.3,
-      "dVal": 40.7,
+      "kVal": 26.9,
+      "dVal": 40.5,
       "bias20": -8.56,
       "volRatio": 1.19,
       "pe": 21.21,
