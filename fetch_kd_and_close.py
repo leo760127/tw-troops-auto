@@ -483,7 +483,7 @@ def main():
             "reason": reason,
         })
 
-    strict_filtered = [x for x in scored_list if x["score"] >= 55 and (x["kdGoldenCross"] or x["macdTurningUp"] or x["kVal"] <= 20)]
+    strict_filtered = [x for x in scored_list if x["score"] >= 55 and (x.get("kdGoldenCross") or x.get("macdTurningUp") or (x.get("kVal", 50) <= 20))]
     strict_filtered.sort(key=lambda x: x["score"], reverse=True)
     top10 = strict_filtered[:10]
     for idx, row in enumerate(top10, 1):
