@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11 08:50",
+  "updatedAt": "2026-12-11 08:56",
   "holdings": [
     {
       "code": "00919",
@@ -894,14 +894,14 @@
   "snapshots": [
     {
       "date": "2026-12-11",
-      "totalCost": 4438032,
-      "totalValue": 3643323,
-      "coreVal": 1458957,
+      "totalCost": 4528880,
+      "totalValue": 3746617,
+      "coreVal": 1562251,
       "accVal": 1542322,
       "strikeVal": 642044,
-      "pnl": -800800,
-      "dailyPnl": -251091,
-      "pnlPct": -18.04,
+      "pnl": -788490,
+      "dailyPnl": -238781,
+      "pnlPct": -17.41,
       "note": "元大帳面 · 每日快照"
     },
     {
@@ -941,18 +941,6 @@
       "note": "11月第4週收盤"
     },
     {
-      "date": "2026-12-04",
-      "totalCost": 4528880,
-      "totalValue": 3976500,
-      "coreVal": 1623000,
-      "accVal": 1656500,
-      "strikeVal": 697000,
-      "pnl": -563400,
-      "dailyPnl": 15600,
-      "pnlPct": -12.44,
-      "note": "12月第1週收盤"
-    },
-    {
       "date": "2026-12-07",
       "totalCost": 4528880,
       "totalValue": 3990237,
@@ -963,6 +951,18 @@
       "dailyPnl": 13700,
       "pnlPct": -12.14,
       "note": "12/07 戰情基準"
+    },
+    {
+      "date": "2026-12-04",
+      "totalCost": 4516767,
+      "totalValue": 4214143,
+      "coreVal": 1623000,
+      "accVal": 1656500,
+      "strikeVal": 697000,
+      "pnl": -302624,
+      "dailyPnl": 15600,
+      "pnlPct": -6.7,
+      "note": "12月第1週收盤"
     }
   ]
 }
