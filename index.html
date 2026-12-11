@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="三大部隊戰情室" />
-  <title>台股三大部隊・個人資產戰情室 v12.6</title>
+  <title>台股三大部隊・個人資產戰情室 v12.7</title>
   <style>
     :root {
       --bg-body: #020617;
@@ -333,6 +333,22 @@
       background: rgba(2, 6, 23, 0.65); border: 1px solid #1e293b;
       border-radius: 8px; padding: 8px 10px;
     }
+
+    /* v12.7 手機版 RWD 緊湊排版 */
+    @media (max-width: 639px) {
+      main { padding: 10px; }
+      .card, .cash-banner { padding: 10px 11px; border-radius: 12px; }
+      .kpi-val { font-size: 15.5px; }
+      .kpi-label { font-size: 11px; }
+      .kpi-sub { font-size: 10px; }
+      .cmd-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 8px; }
+      .cash-cards { grid-template-columns: repeat(2, 1fr) !important; gap: 8px; }
+      .wealth-strip-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+      .btn-group button { padding: 6px 8px; font-size: 11px; }
+    }
+    @media (min-width: 640px) {
+      .wealth-strip-grid { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    }
   </style>
 </head>
 <body>
@@ -341,7 +357,7 @@
     <div class="container">
       <div class="header-top">
         <div class="title-wrap">
-          <h1><span class="dot-red"></span>台股三大部隊戰情室 v12.6</h1>
+          <h1><span class="dot-red"></span>台股三大部隊戰情室 v12.7</h1>
           <p>五燈號持股體檢 · Top 20 機會雷達 · 資金水位與週走勢</p>
         </div>
         <div class="btn-group">
@@ -417,7 +433,7 @@
 
     <!-- 第三層：每日總財產與年度總財產損益 -->
     <div class="card tabular" style="margin-bottom:14px; border-color: rgba(56, 189, 248, 0.28); background: rgba(15, 23, 42, 0.92);">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+      <div class="wealth-strip-grid">
         <div>
           <span style="font-size:12px; color:#94a3b8;">🏦 每日總財產（現值＋現金）：</span>
           <strong id="total-wealth-val" style="font-size:16px; color:#f8fafc;">$0</strong>
@@ -833,7 +849,7 @@
   <!-- 🔄 自動更新與跨裝置同步設定彈窗 -->
   <div id="autosync-modal" class="modal-backdrop">
     <div class="modal-box">
-      <h3>🔄 自動更新與跨裝置同步設定 (v12.6)</h3>
+      <h3>🔄 自動更新與跨裝置同步設定 (v12.7)</h3>
       <p style="font-size:12px; color:#94a3b8; margin-bottom:12px; line-height:1.55;">
         開啟戰情室時會自動嘗試抓取最新收盤價與你設定的自動更新 JSON 來源（GitHub Actions 產出的最新收盤、五燈號體檢與 Top 20 雷達 JSON）。
       </p>
@@ -851,13 +867,20 @@
             <input type="url" id="as-url" placeholder="https://raw.githubusercontent.com/.../portfolio-latest.json" />
           </div>
           <div class="form-field" style="grid-column: span 2;">
+            <label>GitHub 寫入 Token（選填，按「推播更新到 GitHub」寫入雲端 JSON）</label>
+            <input type="password" id="as-token" placeholder="github_pat_...（僅存於此裝置瀏覽器）" />
+          </div>
+          <div class="form-field" style="grid-column: span 2;">
             <label>每日排程檢視節奏提示</label>
             <input type="text" id="as-schedule" value="每日 14:30 自動更新收盤與雷達" readonly style="color:#38bdf8;" />
           </div>
         </div>
-        <div class="modal-actions" style="justify-content:flex-end;">
-          <button type="button" class="btn-slate" id="btn-close-autosync">取消</button>
-          <button type="submit" class="btn-sky">儲存並立即測試同步</button>
+        <div class="modal-actions" style="flex-wrap:wrap;">
+          <button type="button" class="btn-emerald" id="btn-push-github-state">☁️ 推播手動資料到 GitHub</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-slate" id="btn-close-autosync">取消</button>
+            <button type="submit" class="btn-sky">儲存並同步</button>
+          </div>
         </div>
       </form>
     </div>
@@ -2044,7 +2067,11 @@
         kpiPnl.className = 'kpi-val ' + pnlClass(grandPnl);
         document.getElementById('kpi-pct').textContent = (grandPct > 0 ? '+' : '') + grandPct.toFixed(2) + '%';
 
-        document.getElementById('kpi-ytd-div').textContent = fmtMoney(ytdDivTotal);
+        const elYtdDiv = document.getElementById('kpi-ytd-div');
+        if (elYtdDiv) {
+          elYtdDiv.textContent = ytdDivTotal > 0 ? ('+$' + Math.round(ytdDivTotal).toLocaleString('en-US')) : fmtMoney(ytdDivTotal);
+          elYtdDiv.className = ytdDivTotal > 0 ? 'kpi-val text-up' : 'kpi-val text-teal';
+        }
         document.getElementById('kpi-monthly-avg-div').textContent = '12月攤算月均：' + fmtMoney(monthlyAvgDiv) + '/月';
 
         const cashVal = Number(capital.cashAvailable) || 0;
