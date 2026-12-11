@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11 08:45",
+  "updatedAt": "2026-12-11 08:50",
   "holdings": [
     {
       "code": "00919",
@@ -404,7 +404,7 @@
   ],
   "capital": {
     "initialCost2026": 3905000,
-    "cashAvailable": 992,
+    "cashAvailable": 32922,
     "pendingSettle": 0,
     "settleNote": ""
   },
