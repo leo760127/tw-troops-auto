@@ -179,13 +179,19 @@ def calc_indicators(df):
     vol_now = float(vol.iloc[-1])
     vol_ratio = (vol_now / vol5) if vol5 > 0 else 1.0
 
+    kd_golden = (k_prev1 <= d_prev1) and (k_now > d_now)
+    kd_death = (k_prev1 >= d_prev1) and (k_now < d_now)
     return {
         "price": round(cur_price, 2),
         "kVal": round(k_now, 1),
         "dVal": round(d_now, 1),
         "kPrev": round(k_prev1, 1),
         "dPrev": round(d_prev1, 1),
+        "kdGoldenCross": bool(kd_golden),
+        "kdDeathCross": bool(kd_death),
         "macdHist": round(hist_now, 3),
+        "macdPrev": round(hist_prev, 3),
+        "macdHistDelta": round(hist_now - hist_prev, 3),
         "macdTurningUp": (hist_now > hist_prev),
         "bias20": round(bias20, 2),
         "volRatio": round(vol_ratio, 2),
@@ -212,27 +218,31 @@ def evaluate_holding_health(h, ind, pe):
     is_profit = price > cost if cost > 0 else False
     k, d, bias = ind["kVal"], ind["dVal"], ind["bias20"]
     k_up = k > d
+    kd_death = bool(ind.get("kdDeathCross", False))
+    macd_up = bool(ind.get("macdTurningUp", False))
+    macd_hist = ind.get("macdHist", 0.0) or 0.0
+    macd_weak = (not macd_up) and (macd_hist <= 0 or (ind.get("macdHistDelta", 0.0) or 0.0) < 0)
 
     if asset != "high_div" and is_profit:
         red_bias = 8.0 if asset == "market_etf" else (10.0 if asset == "active_etf" else 12.0)
         red_act = "調節30%轉現金" if asset == "market_etf" else ("調節40~50%轉現金" if asset == "active_etf" else "已翻正分批停利")
-        if (bias >= red_bias or k >= 80) and (k < d or k >= 85):
+        if (k >= 85 and (kd_death or macd_weak or bias >= red_bias * 0.7)) or (bias >= red_bias and (kd_death or macd_weak)) or (k >= 80 and kd_death and macd_weak):
             return "red", "高檔賣點", red_act
 
     blue_bias = -5.0 if asset == "high_div" else (-7.0 if asset == "market_etf" else (-8.0 if asset == "active_etf" else -10.0))
     pe_ok = (asset != "stock") or (pe is None or pe > 0)
-    if (bias <= blue_bias or k <= 20) and pe_ok:
+    if (k <= 20 or bias <= blue_bias) and pe_ok and (macd_up or k <= 15):
         act = "左側小額試單" if asset == "stock" else "越跌越買撿便宜"
         return "blue", "超跌低買", act
 
-    if k_up and k <= 55 and (ind["macdTurningUp"] or ind["volRatio"] >= 1.1):
-        act = "分批加碼領息" if asset == "high_div" else "底部轉強可加碼"
+    if k_up and k <= 60 and macd_up and (ind.get("kdGoldenCross", False) or ind["volRatio"] >= 1.1):
+        act = "分批加碼領息" if asset == "high_div" else "金叉＋MACD翻揚可加碼"
         return "green", "升溫買點", act
 
-    if (not k_up) and bias < -1.5:
+    if (not k_up) and (kd_death or bias < -1.5) and macd_weak:
         return "gray", "弱勢整理", "先觀望不接刀"
 
-    return "yellow", "價值打底", ("續抱領息" if asset == "high_div" else "觀察等翻綠")
+    return "yellow", "價值打底", ("續抱領息" if asset == "high_div" else "觀察等雙確認")
 
 
 def score_radar_candidate(item, ind):
@@ -244,66 +254,92 @@ def score_radar_candidate(item, ind):
     is_etf = str(item["code"]).startswith("00")
 
     if is_etf:
-        score += 18
+        score += 14
         if yld and yld >= 5.0:
-            score += 12
+            score += 10
             reasons.append(f"高息{yld:.1f}%")
     else:
         if pe and 0 < pe <= 15:
-            score += 24
+            score += 20
             reasons.append(f"低PE({pe:.1f})")
-        elif pe and 15 < pe <= 22:
-            score += 14
+        elif pe and 15 < pe <= 20:
+            score += 10
             reasons.append(f"PE合理({pe:.1f})")
         if yld and yld >= 4.5:
             score += 6
             reasons.append(f"殖利率{yld:.1f}%")
-        elif pb and 0 < pb <= 1.5:
-            score += 6
+        elif pb and 0 < pb <= 1.4:
+            score += 5
             reasons.append(f"低PB({pb:.1f})")
 
     k, d = ind["kVal"], ind["dVal"]
-    if k <= 22:
-        score += 24
-        reasons.append("KD超賣低檔")
-    elif k > d and k <= 50:
-        score += 25
-        reasons.append("KD低檔金叉")
-    elif k > d and k <= 65:
+    kd_golden = bool(ind.get("kdGoldenCross", False))
+    kd_death = bool(ind.get("kdDeathCross", False))
+    macd_up = bool(ind.get("macdTurningUp", False))
+    macd_hist = ind.get("macdHist", 0.0) or 0.0
+
+    # 嚴格要求 KD 低檔/交叉 與 MACD 柱狀圖協同加分
+    if k <= 20 and macd_up:
+        score += 28
+        reasons.append("KD≤20＋MACD翻揚")
+    elif k <= 20:
         score += 14
-    if ind["macdTurningUp"]:
-        score += 10
-        reasons.append("MACD縮腳翻紅")
+        reasons.append("KD≤20低檔")
+
+    if kd_golden and macd_up and k <= 55:
+        score += 26
+        reasons.append("低檔金叉＋MACD轉強")
+    elif kd_golden and k <= 60:
+        score += 14
+        reasons.append("KD黃金交叉")
+    elif k > d and k <= 50 and macd_up:
+        score += 12
+        reasons.append("K>D低檔偏多")
+
+    if kd_death and k >= 75:
+        score -= 25
+        reasons.append("高檔死叉警戒")
+    elif k >= 85:
+        score -= 30
+        reasons.append("KD≥85高檔熱區")
+
+    if macd_up and macd_hist > 0:
+        score += 12
+        reasons.append("MACD柱狀翻紅放大")
+    elif macd_up:
+        score += 8
+        reasons.append("MACD柱狀收斂翻揚")
+    elif not macd_up and macd_hist < 0:
+        score -= 15
+        reasons.append("MACD柱狀轉弱")
 
     bias = ind["bias20"]
-    if -12 <= bias <= -5:
-        score += 18
-        reasons.append(f"月線超跌({bias:.1f}%)")
-    elif -2 <= bias <= 5:
-        score += 20
+    if -12 <= bias <= -5 and macd_up:
+        score += 16
+        reasons.append(f"月線超跌回升({bias:.1f}%)")
+    elif -3 <= bias <= 4 and (kd_golden or macd_up):
+        score += 12
         reasons.append("月線起漲區")
-    elif 5 < bias <= 10:
-        score += 8
-    elif bias > 12:
-        score -= 15
+    elif bias > 10:
+        score -= 20
 
     vr = ind["volRatio"]
-    if 1.2 <= vr <= 2.8:
-        score += 15
+    if 1.2 <= vr <= 2.5 and (kd_golden or macd_up):
+        score += 10
         reasons.append(f"溫和出量({vr:.1f}x)")
-    elif vr > 2.8:
-        score += 8
+    elif vr > 3.5:
+        score -= 6
 
     score = max(0, min(100, int(round(score))))
 
-    if bias <= -8 or k <= 20:
-        light, label, act = "blue", "超跌低買", "左側分批撿便宜"
-    elif k > d and k <= 55 and ind["macdTurningUp"]:
-        light, label, act = "green", "升溫買點", "轉強可分批買進"
+    if k <= 20 and macd_up:
+        light, label, act = "blue", "超跌低買", "低檔超賣＋動能翻揚分批低接"
+    elif kd_golden and macd_up and k <= 60:
+        light, label, act = "green", "升溫買點", "金叉與MACD雙確認可分批買進"
     else:
-        light, label, act = "yellow", "價值打底", "放口袋等翻綠"
+        light, label, act = "yellow", "價值打底", "等待雙訊號共振再出手"
 
-    return score, light, label, act, " + ".join(reasons[:3]) or "技術與估值綜合入選"
+    return score, light, label, act, " + ".join(reasons[:3]) or "嚴格篩選候選"
 
 
 def load_watchlist(filepath="watchlist.txt"):
@@ -367,6 +403,13 @@ def main():
                 "currentPrice": ind["price"],
                 "kVal": ind["kVal"],
                 "dVal": ind["dVal"],
+                "kPrev": ind["kPrev"],
+                "dPrev": ind["dPrev"],
+                "kdGoldenCross": ind["kdGoldenCross"],
+                "kdDeathCross": ind["kdDeathCross"],
+                "macdHist": ind["macdHist"],
+                "macdPrev": ind["macdPrev"],
+                "macdTurningUp": ind["macdTurningUp"],
                 "bias20": ind["bias20"],
                 "volRatio": ind["volRatio"],
                 "pe": pe,
@@ -440,14 +483,15 @@ def main():
             "reason": reason,
         })
 
-    scored_list.sort(key=lambda x: x["score"], reverse=True)
-    top20 = scored_list[:20]
-    for idx, row in enumerate(top20, 1):
+    strict_filtered = [x for x in scored_list if x["score"] >= 55 and (x["kdGoldenCross"] or x["macdTurningUp"] or x["kVal"] <= 20)]
+    strict_filtered.sort(key=lambda x: x["score"], reverse=True)
+    top10 = strict_filtered[:10]
+    for idx, row in enumerate(top10, 1):
         row["rank"] = idx
 
     with open("radar-latest.json", "w", encoding="utf-8") as f:
-        json.dump({"updatedAt": NOW_STR, "items": top20}, f, ensure_ascii=False, indent=2)
-    print(f"已寫入 radar-latest.json（Top {len(top20)}）")
+        json.dump({"updatedAt": NOW_STR, "items": top10}, f, ensure_ascii=False, indent=2)
+    print(f"已寫入 radar-latest.json（嚴格篩選 Top {len(top10)}）")
 
 
 if __name__ == "__main__":

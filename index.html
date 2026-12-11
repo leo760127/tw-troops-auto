@@ -463,7 +463,7 @@
     <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="dashboard">📊 戰情總覽與走勢</button>
       <button type="button" class="tab-btn" data-tab="holdings" id="tab-holdings-label">📋 庫存與體檢燈號 (20)</button>
-      <button type="button" class="tab-btn" data-tab="radar" id="tab-radar-label">🎯 機會雷達 (Top 20)</button>
+      <button type="button" class="tab-btn" data-tab="radar" id="tab-radar-label">🎯 機會雷達 (Top 10)</button>
       <button type="button" class="tab-btn" data-tab="dividends" id="tab-div-label">💰 股息與配息行事曆</button>
       <button type="button" class="tab-btn" data-tab="trades" id="tab-trades-label">🧾 買賣交割明細 (0)</button>
       <button type="button" class="tab-btn" data-tab="history" id="tab-history-label">📅 每日損益月曆</button>
@@ -634,12 +634,12 @@
       </details>
     </section>
 
-    <!-- 分頁 6：🎯 機會雷達 (Top 20) -->
+    <!-- 分頁 6：🎯 機會雷達 (Top 10) -->
     <section id="sec-radar" class="section">
       <div class="card" style="margin-bottom:12px; padding:12px 14px; border-color: rgba(56, 189, 248, 0.3);">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
           <div>
-            <h2 style="font-size:15px; font-weight:700; color:#38bdf8;">🎯 手動觀察＋市場海選 機會雷達（純總分 Top 20）</h2>
+            <h2 style="font-size:15px; font-weight:700; color:#38bdf8;">🎯 手動觀察＋市場海選 機會雷達（嚴格篩選 Top 10）</h2>
             <p style="font-size:11.5px; color:var(--text-muted); margin-top:2px;" id="radar-updated-note">
               每日 14:30 由 GitHub Actions 自動海選 1,800 檔＋手動觀察評分更新（已自動排除現有持股）
             </p>
@@ -652,7 +652,7 @@
           </div>
         </div>
         <div class="filter-pills" id="radar-filter-pills" style="margin-top:10px;">
-          <button type="button" class="pill active" data-rfilter="ALL">全部 Top 20</button>
+          <button type="button" class="pill active" data-rfilter="ALL">全部 Top 10</button>
           <button type="button" class="pill" data-rfilter="MANUAL" id="pill-manual-count">📌 手動觀察 (0)</button>
           <button type="button" class="pill" data-rfilter="SCAN">🔍 市場海選</button>
           <button type="button" class="pill" data-rfilter="BLUE">🔵 超跌低買</button>
@@ -1271,6 +1271,26 @@
         const isProfit = cost > 0 ? (price > cost) : false;
         const assetType = classifyAssetType(h.code, h.group);
 
+        const k = Number(h.kVal !== undefined ? h.kVal : 50);
+        const d = Number(h.dVal !== undefined ? h.dVal : 50);
+        const kPrev = (h.kPrev !== undefined && h.kPrev !== null) ? Number(h.kPrev) : k;
+        const dPrev = (h.dPrev !== undefined && h.dPrev !== null) ? Number(h.dPrev) : d;
+        const kdGolden = h.kdGoldenCross !== undefined ? Boolean(h.kdGoldenCross) : (kPrev <= dPrev && k > d);
+        const kdDeath = h.kdDeathCross !== undefined ? Boolean(h.kdDeathCross) : (kPrev >= dPrev && k < d);
+        const macdUp = h.macdTurningUp !== undefined ? Boolean(h.macdTurningUp) : (k > d);
+        const macdHist = (h.macdHist !== undefined && h.macdHist !== null) ? Number(h.macdHist) : 0;
+        const macdWeak = (!macdUp) && (macdHist <= 0);
+        const bias = h.bias20 !== undefined && h.bias20 !== null ? Number(h.bias20) : 0;
+        const pe = h.pe !== undefined && h.pe !== null ? Number(h.pe) : null;
+
+        if (assetType !== 'high_div' && isProfit) {
+          const redBias = assetType === 'market_etf' ? 8 : (assetType === 'active_etf' ? 10 : 12);
+          const redAction = assetType === 'market_etf' ? '調節30%轉現金' : (assetType === 'active_etf' ? '調節40~50%轉現金' : '已翻正分批停利');
+          if ((k >= 85 && (kdDeath || macdWeak || bias >= redBias * 0.7)) || (bias >= redBias && (kdDeath || macdWeak)) || (k >= 80 && kdDeath && macdWeak)) {
+            return { light: 'red', icon: '🔴', label: '高檔賣點', action: redAction };
+          }
+        }
+
         if (h.healthLight && h.healthLabel) {
           if (h.healthLight === 'red' && (assetType === 'high_div' || !isProfit)) {
             return {
@@ -1289,34 +1309,21 @@
           };
         }
 
-        const k = Number(h.kVal !== undefined ? h.kVal : 50);
-        const d = Number(h.dVal !== undefined ? h.dVal : 50);
-        const bias = h.bias20 !== undefined && h.bias20 !== null ? Number(h.bias20) : 0;
-        const pe = h.pe !== undefined && h.pe !== null ? Number(h.pe) : null;
-
-        if (assetType !== 'high_div' && isProfit) {
-          const redBias = assetType === 'market_etf' ? 8 : (assetType === 'active_etf' ? 10 : 12);
-          const redAction = assetType === 'market_etf' ? '調節30%轉現金' : (assetType === 'active_etf' ? '調節40~50%轉現金' : '已翻正分批停利');
-          if ((bias >= redBias || k >= 80) && k < d) {
-            return { light: 'red', icon: '🔴', label: '高檔賣點', action: redAction };
-          }
-        }
-
         const blueBias = assetType === 'high_div' ? -5 : (assetType === 'market_etf' ? -7 : (assetType === 'active_etf' ? -8 : -10));
         const peOk = (assetType !== 'stock') || (pe === null || pe > 0);
-        if ((bias <= blueBias || k <= 20) && peOk) {
+        if ((k <= 20 || bias <= blueBias) && peOk && (macdUp || k <= 15)) {
           return { light: 'blue', icon: '🔵', label: '超跌低買', action: assetType === 'stock' ? '左側小額試單' : '越跌越買撿便宜' };
         }
 
-        if (k > d && k <= 55 && h.trend === 'up') {
-          return { light: 'green', icon: '🟢', label: '升溫買點', action: assetType === 'high_div' ? '分批加碼領息' : '底部轉強可加碼' };
+        if (k > d && k <= 60 && macdUp && (kdGolden || h.trend === 'up')) {
+          return { light: 'green', icon: '🟢', label: '升溫買點', action: assetType === 'high_div' ? '分批加碼領息' : '金叉＋MACD翻揚可加碼' };
         }
 
-        if (k < d && (bias < -2 || h.trend === 'down')) {
+        if (k < d && (kdDeath || bias < -1.5 || h.trend === 'down') && macdWeak) {
           return { light: 'gray', icon: '⚪', label: '弱勢整理', action: '先觀望不接刀' };
         }
 
-        return { light: 'yellow', icon: '🟡', label: '價值打底', action: assetType === 'high_div' ? '續抱領息' : '觀察等翻綠' };
+        return { light: 'yellow', icon: '🟡', label: '價值打底', action: assetType === 'high_div' ? '續抱領息' : '觀察等雙確認' };
       }
 
       const KEY_MANUAL_WATCH = 'tw_troops_v12_manual_watch';
@@ -1361,7 +1368,7 @@
         if (manPill) manPill.textContent = '📌 手動觀察 (' + manualWatchList.length + ')';
         if (tabEl) tabEl.textContent = '🎯 機會雷達 (' + allItems.length + ')';
         if (noteEl && radarData.updatedAt) {
-          noteEl.textContent = '最後更新：' + radarData.updatedAt + ' · 手動觀察＋市場海選純總分 Top 20（已排除現有持股）';
+          noteEl.textContent = '最後更新：' + radarData.updatedAt + ' · 嚴格篩選（KD交叉/≤20＋MACD柱狀圖）Top 10（已排除現有持股）';
         }
 
         const manCodeSet = new Set(manualWatchList.map(m => m.code));
