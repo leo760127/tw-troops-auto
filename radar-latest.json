@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-11 18:22",
+  "updatedAt": "2026-12-11 20:06",
   "items": [
     {
       "code": "2882",
       "name": "國泰金",
       "source": "SCAN",
       "price": 93.1,
-      "score": 77,
+      "score": 75,
       "light": "blue",
       "lightLabel": "超跌低買",
       "action": "低檔超賣＋動能翻揚分批低接",
@@ -16,7 +16,7 @@
       "dVal": 26.3,
       "bias20": -7.68,
       "volRatio": 0.83,
-      "reason": "低PE(11.2) + 低PB(1.4) + KD≤20＋MACD翻揚",
+      "reason": "低PE(11.2) + 低PB(1.4) + MACD柱狀向上翻揚",
       "rank": 1
     },
     {
@@ -24,7 +24,7 @@
       "name": "第一金",
       "source": "SCAN",
       "price": 35.7,
-      "score": 62,
+      "score": 60,
       "light": "blue",
       "lightLabel": "超跌低買",
       "action": "低檔超賣＋動能翻揚分批低接",
@@ -34,8 +34,26 @@
       "dVal": 23.3,
       "bias20": -5.67,
       "volRatio": 0.37,
-      "reason": "PE合理(16.6) + KD≤20＋MACD翻揚 + MACD柱狀收斂翻揚",
+      "reason": "PE合理(16.6) + MACD柱狀向上翻揚 + KD≤20＋MACD翻揚",
       "rank": 2
+    },
+    {
+      "code": "1102",
+      "name": "亞泥",
+      "source": "SCAN",
+      "price": 31.65,
+      "score": 60,
+      "light": "blue",
+      "lightLabel": "超跌低買",
+      "action": "低檔超賣＋動能翻揚分批低接",
+      "pe": 9.91,
+      "yieldRate": 7.19,
+      "kVal": 5.9,
+      "dVal": 9.3,
+      "bias20": -3.76,
+      "volRatio": 1.11,
+      "reason": "低PE(9.9) + 殖利率7.2% + MACD柱狀向上翻揚",
+      "rank": 3
     }
   ]
 }
