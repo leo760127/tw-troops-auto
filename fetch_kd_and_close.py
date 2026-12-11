@@ -278,22 +278,32 @@ def score_radar_candidate(item, ind):
     macd_up = bool(ind.get("macdTurningUp", False))
     macd_hist = ind.get("macdHist", 0.0) or 0.0
 
-    # 嚴格要求 KD 低檔/交叉 與 MACD 柱狀圖協同加分
+    # 拉高 KD 黃金交叉 與 MACD 柱狀圖翻揚權重，降低純靠 K<=20 未轉強的給分
+    if kd_golden and macd_up and k <= 65:
+        score += 36
+        reasons.append("金叉＋MACD翻揚雙確認")
+    elif kd_golden and k <= 65:
+        score += 24
+        reasons.append("KD黃金交叉")
+
+    if macd_up and macd_hist > 0:
+        score += 20
+        reasons.append("MACD柱狀翻紅放大")
+    elif macd_up:
+        score += 16
+        reasons.append("MACD柱狀向上翻揚")
+    elif not macd_up and macd_hist < 0:
+        score -= 18
+        reasons.append("MACD柱狀轉弱")
+
     if k <= 20 and macd_up:
-        score += 28
+        score += 18
         reasons.append("KD≤20＋MACD翻揚")
     elif k <= 20:
-        score += 14
+        score += 8
         reasons.append("KD≤20低檔")
-
-    if kd_golden and macd_up and k <= 55:
-        score += 26
-        reasons.append("低檔金叉＋MACD轉強")
-    elif kd_golden and k <= 60:
-        score += 14
-        reasons.append("KD黃金交叉")
     elif k > d and k <= 50 and macd_up:
-        score += 12
+        score += 10
         reasons.append("K>D低檔偏多")
 
     if kd_death and k >= 75:
@@ -302,16 +312,6 @@ def score_radar_candidate(item, ind):
     elif k >= 85:
         score -= 30
         reasons.append("KD≥85高檔熱區")
-
-    if macd_up and macd_hist > 0:
-        score += 12
-        reasons.append("MACD柱狀翻紅放大")
-    elif macd_up:
-        score += 8
-        reasons.append("MACD柱狀收斂翻揚")
-    elif not macd_up and macd_hist < 0:
-        score -= 15
-        reasons.append("MACD柱狀轉弱")
 
     bias = ind["bias20"]
     if -12 <= bias <= -5 and macd_up:
