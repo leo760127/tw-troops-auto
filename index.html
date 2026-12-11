@@ -2897,6 +2897,94 @@
         await fetchRadarFeed(false);
       }
 
+
+      const KEY_GH_TOKEN = 'tw_troops_v12_8_gh_token';
+      let ghPushToken = '';
+      try { ghPushToken = localStorage.getItem(KEY_GH_TOKEN) || ''; } catch (e) {}
+
+      const inpAsToken = document.getElementById('as-token');
+      if (inpAsToken && ghPushToken) inpAsToken.value = ghPushToken;
+
+      const btnPushGh = document.getElementById('btn-push-github-state');
+      if (btnPushGh) {
+        btnPushGh.addEventListener('click', async function() {
+          const tok = (inpAsToken ? inpAsToken.value.trim() : '') || ghPushToken;
+          if (!tok) {
+            showStatus('⚠️ 請先在「GitHub 寫入 Token」填入 GitHub Personal Access Token（需 Contents: Read and write 權限）', true);
+            return;
+          }
+          ghPushToken = tok;
+          try { localStorage.setItem(KEY_GH_TOKEN, tok); } catch (e) {}
+
+          btnPushGh.disabled = true;
+          showStatus('☁️ 正在將本機手動調整的現金、股息與快照推播到 GitHub...', false);
+
+          try {
+            const apiUrl = 'https://api.github.com/repos/leo760127/tw-troops-auto/contents/portfolio-latest.json';
+            const getResp = await fetch(apiUrl, {
+              headers: { 'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json' }
+            });
+            let sha = '';
+            let existingObj = { updatedAt: todayISO, holdings: [] };
+            if (getResp.ok) {
+              const fileMeta = await getResp.json();
+              sha = fileMeta.sha || '';
+              if (fileMeta.content) {
+                const binStr = atob(fileMeta.content.replace(/\n/g, ''));
+                const bytes = new Uint8Array(binStr.length);
+                for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+                const decoded = new TextDecoder('utf-8').decode(bytes);
+                existingObj = JSON.parse(decoded);
+              }
+            }
+
+            const updatedPayload = {
+              ...existingObj,
+              updatedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
+              capital: capital,
+              dividends: dividends,
+              snapshots: snapshots,
+              holdings: (existingObj.holdings && existingObj.holdings.length ? existingObj.holdings : holdings).map(h => {
+                const localH = holdings.find(x => x.code === h.code);
+                return localH ? { ...h, currentPrice: localH.currentPrice, shares: localH.shares, avgCost: localH.avgCost } : h;
+              })
+            };
+
+            const jsonStr = JSON.stringify(updatedPayload, null, 2);
+            const utf8Bytes = new TextEncoder().encode(jsonStr);
+            let binOut = '';
+            for (let i = 0; i < utf8Bytes.length; i++) binOut += String.fromCharCode(utf8Bytes[i]);
+            const b64 = btoa(binOut);
+            const putBody = {
+              message: 'chore: sync manual capital, dividends and snapshots from dashboard',
+              content: b64
+            };
+            if (sha) putBody.sha = sha;
+
+            const putResp = await fetch(apiUrl, {
+              method: 'PUT',
+              headers: {
+                'Authorization': 'Bearer ' + tok,
+                'Accept': 'application/vnd.github+json',
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(putBody)
+            });
+
+            if (putResp.ok) {
+              showStatus('✅ 已成功將現金水位、已領股息與快照推播更新至 GitHub（portfolio-latest.json）！', false);
+            } else {
+              const errTxt = await putResp.text();
+              showStatus('⚠️ 推播失敗（HTTP ' + putResp.status + '）：' + errTxt.slice(0, 140), true);
+            }
+          } catch (err) {
+            showStatus('⚠️ 推播過程發生錯誤：' + err.message, true);
+          } finally {
+            btnPushGh.disabled = false;
+          }
+        });
+      }
+
       const btnOpenAs = document.getElementById('btn-open-autosync');
       const modalAs = document.getElementById('autosync-modal');
       const btnCloseAs = document.getElementById('btn-close-autosync');
@@ -2919,7 +3007,13 @@
           e.preventDefault();
           autoSyncCfg.enabled = document.getElementById('as-enabled').value === 'true';
           autoSyncCfg.feedUrl = (document.getElementById('as-url').value || '').trim() || DEFAULT_FEED_URL;
-          try { localStorage.setItem(KEY_AS, JSON.stringify(autoSyncCfg)); } catch (err) {}
+          try {
+            localStorage.setItem(KEY_AS, JSON.stringify(autoSyncCfg));
+            if (inpAsToken && inpAsToken.value.trim()) {
+              ghPushToken = inpAsToken.value.trim();
+              localStorage.setItem(KEY_GH_TOKEN, ghPushToken);
+            }
+          } catch (err) {}
           modalAs.classList.remove('open');
           await runAutoUpdatePipeline(true);
         });
