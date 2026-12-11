@@ -442,7 +442,7 @@ def main():
             scan_candidates.append(it)
 
     scan_candidates.sort(key=lambda x: x["volLots"], reverse=True)
-    scan_top = scan_candidates[:60]
+    scan_top = scan_candidates[:100]
 
     held_codes = {str(h["code"]).strip().upper() for h in HOLDINGS}
     merged = {}
