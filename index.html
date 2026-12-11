@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="三大部隊戰情室" />
-  <title>台股三大部隊・個人資產戰情室 v12.5</title>
+  <title>台股三大部隊・個人資產戰情室 v12.6</title>
   <style>
     :root {
       --bg-body: #020617;
@@ -341,7 +341,7 @@
     <div class="container">
       <div class="header-top">
         <div class="title-wrap">
-          <h1><span class="dot-red"></span>台股三大部隊戰情室 v12.5</h1>
+          <h1><span class="dot-red"></span>台股三大部隊戰情室 v12.6</h1>
           <p>五燈號持股體檢 · Top 20 機會雷達 · 資金水位與週走勢</p>
         </div>
         <div class="btn-group">
@@ -356,8 +356,8 @@
   </header>
 
   <main class="container">
-    <!-- 第一層：股票部位現況 -->
-    <div class="cmd-grid tabular">
+    <!-- 第一層：股票部位現況（成本 / 現值 / 未實現損益） -->
+    <div class="cmd-grid tabular" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
       <div class="card">
         <div class="kpi-label">三大部隊總成本</div>
         <div class="kpi-val" id="kpi-cost">$4,528,880</div>
@@ -373,11 +373,6 @@
         <div class="kpi-val text-down" id="kpi-pnl">-$549,709</div>
         <div class="kpi-sub" id="kpi-pct">-12.14%</div>
       </div>
-      <div class="card">
-        <div class="kpi-label">今年累積股息</div>
-        <div class="kpi-val text-teal" id="kpi-ytd-div">$233,824</div>
-        <div class="kpi-sub" id="kpi-monthly-avg-div">12月攤算月均：$19,485/月</div>
-      </div>
     </div>
 
     <!-- 第二層：現金水位與已落袋現金流 -->
@@ -391,7 +386,7 @@
           汐止-CMA 可用 $23,747 · 12/08(-$6,090) 12/09(-$12,114) 待交割 -$18,204
         </div>
       </div>
-      <div class="cash-cards">
+      <div class="cash-cards" style="grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));">
         <div class="mini-box">
           <div class="kpi-label">今年最初投入資金</div>
           <div class="kpi-val text-flat" id="cap-initial">$3,905,000</div>
@@ -408,6 +403,11 @@
           <div class="kpi-sub" id="cap-realized-avg">月平均已實現：$0/月</div>
         </div>
         <div class="mini-box" style="border-color: rgba(45, 212, 191, 0.35);">
+          <div class="kpi-label">今年累積股息</div>
+          <div class="kpi-val text-teal" id="kpi-ytd-div">$233,824</div>
+          <div class="kpi-sub" id="kpi-monthly-avg-div">12月攤算月均：$19,485/月</div>
+        </div>
+        <div class="mini-box" style="border-color: rgba(45, 212, 191, 0.45);">
           <div class="kpi-label">今年已落袋總現金(價差+息)</div>
           <div class="kpi-val text-teal" id="cap-total-pocket">+$233,824</div>
           <div class="kpi-sub" id="cap-pocket-avg">月均現金落袋：+$19,485/月</div>
@@ -833,7 +833,7 @@
   <!-- 🔄 自動更新與跨裝置同步設定彈窗 -->
   <div id="autosync-modal" class="modal-backdrop">
     <div class="modal-box">
-      <h3>🔄 自動更新與跨裝置同步設定 (v12.5)</h3>
+      <h3>🔄 自動更新與跨裝置同步設定 (v12.6)</h3>
       <p style="font-size:12px; color:#94a3b8; margin-bottom:12px; line-height:1.55;">
         開啟戰情室時會自動嘗試抓取最新收盤價與你設定的自動更新 JSON 來源（GitHub Actions 產出的最新收盤、五燈號體檢與 Top 20 雷達 JSON）。
       </p>
