@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="三大部隊戰情室" />
-  <title>台股三大部隊・個人資產戰情室 v11.2</title>
+  <title>台股三大部隊・個人資產戰情室 v12.0</title>
   <style>
     :root {
       --bg-body: #020617;
@@ -299,6 +299,18 @@
     .side-btn.active-sell { background-color: rgba(5, 150, 105, 0.22); color: #34d399; border-color: #10b981; }
     .side-btn.active-teal { background-color: rgba(13, 148, 136, 0.24); color: #2dd4bf; border-color: #14b8a6; }
     .side-btn.active-amber { background-color: rgba(217, 119, 6, 0.24); color: #fbbf24; border-color: #f59e0b; }
+
+    /* v12.0 五燈號體檢與雷達樣式 */
+    .light-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; border: 1px solid transparent; }
+    .light-blue { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border-color: rgba(56, 189, 248, 0.45); }
+    .light-green { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: rgba(52, 211, 153, 0.45); }
+    .light-yellow { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border-color: rgba(251, 191, 36, 0.45); }
+    .light-red { background: rgba(244, 63, 94, 0.2); color: #fb7185; border-color: rgba(251, 113, 133, 0.5); }
+    .light-gray { background: rgba(100, 116, 139, 0.18); color: #94a3b8; border-color: rgba(148, 163, 184, 0.35); }
+    .score-badge { display: inline-block; min-width: 38px; text-align: center; padding: 3px 7px; border-radius: 8px; font-weight: 800; font-size: 12.5px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .score-high { background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(52, 211, 153, 0.45); }
+    .src-tag-watch { background: rgba(168, 85, 247, 0.18); color: #c084fc; border: 1px solid rgba(192, 132, 252, 0.4); padding: 2px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 700; }
+    .src-tag-scan { background: rgba(14, 165, 233, 0.16); color: #7dd3fc; border: 1px solid rgba(125, 211, 252, 0.35); padding: 2px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -307,8 +319,8 @@
     <div class="container">
       <div class="header-top">
         <div class="title-wrap">
-          <h1><span class="dot-red"></span>台股三大部隊戰情室 v11.2</h1>
-          <p>汐止-CMA 資金水位 · 股息降本與月度折線 · 總現值週走勢</p>
+          <h1><span class="dot-red"></span>台股三大部隊戰情室 v12.0</h1>
+          <p>五燈號持股體檢 · Top 20 機會雷達 · 資金水位與週走勢</p>
         </div>
         <div class="btn-group">
           <button type="button" class="btn-amber" id="btn-open-trade">⚡ 買賣記帳</button>
@@ -414,7 +426,8 @@
     <!-- 分頁切換 -->
     <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="dashboard">📊 戰情總覽與走勢</button>
-      <button type="button" class="tab-btn" data-tab="holdings" id="tab-holdings-label">📋 庫存與KD趨勢 (20)</button>
+      <button type="button" class="tab-btn" data-tab="holdings" id="tab-holdings-label">📋 庫存與體檢燈號 (20)</button>
+      <button type="button" class="tab-btn" data-tab="radar" id="tab-radar-label">🎯 機會雷達 (Top 20)</button>
       <button type="button" class="tab-btn" data-tab="dividends" id="tab-div-label">💰 股息與配息行事曆</button>
       <button type="button" class="tab-btn" data-tab="trades" id="tab-trades-label">🧾 買賣交割明細 (0)</button>
       <button type="button" class="tab-btn" data-tab="history" id="tab-history-label">📅 每日損益月曆</button>
@@ -542,13 +555,56 @@
                 <th class="num">股數</th>
                 <th class="num">成本均價</th>
                 <th class="num">現價 (狀態燈)</th>
-                <th class="center">9,3,3 KD值</th>
-                <th class="center">趨勢方向</th>
+                <th class="center">9,3,3 KD / 乖離</th>
+                <th class="center">五燈號體檢與建議</th>
                 <th class="num">總現值 / 損益</th>
                 <th class="center">管理</th>
               </tr>
             </thead>
             <tbody id="holdings-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 分頁 6：🎯 機會雷達 (Top 20) -->
+    <section id="sec-radar" class="section">
+      <div class="card" style="margin-bottom:12px; padding:12px 14px; border-color: rgba(56, 189, 248, 0.3);">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <h2 style="font-size:15px; font-weight:700; color:#38bdf8;">🎯 全市場＋口袋名單 機會雷達（純總分 Top 20）</h2>
+            <p style="font-size:11.5px; color:var(--text-muted); margin-top:2px;" id="radar-updated-note">
+              每日 14:30 由 GitHub Actions 自動海選 1,800 檔＋口袋名單評分更新（🔵超跌低買 / 🟢升溫買點 / 🟡價值打底）
+            </p>
+          </div>
+          <button type="button" class="btn-sky" id="btn-refresh-radar">🔄 重新讀取雷達</button>
+        </div>
+        <div class="filter-pills" id="radar-filter-pills" style="margin-top:10px;">
+          <button type="button" class="pill active" data-rfilter="ALL">全部 Top 20</button>
+          <button type="button" class="pill" data-rfilter="WATCHLIST">⭐ 口袋名單</button>
+          <button type="button" class="pill" data-rfilter="SCAN">🔍 市場海選</button>
+          <button type="button" class="pill" data-rfilter="BLUE">🔵 超跌低買</button>
+          <button type="button" class="pill" data-rfilter="GREEN">🟢 升溫買點</button>
+        </div>
+      </div>
+
+      <div class="table-card" style="margin-top:0;">
+        <div class="table-scroll">
+          <table class="tabular">
+            <thead>
+              <tr>
+                <th class="center">排名 / 來源</th>
+                <th>標的</th>
+                <th class="num">收盤價</th>
+                <th class="center">機會總分</th>
+                <th class="center">燈號與操作建議</th>
+                <th class="num">PE / 殖利率</th>
+                <th class="center">9,3,3 KD / 月線乖離</th>
+                <th>入選原因</th>
+              </tr>
+            </thead>
+            <tbody id="radar-tbody"></tbody>
           </table>
         </div>
       </div>
@@ -1138,6 +1194,156 @@
 
       const todayISO = new Date().toISOString().split('T')[0];
 
+      const KEY_RADAR = 'tw_troops_v12_radar';
+      const DEFAULT_RADAR_URL = 'https://raw.githubusercontent.com/leo760127/tw-troops-auto/main/radar-latest.json';
+      let radarData = { updatedAt: '', items: [] };
+      let radarFilter = 'ALL';
+
+      try {
+        const savedRadar = JSON.parse(localStorage.getItem(KEY_RADAR));
+        if (savedRadar && Array.isArray(savedRadar.items)) radarData = savedRadar;
+      } catch (e) {}
+
+      function classifyAssetType(code, group) {
+        const c = String(code || '').trim().toUpperCase();
+        if (['00919', '00878', '00918', '0056', '00940', '00713', '00929'].includes(c)) return 'high_div';
+        if (['0050', '009816', '006208'].includes(c)) return 'market_etf';
+        if (c.startsWith('00') && c.endsWith('A')) return 'active_etf';
+        if (c.startsWith('00')) return group === '加速器' ? 'active_etf' : 'market_etf';
+        return 'stock';
+      }
+
+      function evaluateStockHealth(h) {
+        // 若雲端 JSON 已帶入完整燈號，且需確保「未翻正不亮紅燈」紀律
+        const cost = Number(h.avgCost) || 0;
+        const price = Number(h.currentPrice) || 0;
+        const isProfit = cost > 0 ? (price > cost) : false;
+        const assetType = classifyAssetType(h.code, h.group);
+
+        if (h.healthLight && h.healthLabel) {
+          if (h.healthLight === 'red' && (assetType === 'high_div' || !isProfit)) {
+            return {
+              light: 'yellow',
+              icon: '🟡',
+              label: assetType === 'high_div' ? '續抱領息' : '反彈等翻正',
+              action: assetType === 'high_div' ? '高股息不調節' : '未翻正不賣'
+            };
+          }
+          const iconMap = { blue: '🔵', green: '🟢', yellow: '🟡', red: '🔴', gray: '⚪' };
+          return {
+            light: h.healthLight,
+            icon: iconMap[h.healthLight] || '🟡',
+            label: h.healthLabel,
+            action: h.healthAction || h.trendNote || ''
+          };
+        }
+
+        const k = Number(h.kVal !== undefined ? h.kVal : 50);
+        const d = Number(h.dVal !== undefined ? h.dVal : 50);
+        const bias = h.bias20 !== undefined && h.bias20 !== null ? Number(h.bias20) : 0;
+        const pe = h.pe !== undefined && h.pe !== null ? Number(h.pe) : null;
+
+        // 1. 紅燈：高檔賣點（高股息關閉紅燈；其餘必須已翻正才亮紅燈）
+        if (assetType !== 'high_div' && isProfit) {
+          const redBias = assetType === 'market_etf' ? 8 : (assetType === 'active_etf' ? 10 : 12);
+          const redAction = assetType === 'market_etf' ? '調節30%轉現金' : (assetType === 'active_etf' ? '調節40~50%轉現金' : '已翻正分批停利');
+          if ((bias >= redBias || k >= 80) && k < d) {
+            return { light: 'red', icon: '🔴', label: '高檔賣點', action: redAction };
+          }
+        }
+
+        // 2. 藍燈：超跌低買（左側撿便宜）
+        const blueBias = assetType === 'high_div' ? -5 : (assetType === 'market_etf' ? -7 : (assetType === 'active_etf' ? -8 : -10));
+        const peOk = (assetType !== 'stock') || (pe === null || pe > 0);
+        if ((bias <= blueBias || k <= 20) && peOk) {
+          return { light: 'blue', icon: '🔵', label: '超跌低買', action: assetType === 'stock' ? '左側小額試單' : '越跌越買撿便宜' };
+        }
+
+        // 3. 綠燈：升溫買點（右側轉強）
+        if (k > d && k <= 55 && h.trend === 'up') {
+          return { light: 'green', icon: '🟢', label: '升溫買點', action: assetType === 'high_div' ? '分批加碼領息' : '底部轉強可加碼' };
+        }
+
+        // 4. 灰燈：弱勢整理（不接刀）
+        if (k < d && (bias < -2 || h.trend === 'down')) {
+          return { light: 'gray', icon: '⚪', label: '弱勢整理', action: '先觀望不接刀' };
+        }
+
+        // 5. 黃燈：價值打底 / 觀察
+        return { light: 'yellow', icon: '🟡', label: '價值打底', action: assetType === 'high_div' ? '續抱領息' : '觀察等翻綠' };
+      }
+
+      function renderRadarTable() {
+        const tbody = document.getElementById('radar-tbody');
+        const noteEl = document.getElementById('radar-updated-note');
+        const tabEl = document.getElementById('tab-radar-label');
+        if (!tbody) return;
+
+        const allItems = Array.isArray(radarData.items) ? radarData.items : [];
+        if (tabEl) tabEl.textContent = '🎯 機會雷達 (' + allItems.length + ')';
+        if (noteEl && radarData.updatedAt) {
+          noteEl.textContent = '最後更新：' + radarData.updatedAt + ' · 口袋名單＋全市場海選純總分 Top 20';
+        }
+
+        const filtered = allItems.filter(it => {
+          if (radarFilter === 'WATCHLIST') return it.source === 'WATCHLIST';
+          if (radarFilter === 'SCAN') return it.source !== 'WATCHLIST';
+          if (radarFilter === 'BLUE') return it.light === 'blue';
+          if (radarFilter === 'GREEN') return it.light === 'green';
+          return true;
+        });
+
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:28px;color:#94a3b8;line-height:1.7;">' +
+            '尚未讀取到 <code>radar-latest.json</code> 或此篩選條件下無標的。<br>' +
+            '<span style="font-size:11.5px;color:#64748b;">請確認已將新版 <code>fetch_kd_and_close.py</code> 與 <code>watchlist.txt</code> 上傳至 GitHub，並在 Actions 執行一次即可自動產生 Top 20 雷達清單。</span>' +
+            '</td></tr>';
+          return;
+        }
+
+        const iconMap = { blue: '🔵', green: '🟢', yellow: '🟡', red: '🔴', gray: '⚪' };
+        tbody.innerHTML = filtered.map((it, idx) => {
+          const isWatch = it.source === 'WATCHLIST';
+          const srcTag = isWatch ? '<span class="src-tag-watch">⭐ 口袋</span>' : '<span class="src-tag-scan">🔍 海選</span>';
+          const lKey = it.light || 'yellow';
+          const lIcon = iconMap[lKey] || '🟡';
+          const scoreCls = Number(it.score) >= 75 ? 'score-badge score-high' : 'score-badge';
+          const peTxt = it.pe ? ('PE ' + Number(it.pe).toFixed(1)) : 'PE --';
+          const yldTxt = it.yieldRate ? ('殖利率 ' + Number(it.yieldRate).toFixed(1) + '%') : '';
+          const biasNum = Number(it.bias20 || 0);
+          const biasStr = (biasNum > 0 ? '+' : '') + biasNum.toFixed(1) + '%';
+          return '<tr>' +
+            '<td class="center"><div style="font-weight:800;font-size:13px;color:#f8fafc;">#' + (it.rank || (idx + 1)) + '</div><div style="margin-top:3px;">' + srcTag + '</div></td>' +
+            '<td><div style="font-weight:700;">' + it.name + '</div><div style="font-size:11px;color:#94a3b8;">' + it.code + '</div></td>' +
+            '<td class="num" style="font-weight:700;color:#fcd34d;">' + Number(it.price || 0).toFixed(2) + '</td>' +
+            '<td class="center"><span class="' + scoreCls + '">' + Math.round(Number(it.score || 0)) + '</span></td>' +
+            '<td class="center"><span class="light-pill light-' + lKey + '">' + lIcon + ' ' + (it.lightLabel || '觀察') + '</span><div style="font-size:10.5px;color:#94a3b8;margin-top:3px;">' + (it.action || '') + '</div></td>' +
+            '<td class="num" style="font-size:11.5px;color:#cbd5e1;">' + peTxt + (yldTxt ? ('<br><span style="color:#2dd4bf;">' + yldTxt + '</span>') : '') + '</td>' +
+            '<td class="center" style="font-size:11.5px;">K ' + Number(it.kVal || 0).toFixed(1) + ' / D ' + Number(it.dVal || 0).toFixed(1) + '<br><span style="color:#94a3b8;">月線 ' + biasStr + '</span></td>' +
+            '<td style="font-size:11.5px;color:#cbd5e1;max-width:200px;">' + (it.reason || '') + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      async function fetchRadarFeed(isManual) {
+        try {
+          const resp = await fetch(DEFAULT_RADAR_URL + '?t=' + Date.now());
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data && Array.isArray(data.items)) {
+              radarData = data;
+              try { localStorage.setItem(KEY_RADAR, JSON.stringify(radarData)); } catch (e) {}
+              renderRadarTable();
+              if (isManual) showStatus('✅ 已同步最新 Top 20 機會雷達清單（' + data.items.length + ' 檔）', false);
+              return true;
+            }
+          }
+        } catch (e) {}
+        if (isManual) showStatus('⚠️ 尚未在 GitHub 找到 radar-latest.json，請先執行一次 Actions', true);
+        return false;
+      }
+
+
       function loadData() {
         try {
           const rH = JSON.parse(localStorage.getItem(KEY_H));
@@ -1589,6 +1795,7 @@
           cell.addEventListener('click', function() {
             selectedDate = this.getAttribute('data-date');
             renderCalendar();
+        renderRadarTable();
             openDayModal(selectedDate);
           });
         });
@@ -1772,7 +1979,7 @@
         elPocket.className = 'kpi-val ' + pnlClass(ytdTotalPocket);
         document.getElementById('cap-pocket-avg').textContent = '月均現金落袋：' + fmtSigned(monthlyAvgPocket) + '/月';
 
-        document.getElementById('tab-holdings-label').textContent = '📋 庫存與KD趨勢 (' + holdings.length + ')';
+        document.getElementById('tab-holdings-label').textContent = '📋 庫存與體檢燈號 (' + holdings.length + ')';
 
         renderPieChart(stats, grandVal);
         renderNextMonthDividendsBox(upcomingList);
@@ -1812,9 +2019,10 @@
           const kNum = Number(h.kVal) || 50;
           const kZoneClass = kNum >= 80 ? 'kd-zone-hot' : (kNum <= 25 ? 'kd-zone-cold' : 'kd-zone-mid');
 
-          let trendHtml = '<span class="trend-pill trend-flat">▶ 盤整</span>';
-          if (h.trend === 'up') trendHtml = '<span class="trend-pill trend-up">▲ 向上</span>';
-          else if (h.trend === 'down') trendHtml = '<span class="trend-pill trend-down">▼ 向下</span>';
+          const health = evaluateStockHealth(h);
+          const biasTxt = (h.bias20 !== undefined && h.bias20 !== null)
+            ? ('<div style="font-size:10px;color:#64748b;margin-top:2px;">月線 ' + (Number(h.bias20) > 0 ? '+' : '') + Number(h.bias20).toFixed(1) + '%</div>')
+            : '';
 
           const isOk = h.synced !== false;
           const dotHtml = '<span class="sync-dot ' + (isOk ? 'sync-ok' : 'sync-warn') + '"></span>';
@@ -1825,8 +2033,8 @@
             '<td class="num">' + Number(h.shares).toLocaleString('en-US') + '</td>' +
             '<td class="num" style="color:#cbd5e1;">' + Number(h.avgCost).toFixed(2) + '</td>' +
             '<td class="num">' + dotHtml + '<input type="number" step="0.01" class="' + inputCls + '" data-id="' + h.id + '" value="' + h.currentPrice + '" /></td>' +
-            '<td class="center"><div class="kd-box"><span class="' + kZoneClass + '">K ' + kStr + '</span><br><span style="color:#94a3b8;">D ' + dStr + '</span></div></td>' +
-            '<td class="center">' + trendHtml + (h.trendNote ? '<div style="font-size:10px;color:#64748b;margin-top:2px;white-space:nowrap;">' + h.trendNote + '</div>' : '') + '</td>' +
+            '<td class="center"><div class="kd-box"><span class="' + kZoneClass + '">K ' + kStr + '</span> / <span style="color:#94a3b8;">D ' + dStr + '</span>' + biasTxt + '</div></td>' +
+            '<td class="center"><span class="light-pill light-' + health.light + '">' + health.icon + ' ' + health.label + '</span>' + (health.action ? '<div style="font-size:10px;color:#94a3b8;margin-top:3px;white-space:nowrap;">' + health.action + '</div>' : '') + '</td>' +
             '<td class="num"><div style="font-weight:700;">' + fmtMoney(m.val) + '</div><div class="' + pnlClass(m.pnl) + '" style="font-size:11px;">' + fmtSigned(m.pnl) + ' (' + (m.pct > 0 ? '+' : '') + m.pct.toFixed(1) + '%)</div></td>' +
             '<td class="center"><button type="button" class="btn-slate btn-edit" data-id="' + h.id + '" style="padding:4px 8px;font-size:11px;">編輯</button></td>' +
           '</tr>';
@@ -2225,6 +2433,20 @@
         });
       }
 
+
+      document.querySelectorAll('#radar-filter-pills .pill').forEach(p => {
+        p.addEventListener('click', function() {
+          document.querySelectorAll('#radar-filter-pills .pill').forEach(x => x.classList.remove('active'));
+          this.classList.add('active');
+          radarFilter = this.getAttribute('data-rfilter') || 'ALL';
+          renderRadarTable();
+        });
+      });
+      const btnRefreshRadar = document.getElementById('btn-refresh-radar');
+      if (btnRefreshRadar) {
+        btnRefreshRadar.addEventListener('click', () => fetchRadarFeed(true));
+      }
+
       // 月度折線圖切換
       document.querySelectorAll('.seg-btn[data-mtype]').forEach(btn => {
         btn.addEventListener('click', function() {
@@ -2536,6 +2758,7 @@
         if (!updatedFromFeed) {
           await syncPricesAndKD(false);
         }
+        await fetchRadarFeed(false);
       }
 
       const btnOpenAs = document.getElementById('btn-open-autosync');
