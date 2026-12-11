@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="三大部隊戰情室" />
-  <title>台股三大部隊・個人資產戰情室 v12.7</title>
+  <title>台股三大部隊・個人資產戰情室 v12.8</title>
   <style>
     :root {
       --bg-body: #020617;
@@ -357,7 +357,7 @@
     <div class="container">
       <div class="header-top">
         <div class="title-wrap">
-          <h1><span class="dot-red"></span>台股三大部隊戰情室 v12.7</h1>
+          <h1><span class="dot-red"></span>台股三大部隊戰情室 v12.8</h1>
           <p>五燈號持股體檢 · Top 20 機會雷達 · 資金水位與週走勢</p>
         </div>
         <div class="btn-group">
@@ -849,7 +849,7 @@
   <!-- 🔄 自動更新與跨裝置同步設定彈窗 -->
   <div id="autosync-modal" class="modal-backdrop">
     <div class="modal-box">
-      <h3>🔄 自動更新與跨裝置同步設定 (v12.7)</h3>
+      <h3>🔄 自動更新與跨裝置同步設定 (v12.8)</h3>
       <p style="font-size:12px; color:#94a3b8; margin-bottom:12px; line-height:1.55;">
         開啟戰情室時會自動嘗試抓取最新收盤價與你設定的自動更新 JSON 來源（GitHub Actions 產出的最新收盤、五燈號體檢與 Top 20 雷達 JSON）。
       </p>
@@ -974,7 +974,7 @@
           </div>
         </div>
         <div class="preview-box tabular" id="div-preview">
-          輸入每股配息金額後，系統將自動計算預計入帳總金額。
+          輸入每股配息金額後，系統將自動扣除 $10 匯費並計算入帳金額。
         </div>
         <div class="modal-actions" style="justify-content:flex-end;">
           <button type="button" class="btn-slate" id="btn-close-div">取消</button>
@@ -2301,12 +2301,15 @@
         const shares = Number(document.getElementById('div-shares').value) || 0;
         const perShare = Number(document.getElementById('div-per-share').value) || 0;
         const amtInput = document.getElementById('div-amount');
-        if (shares > 0 && perShare > 0) amtInput.value = Math.round(shares * perShare);
+        if (shares > 0 && perShare > 0) {
+          amtInput.value = Math.max(0, Math.round(shares * perShare) - 10);
+        }
         const finalAmt = Number(amtInput.value) || 0;
         const payDt = document.getElementById('div-pay-date').value || '--';
+        const grossEstimate = (shares > 0 && perShare > 0) ? Math.round(shares * perShare) : null;
         document.getElementById('div-preview').innerHTML = finalAmt > 0
-          ? ((divModalStatus === 'UPCOMING' ? '📢 預計於 ' : '💵 將於 ') + '<strong>' + payDt + '</strong> 登錄股息 <strong>' + fmtMoney(finalAmt) + '</strong>')
-          : '輸入每股配息金額後，系統將自動計算預計入帳總金額。';
+          ? ((divModalStatus === 'UPCOMING' ? '📢 預計於 ' : '💵 將於 ') + '<strong>' + payDt + '</strong> 登錄股息 <strong>' + fmtMoney(finalAmt) + '</strong>' + (grossEstimate ? (' <span style="color:#94a3b8;">(毛額 ' + fmtMoney(grossEstimate) + ' − 匯費 $10)</span>') : ''))
+          : '輸入每股配息金額後，系統將自動扣除 $10 匯費並計算入帳金額。';
       }
 
       function openTradeModal(defaultSide) {
@@ -2641,17 +2644,26 @@
           if (!item) return;
           code = item.code; name = item.name;
         }
+        const rawAmt = Math.round(Number(document.getElementById('div-amount').value) || 0);
+        const sharesVal = Math.floor(Number(document.getElementById('div-shares').value) || 0);
+        const perShareVal = Number(document.getElementById('div-per-share').value) || 0;
+        const expectedGross = (sharesVal > 0 && perShareVal > 0) ? Math.round(sharesVal * perShareVal) : 0;
+        const netAmt = (expectedGross > 0 && rawAmt === Math.max(0, expectedGross - 10))
+          ? rawAmt
+          : Math.max(0, rawAmt - 10);
+        const rawNote = document.getElementById('div-note').value.trim();
+        const finalNote = rawNote ? (rawNote.includes('扣匯費') ? rawNote : rawNote + '（已扣匯費$10）') : '已扣匯費$10';
         dividends.unshift({
           id: 'DIV_' + Date.now(),
           status: divModalStatus,
           code, name,
           group: document.getElementById('div-group').value,
-          shares: Math.floor(Number(document.getElementById('div-shares').value) || 0),
+          shares: sharesVal,
           exDate: document.getElementById('div-ex-date').value || '',
           payDate: document.getElementById('div-pay-date').value || todayISO,
-          perShare: Number(document.getElementById('div-per-share').value) || 0,
-          amount: Math.round(Number(document.getElementById('div-amount').value) || 0),
-          note: document.getElementById('div-note').value.trim()
+          perShare: perShareVal,
+          amount: netAmt,
+          note: finalNote
         });
         saveData(); renderAll(); closeDivModal();
         showStatus('✅ 已儲存股息紀錄', false);
