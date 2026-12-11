@@ -1162,11 +1162,11 @@
       };
 
       const DEFAULT_DIVIDENDS = [
-        { id: 'UP_00878_1211', status: 'UPCOMING', code: '00878', name: '國泰永續高股息', group: '核心地基', shares: 6020, exDate: '2026-11-17', payDate: '2026-12-11', perShare: 1.25, amount: 7525, note: '2026/11/17除息 · 12/11發放' },
-        { id: 'UP_00982A_1211', status: 'UPCOMING', code: '00982A', name: '主動群益台灣強棒', group: '加速器', shares: 25478, exDate: '2026-11-17', payDate: '2026-12-11', perShare: 0.78, amount: 19873, note: '2026/11/17除息 · 12/11發放' },
-        { id: 'UP_00919', status: 'UPCOMING', code: '00919', name: '群益台灣精選高息', group: '核心地基', shares: 25450, exDate: '2026-12-16', payDate: '2027-01-13', perShare: 1.25, amount: 31812, note: '12/16除息 · 1/13發放' },
-        { id: 'UP_00981A', status: 'UPCOMING', code: '00981A', name: '主動統一台股增長', group: '加速器', shares: 24580, exDate: '2026-12-16', payDate: '2027-01-11', perShare: 0.47, amount: 11553, note: '12/16除息 · 1/11發放' },
-        { id: 'UP_00918', status: 'UPCOMING', code: '00918', name: '大華優利高填息30', group: '核心地基', shares: 2931, exDate: '2026-12-18', payDate: '2027-01-13', perShare: 1.55, amount: 4543, note: '12/18除息 · 1/13發放' },
+        { id: 'UP_00878_1211', status: 'UPCOMING', code: '00878', name: '國泰永續高股息', group: '核心地基', shares: 6020, exDate: '2026-11-17', payDate: '2026-12-11', perShare: 1.25, amount: 7515, note: '2026/11/17除息 · 12/11發放（已扣匯費$10）' },
+        { id: 'UP_00982A_1211', status: 'UPCOMING', code: '00982A', name: '主動群益台灣強棒', group: '加速器', shares: 25478, exDate: '2026-11-17', payDate: '2026-12-11', perShare: 0.78, amount: 19863, note: '2026/11/17除息 · 12/11發放（已扣匯費$10）' },
+        { id: 'UP_00919', status: 'UPCOMING', code: '00919', name: '群益台灣精選高息', group: '核心地基', shares: 25450, exDate: '2026-12-16', payDate: '2027-01-13', perShare: 1.25, amount: 31802, note: '12/16除息 · 1/13發放（已扣匯費$10）' },
+        { id: 'UP_00981A', status: 'UPCOMING', code: '00981A', name: '主動統一台股增長', group: '加速器', shares: 24580, exDate: '2026-12-16', payDate: '2027-01-11', perShare: 0.47, amount: 11543, note: '12/16除息 · 1/11發放（已扣匯費$10）' },
+        { id: 'UP_00918', status: 'UPCOMING', code: '00918', name: '大華優利高填息30', group: '核心地基', shares: 2931, exDate: '2026-12-18', payDate: '2027-01-13', perShare: 1.55, amount: 4533, note: '12/18除息 · 1/13發放（已扣匯費$10）' },
         { id: 'D_940_0102', status: 'RECEIVED', code: '00940', name: '元大台灣價值高息', group: '核心地基', shares: 75000, exDate: '2025-12-10', payDate: '2026-01-02', perShare: 0.045, amount: 3375, note: '2025/12/10除息 · 2026/01/02發放' },
         { id: 'D_933B_0113', status: 'RECEIVED', code: '00933B', name: '國泰10Y+金融債', group: '核心地基', shares: 6490, exDate: '2025-12-16', payDate: '2026-01-13', perShare: 0.072, amount: 467, note: '2025/12/16除息 · 2026/01/13發放' },
         { id: 'D_919_0113', status: 'RECEIVED', code: '00919', name: '群益台灣精選高息', group: '核心地基', shares: 18530, exDate: '2025-12-16', payDate: '2026-01-13', perShare: 0.54, amount: 10006, note: '2025/12/16除息 · 2026/01/13發放' },
@@ -1848,11 +1848,18 @@
             const id = this.getAttribute('data-id');
             const idx = dividends.findIndex(x => x.id === id);
             if (idx !== -1) {
+              const curAmt = Math.round(Number(dividends[idx].amount) || 0);
+              const netAmt = Math.max(0, curAmt - 10);
+              dividends[idx].amount = netAmt;
               dividends[idx].status = 'RECEIVED';
               if (!dividends[idx].payDate) dividends[idx].payDate = todayISO;
+              const curNote = String(dividends[idx].note || '').trim();
+              if (!curNote.includes('扣匯費')) {
+                dividends[idx].note = curNote ? (curNote + '（已扣匯費$10）') : '已扣匯費$10';
+              }
               saveData();
               renderAll();
-              showStatus('✅ 已將 ' + dividends[idx].name + ' 股息 ' + fmtMoney(dividends[idx].amount) + ' 轉入「已領現金股息」帳本！', false);
+              showStatus('✅ 已將 ' + dividends[idx].name + ' 股息（已扣匯費$10，實領 ' + fmtMoney(netAmt) + '）轉入「已領現金股息」帳本！', false);
             }
           });
         });
