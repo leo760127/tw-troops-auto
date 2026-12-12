@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12 16:17",
+  "updatedAt": "2026-12-12 12:46",
   "holdings": [
     {
       "code": "00919",
@@ -24,7 +24,9 @@
       "healthLight": "blue",
       "healthLabel": "超跌低買",
       "healthAction": "越跌越買撿便宜",
-      "synced": true
+      "synced": true,
+      "shares": 25450,
+      "avgCost": 23.64
     },
     {
       "code": "009816",
@@ -49,14 +51,16 @@
       "healthLight": "gray",
       "healthLabel": "弱勢整理",
       "healthAction": "先觀望不接刀",
-      "synced": true
+      "synced": true,
+      "shares": 42125,
+      "avgCost": 11.62
     },
     {
       "code": "00878",
       "name": "國泰永續高股息",
       "group": "核心地基",
       "currentPrice": 28.45,
-      "kVal": 21.0,
+      "kVal": 21,
       "dVal": 31.9,
       "kPrev": 23.9,
       "dPrev": 37.4,
@@ -74,7 +78,9 @@
       "healthLight": "yellow",
       "healthLabel": "價值打底",
       "healthAction": "續抱領息",
-      "synced": true
+      "synced": true,
+      "shares": 6020,
+      "avgCost": 21.01
     },
     {
       "code": "0050",
@@ -84,7 +90,7 @@
       "kVal": 26.1,
       "dVal": 44.1,
       "kPrev": 33.6,
-      "dPrev": 53.0,
+      "dPrev": 53,
       "kdGoldenCross": false,
       "kdDeathCross": false,
       "macdHist": 0.138,
@@ -99,7 +105,9 @@
       "healthLight": "gray",
       "healthLabel": "弱勢整理",
       "healthAction": "先觀望不接刀",
-      "synced": true
+      "synced": true,
+      "shares": 1199,
+      "avgCost": 75.77
     },
     {
       "code": "00918",
@@ -108,7 +116,7 @@
       "currentPrice": 29.48,
       "kVal": 25.1,
       "dVal": 35.2,
-      "kPrev": 28.0,
+      "kPrev": 28,
       "dPrev": 40.3,
       "kdGoldenCross": false,
       "kdDeathCross": false,
@@ -124,7 +132,9 @@
       "healthLight": "yellow",
       "healthLabel": "價值打底",
       "healthAction": "續抱領息",
-      "synced": true
+      "synced": true,
+      "shares": 2931,
+      "avgCost": 33.09
     },
     {
       "code": "00981A",
@@ -149,7 +159,9 @@
       "healthLight": "yellow",
       "healthLabel": "價值打底",
       "healthAction": "觀察等雙確認",
-      "synced": true
+      "synced": true,
+      "shares": 24580,
+      "avgCost": 21.43
     },
     {
       "code": "00982A",
@@ -174,7 +186,9 @@
       "healthLight": "yellow",
       "healthLabel": "價值打底",
       "healthAction": "觀察等雙確認",
-      "synced": true
+      "synced": true,
+      "shares": 25863,
+      "avgCost": 16.6
     },
     {
       "code": "00991A",
@@ -184,7 +198,7 @@
       "kVal": 30.7,
       "dVal": 46.3,
       "kPrev": 36.1,
-      "dPrev": 54.0,
+      "dPrev": 54,
       "kdGoldenCross": false,
       "kdDeathCross": false,
       "macdHist": 0.118,
@@ -199,7 +213,9 @@
       "healthLight": "gray",
       "healthLabel": "弱勢整理",
       "healthAction": "先觀望不接刀",
-      "synced": true
+      "synced": true,
+      "shares": 31319,
+      "avgCost": 18.77
     },
     {
       "code": "00988A",
@@ -209,7 +225,7 @@
       "kVal": 46.8,
       "dVal": 56.2,
       "kPrev": 56.8,
-      "dPrev": 61.0,
+      "dPrev": 61,
       "kdGoldenCross": false,
       "kdDeathCross": false,
       "macdHist": 0.163,
@@ -224,7 +240,9 @@
       "healthLight": "yellow",
       "healthLabel": "價值打底",
       "healthAction": "觀察等雙確認",
-      "synced": true
+      "synced": true,
+      "shares": 27110,
+      "avgCost": 13.89
     },
     {
       "code": "2313",
@@ -249,7 +267,9 @@
       "healthLight": "yellow",
       "healthLabel": "價值打底",
       "healthAction": "觀察等雙確認",
-      "synced": true
+      "synced": true,
+      "shares": 688,
+      "avgCost": 244.28
     },
     {
       "code": "2449",
@@ -274,7 +294,9 @@
       "healthLight": "gray",
       "healthLabel": "弱勢整理",
       "healthAction": "先觀望不接刀",
-      "synced": true
+      "synced": true,
+      "shares": 774,
+      "avgCost": 284.4
     },
     {
       "code": "2406",
@@ -299,13 +321,15 @@
       "healthLight": "gray",
       "healthLabel": "弱勢整理",
       "healthAction": "先觀望不接刀",
-      "synced": true
+      "synced": true,
+      "shares": 4150,
+      "avgCost": 43.76
     },
     {
       "code": "6155",
       "name": "鈞寶",
       "group": "突擊個股",
-      "currentPrice": 39.0,
+      "currentPrice": 39,
       "kVal": 18.9,
       "dVal": 32.6,
       "kPrev": 26.5,
@@ -324,7 +348,9 @@
       "healthLight": "gray",
       "healthLabel": "弱勢整理",
       "healthAction": "先觀望不接刀",
-      "synced": true
+      "synced": true,
+      "shares": 1945,
+      "avgCost": 80.83
     },
     {
       "code": "6693",
@@ -349,7 +375,9 @@
       "healthLight": "blue",
       "healthLabel": "超跌低買",
       "healthAction": "左側小額試單",
-      "synced": true
+      "synced": true,
+      "shares": 730,
+      "avgCost": 233.79
     },
     {
       "code": "5425",
@@ -374,7 +402,9 @@
       "healthLight": "gray",
       "healthLabel": "弱勢整理",
       "healthAction": "先觀望不接刀",
-      "synced": true
+      "synced": true,
+      "shares": 590,
+      "avgCost": 122.62
     },
     {
       "code": "6217",
@@ -382,7 +412,7 @@
       "group": "突擊個股",
       "currentPrice": 88.8,
       "kVal": 23.5,
-      "dVal": 36.0,
+      "dVal": 36,
       "kPrev": 32.4,
       "dPrev": 42.3,
       "kdGoldenCross": false,
@@ -393,13 +423,15 @@
       "bias20": -9.79,
       "volRatio": 0.53,
       "pe": null,
-      "yieldRate": 0.0,
+      "yieldRate": 0,
       "trend": "down",
       "trendNote": "先觀望不接刀",
       "healthLight": "gray",
       "healthLabel": "弱勢整理",
       "healthAction": "先觀望不接刀",
-      "synced": true
+      "synced": true,
+      "shares": 393,
+      "avgCost": 226.95
     },
     {
       "code": "3357",
@@ -407,7 +439,7 @@
       "group": "突擊個股",
       "currentPrice": 152.5,
       "kVal": 37.4,
-      "dVal": 49.0,
+      "dVal": 49,
       "kPrev": 48.8,
       "dPrev": 54.8,
       "kdGoldenCross": false,
@@ -424,7 +456,9 @@
       "healthLight": "gray",
       "healthLabel": "弱勢整理",
       "healthAction": "先觀望不接刀",
-      "synced": true
+      "synced": true,
+      "shares": 189,
+      "avgCost": 283.77
     },
     {
       "code": "2481",
@@ -432,7 +466,7 @@
       "group": "突擊個股",
       "currentPrice": 85.1,
       "kVal": 20.4,
-      "dVal": 35.0,
+      "dVal": 35,
       "kPrev": 30.6,
       "dPrev": 42.2,
       "kdGoldenCross": false,
@@ -449,7 +483,9 @@
       "healthLight": "gray",
       "healthLabel": "弱勢整理",
       "healthAction": "先觀望不接刀",
-      "synced": true
+      "synced": true,
+      "shares": 307,
+      "avgCost": 194.49
     },
     {
       "code": "8422",
@@ -474,7 +510,9 @@
       "healthLight": "yellow",
       "healthLabel": "價值打底",
       "healthAction": "觀察等雙確認",
-      "synced": true
+      "synced": true,
+      "shares": 592,
+      "avgCost": 30.79
     },
     {
       "code": "6127",
@@ -493,13 +531,590 @@
       "bias20": -8.08,
       "volRatio": 0.65,
       "pe": null,
-      "yieldRate": 0.0,
+      "yieldRate": 0,
       "trend": "down",
       "trendNote": "先觀望不接刀",
       "healthLight": "gray",
       "healthLabel": "弱勢整理",
       "healthAction": "先觀望不接刀",
-      "synced": true
+      "synced": true,
+      "shares": 176,
+      "avgCost": 69.1
+    }
+  ],
+  "capital": {
+    "initialCost2026": 3905000,
+    "cashAvailable": 32922,
+    "pendingSettle": 0,
+    "settleNote": ""
+  },
+  "dividends": [
+    {
+      "id": "DIV_1796980609500",
+      "status": "RECEIVED",
+      "code": "00982A",
+      "name": "主動群益台灣強棒",
+      "group": "加速器",
+      "shares": 25478,
+      "exDate": "2026-12-11",
+      "payDate": "2026-12-11",
+      "perShare": 0.78,
+      "amount": 19863,
+      "note": "11/17 除息   12/11 發放（已扣匯費$10）"
+    },
+    {
+      "id": "DIV_1796980538890",
+      "status": "RECEIVED",
+      "code": "00878",
+      "name": "國泰永續高股息",
+      "group": "核心地基",
+      "shares": 6020,
+      "exDate": "2026-12-11",
+      "payDate": "2026-12-11",
+      "perShare": 1.25,
+      "amount": 7515,
+      "note": "11/17除息  12/11 發放（已扣匯費$10）"
+    },
+    {
+      "id": "UP_00919",
+      "status": "UPCOMING",
+      "code": "00919",
+      "name": "群益台灣精選高息",
+      "group": "核心地基",
+      "shares": 25450,
+      "exDate": "2026-12-16",
+      "payDate": "2027-01-13",
+      "perShare": 1.25,
+      "amount": 31812,
+      "note": "12/16除息 · 1/13發放"
+    },
+    {
+      "id": "UP_00981A",
+      "status": "UPCOMING",
+      "code": "00981A",
+      "name": "主動統一台股增長",
+      "group": "加速器",
+      "shares": 24580,
+      "exDate": "2026-12-16",
+      "payDate": "2027-01-11",
+      "perShare": 0.47,
+      "amount": 11553,
+      "note": "12/16除息 · 1/11發放"
+    },
+    {
+      "id": "UP_00918",
+      "status": "UPCOMING",
+      "code": "00918",
+      "name": "大華優利高填息30",
+      "group": "核心地基",
+      "shares": 2931,
+      "exDate": "2026-12-18",
+      "payDate": "2027-01-13",
+      "perShare": 1.55,
+      "amount": 4543,
+      "note": "12/18除息 · 1/13發放"
+    },
+    {
+      "id": "D_940_0102",
+      "status": "RECEIVED",
+      "code": "00940",
+      "name": "元大台灣價值高息",
+      "group": "核心地基",
+      "shares": 75000,
+      "exDate": "2025-12-10",
+      "payDate": "2026-01-02",
+      "perShare": 0.045,
+      "amount": 3375,
+      "note": "2025/12/10除息 · 2026/01/02發放"
+    },
+    {
+      "id": "D_933B_0113",
+      "status": "RECEIVED",
+      "code": "00933B",
+      "name": "國泰10Y+金融債",
+      "group": "核心地基",
+      "shares": 6490,
+      "exDate": "2025-12-16",
+      "payDate": "2026-01-13",
+      "perShare": 0.072,
+      "amount": 467,
+      "note": "2025/12/16除息 · 2026/01/13發放"
+    },
+    {
+      "id": "D_919_0113",
+      "status": "RECEIVED",
+      "code": "00919",
+      "name": "群益台灣精選高息",
+      "group": "核心地基",
+      "shares": 18530,
+      "exDate": "2025-12-16",
+      "payDate": "2026-01-13",
+      "perShare": 0.54,
+      "amount": 10006,
+      "note": "2025/12/16除息 · 2026/01/13發放"
+    },
+    {
+      "id": "D_940_0202",
+      "status": "RECEIVED",
+      "code": "00940",
+      "name": "元大台灣價值高息",
+      "group": "核心地基",
+      "shares": 76950,
+      "exDate": "2026-01-08",
+      "payDate": "2026-02-02",
+      "perShare": 0.045,
+      "amount": 3462,
+      "note": "2026/01/08除息 · 02/02發放"
+    },
+    {
+      "id": "D_5483_0206",
+      "status": "RECEIVED",
+      "code": "5483",
+      "name": "中美晶",
+      "group": "突擊個股",
+      "shares": 1000,
+      "exDate": "2026-01-08",
+      "payDate": "2026-02-06",
+      "perShare": 1,
+      "amount": 1000,
+      "note": "2026/01/08除息 · 02/06發放"
+    },
+    {
+      "id": "D_940_0302",
+      "status": "RECEIVED",
+      "code": "00940",
+      "name": "元大台灣價值高息",
+      "group": "核心地基",
+      "shares": 77500,
+      "exDate": "2026-02-02",
+      "payDate": "2026-03-02",
+      "perShare": 0.045,
+      "amount": 3487,
+      "note": "2026/02/02除息 · 03/02發放"
+    },
+    {
+      "id": "D_679B_0320",
+      "status": "RECEIVED",
+      "code": "00679B",
+      "name": "元大美債20年",
+      "group": "核心地基",
+      "shares": 16000,
+      "exDate": "2026-02-26",
+      "payDate": "2026-03-20",
+      "perShare": 0.28,
+      "amount": 4480,
+      "note": "2026/02/26除息 · 03/20發放"
+    },
+    {
+      "id": "D_878_0323",
+      "status": "RECEIVED",
+      "code": "00878",
+      "name": "國泰永續高股息",
+      "group": "核心地基",
+      "shares": 5000,
+      "exDate": "2026-02-26",
+      "payDate": "2026-03-23",
+      "perShare": 0.42,
+      "amount": 2100,
+      "note": "2026/02/26除息 · 03/23發放"
+    },
+    {
+      "id": "D_982A_0325",
+      "status": "RECEIVED",
+      "code": "00982A",
+      "name": "主動群益台灣強棒",
+      "group": "加速器",
+      "shares": 11470,
+      "exDate": "2026-02-26",
+      "payDate": "2026-03-25",
+      "perShare": 0.377,
+      "amount": 4324,
+      "note": "2026/02/26除息 · 03/25發放"
+    },
+    {
+      "id": "D_981A_0410",
+      "status": "RECEIVED",
+      "code": "00981A",
+      "name": "主動統一台股增長",
+      "group": "加速器",
+      "shares": 15468,
+      "exDate": "2026-03-17",
+      "payDate": "2026-04-10",
+      "perShare": 0.41,
+      "amount": 6342,
+      "note": "2026/03/17除息 · 04/10發放"
+    },
+    {
+      "id": "D_919_0414",
+      "status": "RECEIVED",
+      "code": "00919",
+      "name": "群益台灣精選高息",
+      "group": "核心地基",
+      "shares": 20074,
+      "exDate": "2026-03-17",
+      "payDate": "2026-04-14",
+      "perShare": 0.78,
+      "amount": 15658,
+      "note": "2026/03/17除息 · 04/14發放"
+    },
+    {
+      "id": "D_4966_0428",
+      "status": "RECEIVED",
+      "code": "4966",
+      "name": "譜瑞-KY",
+      "group": "突擊個股",
+      "shares": 622,
+      "exDate": "2026-04-02",
+      "payDate": "2026-04-28",
+      "perShare": 8.909,
+      "amount": 5541,
+      "note": "2026/04/02除息 · 04/28發放"
+    },
+    {
+      "id": "D_878_0612",
+      "status": "RECEIVED",
+      "code": "00878",
+      "name": "國泰永續高股息",
+      "group": "核心地基",
+      "shares": 6020,
+      "exDate": "2026-05-19",
+      "payDate": "2026-06-12",
+      "perShare": 0.66,
+      "amount": 3973,
+      "note": "2026/05/19除息 · 06/12發放"
+    },
+    {
+      "id": "D_679B_0612",
+      "status": "RECEIVED",
+      "code": "00679B",
+      "name": "元大美債20年",
+      "group": "核心地基",
+      "shares": 16000,
+      "exDate": "2026-05-22",
+      "payDate": "2026-06-12",
+      "perShare": 0.28,
+      "amount": 4480,
+      "note": "2026/05/22除息 · 06/12發放"
+    },
+    {
+      "id": "D_982A_0612",
+      "status": "RECEIVED",
+      "code": "00982A",
+      "name": "主動群益台灣強棒",
+      "group": "加速器",
+      "shares": 18623,
+      "exDate": "2026-05-19",
+      "payDate": "2026-06-12",
+      "perShare": 0.64,
+      "amount": 11919,
+      "note": "2026/05/19除息 · 06/12發放"
+    },
+    {
+      "id": "D_2313_0626",
+      "status": "RECEIVED",
+      "code": "2313",
+      "name": "華通",
+      "group": "突擊個股",
+      "shares": 636,
+      "exDate": "2026-06-02",
+      "payDate": "2026-06-26",
+      "perShare": 2.8,
+      "amount": 1780,
+      "note": "2026/06/02除息 · 06/26發放"
+    },
+    {
+      "id": "D_981A_0709",
+      "status": "RECEIVED",
+      "code": "00981A",
+      "name": "主動統一台股增長",
+      "group": "加速器",
+      "shares": 20428,
+      "exDate": "2026-06-16",
+      "payDate": "2026-07-09",
+      "perShare": 0.63,
+      "amount": 12870,
+      "note": "2026/06/16除息 · 07/09發放"
+    },
+    {
+      "id": "D_919_0714",
+      "status": "RECEIVED",
+      "code": "00919",
+      "name": "群益台灣精選高息",
+      "group": "核心地基",
+      "shares": 24315,
+      "exDate": "2026-06-16",
+      "payDate": "2026-07-14",
+      "perShare": 1,
+      "amount": 24315,
+      "note": "2026/06/16除息 · 07/14發放"
+    },
+    {
+      "id": "D_8422_0724",
+      "status": "RECEIVED",
+      "code": "8422",
+      "name": "可寧衛*",
+      "group": "突擊個股",
+      "shares": 592,
+      "exDate": "2026-06-29",
+      "payDate": "2026-07-24",
+      "perShare": 1.198,
+      "amount": 709,
+      "note": "2026/06/29除息 · 07/24發放"
+    },
+    {
+      "id": "D_6173_0729",
+      "status": "RECEIVED",
+      "code": "6173",
+      "name": "信昌電",
+      "group": "突擊個股",
+      "shares": 208,
+      "exDate": "2026-07-09",
+      "payDate": "2026-07-29",
+      "perShare": 1.8,
+      "amount": 374,
+      "note": "2026/07/09除息 · 07/29發放"
+    },
+    {
+      "id": "D_6155_0731",
+      "status": "RECEIVED",
+      "code": "6155",
+      "name": "鈞寶",
+      "group": "突擊個股",
+      "shares": 1225,
+      "exDate": "2026-07-06",
+      "payDate": "2026-07-31",
+      "perShare": 0.8,
+      "amount": 980,
+      "note": "2026/07/06除息 · 07/31發放"
+    },
+    {
+      "id": "D_6693_0731",
+      "status": "RECEIVED",
+      "code": "6693",
+      "name": "廣閎科",
+      "group": "突擊個股",
+      "shares": 693,
+      "exDate": "2026-07-08",
+      "payDate": "2026-07-31",
+      "perShare": 0.6,
+      "amount": 415,
+      "note": "2026/07/08除息 · 07/31發放"
+    },
+    {
+      "id": "D_2609_0805",
+      "status": "RECEIVED",
+      "code": "2609",
+      "name": "陽明",
+      "group": "突擊個股",
+      "shares": 2525,
+      "exDate": "2026-07-14",
+      "payDate": "2026-08-05",
+      "perShare": 2,
+      "amount": 5050,
+      "note": "2026/07/14除息 · 08/05發放"
+    },
+    {
+      "id": "D_0050_0810",
+      "status": "RECEIVED",
+      "code": "0050",
+      "name": "元大台灣50",
+      "group": "核心地基",
+      "shares": 1134,
+      "exDate": "2026-07-21",
+      "payDate": "2026-08-10",
+      "perShare": 0.6,
+      "amount": 680,
+      "note": "2026/07/21除息 · 08/10發放"
+    },
+    {
+      "id": "D_991A_0814",
+      "status": "RECEIVED",
+      "code": "00991A",
+      "name": "主動復華未來50",
+      "group": "加速器",
+      "shares": 17615,
+      "exDate": "2026-07-21",
+      "payDate": "2026-08-14",
+      "perShare": 0.77,
+      "amount": 13563,
+      "note": "2026/07/21除息 · 08/14發放"
+    },
+    {
+      "id": "D_2449_0820",
+      "status": "RECEIVED",
+      "code": "2449",
+      "name": "京元電子",
+      "group": "突擊個股",
+      "shares": 738,
+      "exDate": "2026-07-28",
+      "payDate": "2026-08-20",
+      "perShare": 1,
+      "amount": 738,
+      "note": "2026/07/28除息 · 08/20發放（另有股票股利36股）"
+    },
+    {
+      "id": "D_5425_0821",
+      "status": "RECEIVED",
+      "code": "5425",
+      "name": "台半",
+      "group": "突擊個股",
+      "shares": 590,
+      "exDate": "2026-07-27",
+      "payDate": "2026-08-21",
+      "perShare": 2.022,
+      "amount": 1192,
+      "note": "2026/07/27除息 · 08/21發放"
+    },
+    {
+      "id": "D_878_0911",
+      "status": "RECEIVED",
+      "code": "00878",
+      "name": "國泰永續高股息",
+      "group": "核心地基",
+      "shares": 6020,
+      "exDate": "2026-08-18",
+      "payDate": "2026-09-11",
+      "perShare": 1.01,
+      "amount": 6080,
+      "note": "2026/08/18除息 · 09/11發放"
+    },
+    {
+      "id": "D_982A_0911",
+      "status": "RECEIVED",
+      "code": "00982A",
+      "name": "主動群益台灣強棒",
+      "group": "加速器",
+      "shares": 21468,
+      "exDate": "2026-08-18",
+      "payDate": "2026-09-11",
+      "perShare": 0.64,
+      "amount": 13740,
+      "note": "2026/08/18除息 · 09/11發放"
+    },
+    {
+      "id": "D_981A_1013",
+      "status": "RECEIVED",
+      "code": "00981A",
+      "name": "主動統一台股增長",
+      "group": "加速器",
+      "shares": 22304,
+      "exDate": "2026-09-16",
+      "payDate": "2026-10-13",
+      "perShare": 0.63,
+      "amount": 14052,
+      "note": "2026/09/16除息 · 10/13發放"
+    },
+    {
+      "id": "D_919_1015",
+      "status": "RECEIVED",
+      "code": "00919",
+      "name": "群益台灣精選高息",
+      "group": "核心地基",
+      "shares": 25260,
+      "exDate": "2026-09-16",
+      "payDate": "2026-10-15",
+      "perShare": 1.1,
+      "amount": 27787,
+      "note": "2026/09/16除息 · 10/15發放"
+    },
+    {
+      "id": "D_918_1015",
+      "status": "RECEIVED",
+      "code": "00918",
+      "name": "大華優利高填息30",
+      "group": "核心地基",
+      "shares": 850,
+      "exDate": "2026-09-18",
+      "payDate": "2026-10-15",
+      "perShare": 1.75,
+      "amount": 1487,
+      "note": "2026/09/18除息 · 10/15發放"
+    }
+  ],
+  "snapshots": [
+    {
+      "date": "2026-12-12",
+      "totalCost": 4528880,
+      "totalValue": 3947036,
+      "coreVal": 1627262,
+      "accVal": 1677730,
+      "strikeVal": 642044,
+      "pnl": -588340,
+      "dailyPnl": 200150,
+      "pnlPct": -12.99,
+      "note": "元大帳面 · 每日快照"
+    },
+    {
+      "date": "2026-12-11",
+      "totalCost": 4528880,
+      "totalValue": 3746617,
+      "coreVal": 1562251,
+      "accVal": 1542322,
+      "strikeVal": 642044,
+      "pnl": -788490,
+      "dailyPnl": -238781,
+      "pnlPct": -17.41,
+      "note": "元大帳面 · 每日快照"
+    },
+    {
+      "date": "2026-11-13",
+      "totalCost": 4528880,
+      "totalValue": 3864000,
+      "coreVal": 1582000,
+      "accVal": 1595000,
+      "strikeVal": 687000,
+      "pnl": -675000,
+      "dailyPnl": 12400,
+      "pnlPct": -14.9,
+      "note": "11月第2週收盤"
+    },
+    {
+      "date": "2026-11-20",
+      "totalCost": 4528880,
+      "totalValue": 3912500,
+      "coreVal": 1598000,
+      "accVal": 1621000,
+      "strikeVal": 693500,
+      "pnl": -627000,
+      "dailyPnl": 8200,
+      "pnlPct": -13.84,
+      "note": "11月第3週收盤"
+    },
+    {
+      "date": "2026-11-27",
+      "totalCost": 4528880,
+      "totalValue": 3948000,
+      "coreVal": 1612000,
+      "accVal": 1642000,
+      "strikeVal": 694000,
+      "pnl": -591800,
+      "dailyPnl": -5400,
+      "pnlPct": -13.07,
+      "note": "11月第4週收盤"
+    },
+    {
+      "date": "2026-12-07",
+      "totalCost": 4528880,
+      "totalValue": 3990237,
+      "coreVal": 1628017,
+      "accVal": 1663929,
+      "strikeVal": 698291,
+      "pnl": -549709,
+      "dailyPnl": 13700,
+      "pnlPct": -12.14,
+      "note": "12/07 戰情基準"
+    },
+    {
+      "date": "2026-12-04",
+      "totalCost": 4516767,
+      "totalValue": 4214143,
+      "coreVal": 1623000,
+      "accVal": 1656500,
+      "strikeVal": 697000,
+      "pnl": -302624,
+      "dailyPnl": 15600,
+      "pnlPct": -6.7,
+      "note": "12月第1週收盤"
     }
   ]
 }
