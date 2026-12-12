@@ -2990,9 +2990,12 @@
                     const resolvedAvgCost = (old.avgCost !== undefined && Number(old.avgCost) > 0)
                       ? Number(old.avgCost)
                       : ((nh.avgCost !== undefined && Number(nh.avgCost) > 0) ? Number(nh.avgCost) : (Number(def.avgCost) || 0));
-                    const resolvedPrice = (nh.currentPrice !== undefined && Number(nh.currentPrice) > 0)
-                      ? Number(nh.currentPrice)
-                      : ((old.currentPrice !== undefined && Number(old.currentPrice) > 0) ? Number(old.currentPrice) : (Number(def.currentPrice) || 0));
+                    const hasLocalCustomPrice = (old.currentPrice !== undefined && Number(old.currentPrice) > 0 && def.currentPrice !== undefined && Math.abs(Number(old.currentPrice) - Number(def.currentPrice)) > 0.001);
+                    const resolvedPrice = hasLocalCustomPrice
+                      ? Number(old.currentPrice)
+                      : ((nh.currentPrice !== undefined && Number(nh.currentPrice) > 0)
+                        ? Number(nh.currentPrice)
+                        : ((old.currentPrice !== undefined && Number(old.currentPrice) > 0) ? Number(old.currentPrice) : (Number(def.currentPrice) || 0)));
                     return {
                       ...def,
                       ...old,
