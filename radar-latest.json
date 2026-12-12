@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11 20:06",
+  "updatedAt": "2026-12-12 16:17",
   "items": [
     {
       "code": "2882",
@@ -10,13 +10,13 @@
       "light": "blue",
       "lightLabel": "超跌低買",
       "action": "低檔超賣＋動能翻揚分批低接",
-      "pe": 11.22,
-      "yieldRate": 3.66,
+      "pe": 10.93,
+      "yieldRate": 3.76,
       "kVal": 19.1,
       "dVal": 26.3,
       "bias20": -7.68,
-      "volRatio": 0.83,
-      "reason": "低PE(11.2) + 低PB(1.4) + MACD柱狀向上翻揚",
+      "volRatio": 0.82,
+      "reason": "低PE(10.9) + 低PB(1.3) + MACD柱狀向上翻揚",
       "rank": 1
     },
     {
@@ -28,13 +28,13 @@
       "light": "blue",
       "lightLabel": "超跌低買",
       "action": "低檔超賣＋動能翻揚分批低接",
-      "pe": 16.55,
-      "yieldRate": 3.59,
+      "pe": 16.3,
+      "yieldRate": 3.64,
       "kVal": 19.9,
       "dVal": 23.3,
       "bias20": -5.67,
       "volRatio": 0.37,
-      "reason": "PE合理(16.6) + MACD柱狀向上翻揚 + KD≤20＋MACD翻揚",
+      "reason": "PE合理(16.3) + MACD柱狀向上翻揚 + KD≤20＋MACD翻揚",
       "rank": 2
     },
     {
@@ -46,13 +46,13 @@
       "light": "blue",
       "lightLabel": "超跌低買",
       "action": "低檔超賣＋動能翻揚分批低接",
-      "pe": 9.91,
-      "yieldRate": 7.19,
+      "pe": 9.8,
+      "yieldRate": 7.27,
       "kVal": 5.9,
       "dVal": 9.3,
       "bias20": -3.76,
-      "volRatio": 1.11,
-      "reason": "低PE(9.9) + 殖利率7.2% + MACD柱狀向上翻揚",
+      "volRatio": 1.1,
+      "reason": "低PE(9.8) + 殖利率7.3% + MACD柱狀向上翻揚",
       "rank": 3
     }
   ]
