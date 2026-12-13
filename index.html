@@ -334,17 +334,27 @@
       border-radius: 8px; padding: 8px 10px;
     }
 
-    /* v12.7 手機版 RWD 緊湊排版 */
+    /* v12.8 手機版 RWD 緊湊排版與防溢出 */
     @media (max-width: 639px) {
-      main { padding: 10px; }
-      .card, .cash-banner { padding: 10px 11px; border-radius: 12px; }
+      html, body { max-width: 100%; overflow-x: hidden; }
+      main { padding: 10px; max-width: 100%; overflow-x: hidden; }
+      .card, .cash-banner, .table-card { padding: 10px 11px; border-radius: 12px; max-width: 100%; }
+      .table-card { padding: 0; }
+      .chart-box { overflow-x: hidden; max-width: 100%; }
       .kpi-val { font-size: 15.5px; }
       .kpi-label { font-size: 11px; }
       .kpi-sub { font-size: 10px; }
       .cmd-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 8px; }
       .cash-cards { grid-template-columns: repeat(2, 1fr) !important; gap: 8px; }
       .wealth-strip-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
-      .btn-group button { padding: 6px 8px; font-size: 11px; }
+      .btn-group { width: 100%; justify-content: flex-start; }
+      .btn-group button { padding: 6px 8px; font-size: 11px; flex: 1 1 auto; }
+      .seg-control { flex-wrap: wrap; }
+      .seg-btn { padding: 4px 7px; font-size: 10.5px; }
+      .tabs { gap: 3px; padding: 3px; }
+      .tab-btn { padding: 8px 6px; font-size: 11px; flex: 0 0 auto; }
+      table { min-width: 540px; }
+      th, td { padding: 8px 6px; font-size: 12px; }
     }
     @media (min-width: 640px) {
       .wealth-strip-grid { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
@@ -1695,7 +1705,8 @@
           maxV += pad;
         }
 
-        const W = Math.max(420, pointsData.length * 88 + 80);
+        const containerW = (box && box.clientWidth) ? Math.max(280, box.clientWidth - 8) : 340;
+        const W = pointsData.length <= 5 ? containerW : Math.max(containerW, pointsData.length * 76 + 70);
         const H = 195;
         const padL = 54, padR = 26, padT = 22, padB = 32;
         const plotW = W - padL - padR;
@@ -1705,7 +1716,7 @@
         const getX = (i) => pointsData.length === 1 ? (padL + plotW / 2) : (padL + (i / (pointsData.length - 1)) * plotW);
         const getY = (v) => padT + ((maxV - v) / (maxV - minV)) * plotH;
 
-        let svg = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
+        let svg = '<svg style="width:100%;height:auto;display:block;" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">';
         svg += '<defs><linearGradient id="wkGrad" x1="0" y1="0" x2="0" y2="1">' +
                '<stop offset="0%" stop-color="rgba(56,189,248,0.35)" />' +
                '<stop offset="100%" stop-color="rgba(56,189,248,0.0)" />' +
@@ -1789,7 +1800,8 @@
         const minV = minRaw - pad * 0.2;
         const maxV = maxRaw + pad;
 
-        const W = 680;
+        const containerW = (box && box.clientWidth) ? Math.max(280, box.clientWidth - 8) : 340;
+        const W = Math.max(360, containerW);
         const H = 195;
         const padL = 52, padR = 20, padT = 22, padB = 32;
         const plotW = W - padL - padR;
@@ -1798,7 +1810,7 @@
         const getX = (i) => padL + (i / 11) * plotW;
         const getY = (v) => padT + ((maxV - v) / (maxV - minV)) * plotH;
 
-        let svg = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
+        let svg = '<svg style="width:100%;height:auto;display:block;" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">';
         const zeroY = getY(0);
         svg += '<line x1="' + padL + '" y1="' + zeroY.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + zeroY.toFixed(1) + '" stroke="#334155" stroke-dasharray="3,3" />';
         svg += '<text x="' + (padL - 8) + '" y="' + (zeroY + 4).toFixed(1) + '" fill="#64748b" font-size="10" text-anchor="end">0</text>';
