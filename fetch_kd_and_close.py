@@ -5,6 +5,7 @@
 
 import json
 import os
+import re
 from datetime import datetime, timezone, timedelta
 import urllib.request
 import pandas as pd
@@ -50,9 +51,10 @@ def fetch_json(url, timeout=20):
 def to_float(val, default=None):
     try:
         s = str(val).replace(",", "").strip()
-        if not s or s in ("-", "--", "N/A", "nan"):
+        if not s or s in ("-", "--", "N/A", "nan", "None"):
             return default
-        return float(s)
+        m = re.search(r"[-+]?\d+(?:\.\d+)?", s)
+        return float(m.group(0)) if m else default
     except Exception:
         return default
 
@@ -65,10 +67,10 @@ def load_market_fundamentals():
             code = str(r.get("Code", "")).strip().upper()
             if not code:
                 continue
-            close = to_float(r.get("ClosingPrice"))
+            close = to_float(r.get("ClosingPrice") or r.get("Close"))
             vol = to_float(r.get("TradeVolume"), 0)
             chg = to_float(r.get("Change"), 0)
-            pct = (chg / (close - chg) * 100) if (close and close > chg and (close - chg) > 0) else 0.0
+            pct = (chg / (close - chg) * 100) if (close and chg is not None and (close - chg) > 0) else 0.0
             info[code] = {
                 "code": code,
                 "name": str(r.get("Name", code)).strip(),
@@ -97,16 +99,16 @@ def load_market_fundamentals():
     try:
         rows = fetch_json("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes")
         for r in rows:
-            code = str(r.get("SecuritiesCompanyCode", "")).strip().upper()
+            code = str(r.get("SecuritiesCompanyCode") or r.get("Code") or "").strip().upper()
             if not code:
                 continue
-            close = to_float(r.get("Close"))
-            vol = to_float(r.get("TradingShares"), 0)
+            close = to_float(r.get("Close") or r.get("ClosingPrice"))
+            vol = to_float(r.get("TradingShares") or r.get("TradeVolume"), 0)
             chg = to_float(r.get("Change"), 0)
-            pct = (chg / (close - chg) * 100) if (close and close > chg and (close - chg) > 0) else 0.0
+            pct = (chg / (close - chg) * 100) if (close and chg is not None and (close - chg) > 0) else 0.0
             info[code] = {
                 "code": code,
-                "name": str(r.get("CompanyName", code)).strip(),
+                "name": str(r.get("CompanyName") or r.get("Name") or code).strip(),
                 "market": "TWO",
                 "close": close,
                 "volLots": (vol or 0) / 1000.0,
@@ -121,7 +123,7 @@ def load_market_fundamentals():
     try:
         rows = fetch_json("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis")
         for r in rows:
-            code = str(r.get("SecuritiesCompanyCode", "")).strip().upper()
+            code = str(r.get("SecuritiesCompanyCode") or r.get("Code") or "").strip().upper()
             if code in info:
                 info[code]["pe"] = to_float(r.get("PriceEarningRatio"))
                 info[code]["pb"] = to_float(r.get("PriceBookRatio"))
@@ -524,3 +526,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
