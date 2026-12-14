@@ -14,6 +14,7 @@ import yfinance as yf
 
 TZ_TW = timezone(timedelta(hours=8))
 NOW_STR = datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M")
+TODAY_STR = datetime.now(TZ_TW).strftime("%Y-%m-%d")
 
 HOLDINGS = [
     {"code": "00919", "name": "群益台灣精選高息", "group": "核心地基", "market": "TW", "avgCost": 23.64},
@@ -59,6 +60,46 @@ def to_float(val, default=None):
         return default
 
 
+def parse_tw_date(raw_val):
+    if raw_val is None:
+        return None
+    s = str(raw_val).strip()
+    if not s:
+        return None
+    m_iso = re.search(r"(20\d{2})[-/](\d{1,2})[-/](\d{1,2})", s)
+    if m_iso:
+        y, mo, d = int(m_iso.group(1)), int(m_iso.group(2)), int(m_iso.group(3))
+        return f"{y:04d}-{mo:02d}-{d:02d}"
+    digits = re.sub(r"\D", "", s)
+    if len(digits) in (6, 7):
+        roc_y = int(digits[:-4])
+        mo = int(digits[-4:-2])
+        d = int(digits[-2:])
+        ad_y = roc_y + 1911
+        if 1 <= mo <= 12 and 1 <= d <= 31:
+            return f"{ad_y:04d}-{mo:02d}-{d:02d}"
+    if len(digits) == 8:
+        ad_y = int(digits[:4])
+        mo = int(digits[4:6])
+        d = int(digits[6:8])
+        if 1 <= mo <= 12 and 1 <= d <= 31:
+            return f"{ad_y:04d}-{mo:02d}-{d:02d}"
+    return None
+
+
+def extract_row_date(row):
+    for key in ("Date", "日期", "TransDate", "TradeDate", "TradingDate"):
+        if key in row and row[key]:
+            parsed = parse_tw_date(row[key])
+            if parsed:
+                return parsed
+    for v in row.values():
+        parsed = parse_tw_date(v)
+        if parsed:
+            return parsed
+    return None
+
+
 def load_market_fundamentals():
     info = {}
     try:
@@ -71,11 +112,13 @@ def load_market_fundamentals():
             vol = to_float(r.get("TradeVolume"), 0)
             chg = to_float(r.get("Change"), 0)
             pct = (chg / (close - chg) * 100) if (close and chg is not None and (close - chg) > 0) else 0.0
+            row_date = extract_row_date(r)
             info[code] = {
                 "code": code,
                 "name": str(r.get("Name", code)).strip(),
                 "market": "TW",
                 "close": close,
+                "closeDate": row_date,
                 "volLots": (vol or 0) / 1000.0,
                 "chgPct": pct,
                 "pe": None,
@@ -106,11 +149,13 @@ def load_market_fundamentals():
             vol = to_float(r.get("TradingShares") or r.get("TradeVolume"), 0)
             chg = to_float(r.get("Change"), 0)
             pct = (chg / (close - chg) * 100) if (close and chg is not None and (close - chg) > 0) else 0.0
+            row_date = extract_row_date(r)
             info[code] = {
                 "code": code,
                 "name": str(r.get("CompanyName") or r.get("Name") or code).strip(),
                 "market": "TWO",
                 "close": close,
+                "closeDate": row_date,
                 "volLots": (vol or 0) / 1000.0,
                 "chgPct": pct,
                 "pe": None,
@@ -132,6 +177,38 @@ def load_market_fundamentals():
         print("TPEx PE error:", e)
 
     return info
+
+
+def get_df_last_date(df):
+    if df is None or len(df) == 0:
+        return None
+    try:
+        ts = pd.to_datetime(df.index[-1])
+        if getattr(ts, "tzinfo", None) is not None:
+            ts = ts.tz_convert(TZ_TW)
+        return ts.strftime("%Y-%m-%d")
+    except Exception:
+        return None
+
+
+def resolve_latest_price(official_close, official_date, yf_price, yf_date, fallback_cost=0.0):
+    has_off = official_close is not None and float(official_close) > 0
+    has_yf = yf_price is not None and float(yf_price) > 0
+
+    if has_off and has_yf:
+        if official_date and yf_date:
+            if yf_date > official_date:
+                return round(float(yf_price), 2), yf_date, "yfinance_newer_date"
+            return round(float(official_close), 2), official_date, "official_close"
+        return round(float(official_close), 2), (official_date or yf_date), "official_close"
+
+    if has_off:
+        return round(float(official_close), 2), official_date, "official_close_only"
+
+    if has_yf:
+        return round(float(yf_price), 2), yf_date, "yfinance_only"
+
+    return round(float(fallback_cost or 0), 2), None, "fallback_cost"
 
 
 def calc_indicators(df):
@@ -181,6 +258,7 @@ def calc_indicators(df):
     kd_death = (k_prev1 >= d_prev1) and (k_now < d_now)
     return {
         "price": round(cur_price, 2),
+        "lastDate": get_df_last_date(df),
         "kVal": round(k_now, 1),
         "dVal": round(d_now, 1),
         "kPrev": round(k_prev1, 1),
@@ -390,18 +468,28 @@ def main():
         pe = m_data.get("pe")
         yld = m_data.get("yieldRate")
         official_close = m_data.get("close")
+        official_date = m_data.get("closeDate")
         ind = calc_indicators(h_hist.get(code))
 
         if ind:
-            resolved_price = round(float(official_close), 2) if (official_close is not None and float(official_close) > 0) else ind["price"]
+            resolved_price, price_date, price_src = resolve_latest_price(
+                official_close=official_close,
+                official_date=official_date,
+                yf_price=ind["price"],
+                yf_date=ind.get("lastDate"),
+                fallback_cost=h.get("avgCost", 0),
+            )
             ind_for_eval = {**ind, "price": resolved_price}
             light, label, action = evaluate_holding_health(h, ind_for_eval, pe)
             trend = "up" if ind["kVal"] > ind["dVal"] else ("down" if ind["kVal"] < ind["dVal"] else "flat")
+            date_tag = f" ({price_date})" if price_date else ""
             out_holdings.append({
                 "code": code,
                 "name": h["name"],
                 "group": h["group"],
                 "currentPrice": resolved_price,
+                "priceDate": price_date,
+                "priceSource": price_src,
                 "kVal": ind["kVal"],
                 "dVal": ind["dVal"],
                 "kPrev": ind["kPrev"],
@@ -416,19 +504,28 @@ def main():
                 "pe": pe,
                 "yieldRate": yld,
                 "trend": trend,
-                "trendNote": action,
+                "trendNote": f"{action}{date_tag}",
                 "healthLight": light,
                 "healthLabel": label,
                 "healthAction": action,
                 "synced": True,
             })
         else:
-            fallback_price = round(float(official_close), 2) if (official_close is not None and float(official_close) > 0) else round(float(h.get("avgCost", 0)), 2)
+            fallback_price, price_date, price_src = resolve_latest_price(
+                official_close=official_close,
+                official_date=official_date,
+                yf_price=None,
+                yf_date=None,
+                fallback_cost=h.get("avgCost", 0),
+            )
+            date_tag = f" ({price_date})" if price_date else ""
             out_holdings.append({
                 "code": code,
                 "name": h["name"],
                 "group": h["group"],
                 "currentPrice": fallback_price,
+                "priceDate": price_date,
+                "priceSource": price_src,
                 "kVal": 50.0,
                 "dVal": 50.0,
                 "kPrev": 50.0,
@@ -443,7 +540,7 @@ def main():
                 "pe": pe,
                 "yieldRate": yld,
                 "trend": "flat",
-                "trendNote": "沿用官方收盤價（K線待補齊）",
+                "trendNote": f"沿用官方收盤價（K線待補齊）{date_tag}",
                 "healthLight": "yellow",
                 "healthLabel": "價值打底",
                 "healthAction": "沿用官方收盤價",
@@ -451,7 +548,7 @@ def main():
             })
 
     with open("portfolio-latest.json", "w", encoding="utf-8") as f:
-        json.dump({"updatedAt": NOW_STR, "holdings": out_holdings}, f, ensure_ascii=False, indent=2)
+        json.dump({"updatedAt": NOW_STR, "marketDate": TODAY_STR, "holdings": out_holdings}, f, ensure_ascii=False, indent=2)
     print(f"已寫入 portfolio-latest.json（{len(out_holdings)} 檔）")
 
     watchlist = load_watchlist("watchlist.txt")
@@ -493,8 +590,13 @@ def main():
         if not ind:
             continue
         score, light, label, act, reason = score_radar_candidate(it, ind)
-        official_close = it.get("close")
-        resolved_price = round(float(official_close), 2) if (official_close is not None and float(official_close) > 0) else ind["price"]
+        resolved_price, _, _ = resolve_latest_price(
+            official_close=it.get("close"),
+            official_date=it.get("closeDate"),
+            yf_price=ind["price"],
+            yf_date=ind.get("lastDate"),
+            fallback_cost=ind["price"],
+        )
         scored_list.append({
             "code": code,
             "name": it.get("name", code),
@@ -526,4 +628,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
