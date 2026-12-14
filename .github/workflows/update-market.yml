@@ -2,9 +2,8 @@ name: Update TW Stock Troops KD & Close
 
 on:
   schedule:
-    # 台灣時間每天 14:30（UTC 06:30）自動跑一次，抓收盤價與算 9,3,3 KD
-    - cron: '30 6 * * *'
-  workflow_dispatch: {}
+    - cron: "30 6 * * 1-5"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -13,16 +12,16 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repo
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install yfinance pandas numpy
+        run: pip install pandas numpy yfinance
 
       - name: Run market updater
         run: python fetch_kd_and_close.py
