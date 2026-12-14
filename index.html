@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="三大部隊戰情室" />
-  <title>台股三大部隊・個人資產戰情室 v12.9</title>
+  <title>台股三大部隊・個人資產戰情室 v12.10</title>
   <style>
     :root {
       --bg-body: #020617;
@@ -367,7 +367,7 @@
     <div class="container">
       <div class="header-top">
         <div class="title-wrap">
-          <h1><span class="dot-red"></span>台股三大部隊戰情室 v12.9</h1>
+          <h1><span class="dot-red"></span>台股三大部隊戰情室 v12.10</h1>
           <p>五燈號持股體檢 · Top 10 機會雷達 · 資金水位與週走勢</p>
         </div>
         <div class="btn-group">
@@ -709,7 +709,7 @@
           <div>
             <h2>📢 已公告預計可領股息（除息 / 發放行事曆）</h2>
             <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">
-              已預載 2026/12 公告之 00919、00981A、00918 預計可領股息（跨年 2027/01 發放）；入帳當天點「確認已入帳」即轉入已領股息
+              自動整合最新除權息公告與已登錄配息排程，清楚標示「除息日」與「預計發放日」；入帳當天點「確認已入帳」即轉入已領股息
             </p>
           </div>
           <button type="button" class="btn-amber" id="btn-add-upcoming-div">+ 手動加公告</button>
@@ -870,7 +870,7 @@
   <!-- 🔄 自動更新與跨裝置同步設定彈窗 -->
   <div id="autosync-modal" class="modal-backdrop">
     <div class="modal-box">
-      <h3>🔄 自動更新與跨裝置同步設定 (v12.9)</h3>
+      <h3>🔄 自動更新與跨裝置同步設定 (v12.10)</h3>
       <p style="font-size:12px; color:#94a3b8; margin-bottom:12px; line-height:1.55;">
         開啟戰情室時會自動嘗試抓取最新收盤價與你設定的自動更新 JSON 來源（GitHub Actions 產出的最新收盤、五燈號體檢與 Top 10 雷達 JSON）。
       </p>
@@ -1264,7 +1264,7 @@
       let trades = [];
       let dividends = [];
       let capital = JSON.parse(JSON.stringify(DEFAULT_CAPITAL));
-      const KEY_MANUAL_TS = 'tw_troops_v12_9_manual_updated_at';
+      const KEY_MANUAL_TS = 'tw_troops_v12_10_manual_updated_at';
       let manualUpdatedAt = '';
       try { manualUpdatedAt = localStorage.getItem(KEY_MANUAL_TS) || ''; } catch (e) {}
 
@@ -1316,6 +1316,63 @@
       const DEFAULT_RADAR_URL = 'https://raw.githubusercontent.com/leo760127/tw-troops-auto/main/radar-latest.json';
       let radarData = { updatedAt: '', items: [] };
       let radarFilter = 'ALL';
+      const KEY_AUTO_DIV = 'tw_troops_v12_10_auto_div';
+      let autoDividendsList = [];
+      try {
+        const savedAutoDiv = JSON.parse(localStorage.getItem(KEY_AUTO_DIV));
+        if (Array.isArray(savedAutoDiv)) autoDividendsList = savedAutoDiv;
+      } catch (e) {}
+
+      function mergeAutoDividendsIntoCalendar(annList) {
+        if (!Array.isArray(annList) || !annList.length) return;
+        autoDividendsList = annList;
+        try { localStorage.setItem(KEY_AUTO_DIV, JSON.stringify(autoDividendsList)); } catch (e) {}
+
+        const holdingsByCode = {};
+        holdings.forEach(h => { holdingsByCode[String(h.code || '').trim().toUpperCase()] = h; });
+
+        annList.forEach(ann => {
+          const code = String(ann.code || '').trim().toUpperCase();
+          if (!code) return;
+          const hMatch = holdingsByCode[code];
+          const shares = Number(ann.shares) > 0 ? Number(ann.shares) : (hMatch ? Number(hMatch.shares) || 0 : 0);
+          const perShare = Number(ann.perShare) || 0;
+          const stockPerShare = Number(ann.stockPerShare) || 0;
+          const grossAmt = (shares > 0 && perShare > 0) ? Math.round(shares * perShare) : 0;
+          const netAmt = grossAmt > 0 ? Math.max(0, grossAmt - 10) : 0;
+          const exDate = ann.exDate || '';
+          const payDate = ann.payDate || '';
+          const group = (hMatch && hMatch.group) || ann.group || '核心地基';
+          const name = (hMatch && hMatch.name) || ann.name || code;
+
+          // 避免與既有的「已入帳」或「同除息日/同標的」公告重複
+          const alreadyExists = dividends.some(d =>
+            String(d.code || '').trim().toUpperCase() === code &&
+            ((exDate && d.exDate === exDate) || (payDate && d.payDate === payDate && Math.abs((Number(d.perShare) || 0) - perShare) < 0.001))
+          );
+          if (alreadyExists) return;
+
+          const stockNote = stockPerShare > 0 ? (' · 配股 ' + stockPerShare + ' 股/股') : '';
+          const estNote = ann.estimatedPayDate ? '（發放日依除息日推估，請以公告為準）' : '（已扣匯費$10）';
+          const autoId = 'AUTO_DIV_' + code + '_' + (exDate || payDate || Date.now());
+
+          dividends.unshift({
+            id: autoId,
+            status: 'UPCOMING',
+            isAutoAnnouncement: true,
+            code: code,
+            name: name,
+            group: group,
+            shares: shares,
+            exDate: exDate,
+            payDate: payDate,
+            perShare: perShare,
+            stockPerShare: stockPerShare,
+            amount: netAmt,
+            note: '🤖 自動公告' + (exDate ? (' 除息 ' + exDate) : '') + (payDate ? (' · 預計發放 ' + payDate) : '') + stockNote + estNote
+          });
+        });
+      }
 
       try {
         const savedRadar = JSON.parse(localStorage.getItem(KEY_RADAR));
@@ -1970,13 +2027,15 @@
         } else {
           upBody.innerHTML = upcomingList.map(d => {
             const bClass = d.group === '核心地基' ? 'badge-core' : (d.group === '加速器' ? 'badge-acc' : 'badge-strike');
+            const srcBadge = d.isAutoAnnouncement ? '<div style="margin-top:3px;"><span class="badge badge-core" style="font-size:9.5px;padding:1px 5px;">🤖 自動公告</span></div>' : '';
+            const stockTag = (Number(d.stockPerShare) > 0) ? ('<div style="font-size:10.5px;color:#38bdf8;margin-top:2px;">配股 ' + Number(d.stockPerShare).toFixed(3) + '</div>') : '';
             return '<tr>' +
-              '<td><span class="badge badge-upcoming">待發放</span></td>' +
+              '<td><span class="badge badge-upcoming">待發放</span>' + srcBadge + '</td>' +
               '<td><div style="font-weight:700;">' + d.name + '</div><div style="margin-top:2px;"><span style="color:#94a3b8;font-size:11px;margin-right:5px;">' + d.code + '</span><span class="badge ' + bClass + '" style="font-size:10px;padding:1px 5px;">' + d.group + '</span></div></td>' +
               '<td class="center" style="color:#cbd5e1;">' + (d.exDate || '--') + '</td>' +
               '<td class="center" style="font-weight:700;color:#fbbf24;">' + (d.payDate || '--') + '</td>' +
               '<td class="num">' + Number(d.shares).toLocaleString('en-US') + '</td>' +
-              '<td class="num">' + (d.perShare ? Number(d.perShare).toFixed(3) : '--') + '</td>' +
+              '<td class="num">' + (d.perShare ? Number(d.perShare).toFixed(3) : '--') + stockTag + '</td>' +
               '<td class="num" style="font-weight:700;color:#fbbf24;">' + fmtMoney(d.amount) + '</td>' +
               '<td class="center"><div style="display:flex;gap:5px;justify-content:center;">' +
                 '<button type="button" class="btn-teal btn-confirm-div" data-id="' + d.id + '" style="padding:4px 7px;font-size:11px;">確認已入帳</button>' +
@@ -3215,6 +3274,9 @@
                     });
                   }
                 }
+                if (Array.isArray(payload.autoDividends) && payload.autoDividends.length) {
+                  mergeAutoDividendsIntoCalendar(payload.autoDividends);
+                }
                 const cloudManualTs = String(payload.manualUpdatedAt || '');
                 const cloudHasNewerManual = Boolean(cloudManualTs && (!manualUpdatedAt || cloudManualTs > manualUpdatedAt));
                 const syncedManualParts = [];
@@ -3264,7 +3326,7 @@
       }
 
 
-      const KEY_GH_TOKEN = 'tw_troops_v12_9_gh_token';
+      const KEY_GH_TOKEN = 'tw_troops_v12_10_gh_token';
       let ghPushToken = '';
       try { ghPushToken = localStorage.getItem(KEY_GH_TOKEN) || ''; } catch (e) {}
 

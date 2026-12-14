@@ -467,6 +467,140 @@ def download_history_batch(code_market_list):
     return result
 
 
+def parse_roc_or_iso_date(raw_val):
+    if raw_val is None:
+        return None
+    s = str(raw_val).strip()
+    if not s:
+        return None
+    m_iso = re.search(r"(20\d{2})[-/](\d{1,2})[-/](\d{1,2})", s)
+    if m_iso:
+        y, mo, d = int(m_iso.group(1)), int(m_iso.group(2)), int(m_iso.group(3))
+        return f"{y:04d}-{mo:02d}-{d:02d}"
+    m_roc = re.search(r"(\d{2,3})[/.-](\d{1,2})[/.-](\d{1,2})", s)
+    if m_roc:
+        y = int(m_roc.group(1)) + 1911
+        mo, d = int(m_roc.group(2)), int(m_roc.group(3))
+        if 1 <= mo <= 12 and 1 <= d <= 31:
+            return f"{y:04d}-{mo:02d}-{d:02d}"
+    digits = re.sub(r"\D", "", s)
+    if len(digits) in (6, 7):
+        y = int(digits[:-4]) + 1911
+        mo, d = int(digits[-4:-2]), int(digits[-2:])
+        if 1 <= mo <= 12 and 1 <= d <= 31:
+            return f"{y:04d}-{mo:02d}-{d:02d}"
+    if len(digits) == 8:
+        y, mo, d = int(digits[:4]), int(digits[4:6]), int(digits[6:8])
+        if 1 <= mo <= 12 and 1 <= d <= 31:
+            return f"{y:04d}-{mo:02d}-{d:02d}"
+    return None
+
+
+def fetch_dividend_announcements(holdings_list):
+    """
+    查詢上市/上櫃除權息預告與近期股利資訊，篩選與現有持股相關且尚未過期或近期除息/發放的公告。
+    """
+    target_codes = {str(h["code"]).strip().upper(): h for h in holdings_list}
+    announcements = []
+
+    endpoints = [
+        ("TWSE", "https://openapi.twse.com.tw/v1/exchangeReport/TWT48U_ALL"),
+        ("TPEx", "https://www.tpex.org.tw/openapi/v1/tpex_ex_dividend_rights"),
+        ("TPEx_ALT", "https://www.tpex.org.tw/openapi/v1/mops_ex_dividend_rights"),
+    ]
+
+    for src_name, url in endpoints:
+        try:
+            rows = fetch_json(url)
+            if not isinstance(rows, list):
+                continue
+            for r in rows:
+                code = str(
+                    r.get("Code")
+                    or r.get("SecuritiesCompanyCode")
+                    or r.get("CompanyCode")
+                    or ""
+                ).strip().upper()
+                if code not in target_codes:
+                    continue
+
+                ex_raw = (
+                    r.get("Date")
+                    or r.get("ExDividendDate")
+                    or r.get("ExRightsDate")
+                    or r.get("除權息日期")
+                    or r.get("除息日")
+                    or r.get("除權日")
+                )
+                pay_raw = (
+                    r.get("PaymentDate")
+                    or r.get("DividendPaymentDate")
+                    or r.get("CashDividendPaymentDate")
+                    or r.get("發放日")
+                    or r.get("股利發放日")
+                    or r.get("現金股利發放日")
+                )
+                cash_div = to_float(
+                    r.get("CashDividend")
+                    or r.get("CashEarningsDistribution")
+                    or r.get("現金股利")
+                    or r.get("每股現金股利")
+                )
+                stock_div = to_float(
+                    r.get("StockDividend")
+                    or r.get("BonusShares")
+                    or r.get("無償配股率")
+                    or r.get("每股無償配股")
+                )
+                event_type = str(
+                    r.get("EventType") or r.get("除權息") or ("除息" if (cash_div or 0) > 0 else "除權息")
+                ).strip()
+
+                ex_date = parse_roc_or_iso_date(ex_raw)
+                pay_date = parse_roc_or_iso_date(pay_raw)
+
+                # 若無明確發放日，台股多數於除息日後約 18~28 個日曆日發放，可標示為預估發放日
+                estimated_pay = False
+                if not pay_date and ex_date and (cash_div or 0) > 0:
+                    try:
+                        ex_dt = datetime.strptime(ex_date, "%Y-%m-%d")
+                        pay_date = (ex_dt + timedelta(days=25)).strftime("%Y-%m-%d")
+                        estimated_pay = True
+                    except Exception:
+                        pass
+
+                # 僅保留近期（含前 30 天至今與未來）的除息或發放公告
+                ref_date = pay_date or ex_date
+                if ref_date and ref_date < (datetime.strptime(TODAY_STR, "%Y-%m-%d") - timedelta(days=30)).strftime("%Y-%m-%d"):
+                    continue
+
+                h_info = target_codes[code]
+                announcements.append({
+                    "id": f"AUTO_{code}_{ex_date or 'NA'}_{pay_date or 'NA'}",
+                    "code": code,
+                    "name": h_info["name"],
+                    "group": h_info["group"],
+                    "eventType": event_type,
+                    "exDate": ex_date,
+                    "payDate": pay_date,
+                    "estimatedPayDate": estimated_pay,
+                    "perShare": round(float(cash_div), 4) if cash_div is not None else 0.0,
+                    "stockPerShare": round(float(stock_div), 4) if stock_div is not None else 0.0,
+                    "source": src_name,
+                    "updatedAt": NOW_STR,
+                })
+        except Exception as e:
+            print(f"Dividend announcement fetch warning ({src_name}):", e)
+
+    # 去重（依 code + exDate + payDate + perShare）
+    dedup = {}
+    for item in announcements:
+        key = (item["code"], item.get("exDate"), item.get("payDate"), item.get("perShare"), item.get("stockPerShare"))
+        if key not in dedup:
+            dedup[key] = item
+    return sorted(dedup.values(), key=lambda x: (x.get("exDate") or "9999-99-99", x.get("payDate") or "9999-99-99", x["code"]))
+
+
 def main():
     print(f"[{NOW_STR}] 開始執行台股三大部隊 v12.3 自動更新...")
     preserved_state = load_existing_portfolio_state("portfolio-latest.json")
@@ -562,10 +696,14 @@ def main():
                 "synced": False,
             })
 
+    auto_dividends = fetch_dividend_announcements(HOLDINGS)
+    print(f"已查詢持股除權息公告：{len(auto_dividends)} 筆")
+
     portfolio_payload = {
         "updatedAt": NOW_STR,
         "marketDate": TODAY_STR,
         **preserved_state,
+        "autoDividends": auto_dividends,
         "holdings": out_holdings,
     }
     with open("portfolio-latest.json", "w", encoding="utf-8") as f:
