@@ -3002,12 +3002,9 @@
                     const resolvedAvgCost = (old.avgCost !== undefined && Number(old.avgCost) > 0)
                       ? Number(old.avgCost)
                       : ((nh.avgCost !== undefined && Number(nh.avgCost) > 0) ? Number(nh.avgCost) : (Number(def.avgCost) || 0));
-                    const hasLocalCustomPrice = (old.currentPrice !== undefined && Number(old.currentPrice) > 0 && def.currentPrice !== undefined && Math.abs(Number(old.currentPrice) - Number(def.currentPrice)) > 0.001);
-                    const resolvedPrice = hasLocalCustomPrice
-                      ? Number(old.currentPrice)
-                      : ((nh.currentPrice !== undefined && Number(nh.currentPrice) > 0)
-                        ? Number(nh.currentPrice)
-                        : ((old.currentPrice !== undefined && Number(old.currentPrice) > 0) ? Number(old.currentPrice) : (Number(def.currentPrice) || 0)));
+                    const resolvedPrice = (nh.currentPrice !== undefined && Number(nh.currentPrice) > 0)
+                      ? Number(nh.currentPrice)
+                      : ((old.currentPrice !== undefined && Number(old.currentPrice) > 0) ? Number(old.currentPrice) : (Number(def.currentPrice) || 0));
                     return {
                       ...def,
                       ...old,
@@ -3088,13 +3085,15 @@
 
           const updatedPayload = {
             ...existingObj,
-            updatedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
+            updatedAt: new Date(Date.now() + 8 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 16),
             capital: capital,
             dividends: dividends,
             snapshots: snapshots,
             holdings: (existingObj.holdings && existingObj.holdings.length ? existingObj.holdings : holdings).map(h => {
               const localH = holdings.find(x => x.code === h.code);
-              return localH ? { ...h, currentPrice: localH.currentPrice, shares: localH.shares, avgCost: localH.avgCost } : h;
+              if (!localH) return h;
+              const cloudPrice = (h.currentPrice !== undefined && Number(h.currentPrice) > 0) ? Number(h.currentPrice) : Number(localH.currentPrice);
+              return { ...h, currentPrice: cloudPrice, shares: localH.shares, avgCost: localH.avgCost };
             })
           };
 
