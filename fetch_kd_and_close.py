@@ -1,8 +1,4 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
-台股三大部隊戰情室 v12.3 自動更新腳本
-功能：
 1. 更新現有持股收盤價、9,3,3 KD、MACD、20MA乖離率、量比、PE/殖利率與「五燈號體檢」 -> portfolio-latest.json
 2. 排除現有持股，合併「手動觀察 (watchlist.txt)」＋「全市場基本面海選」-> 評分排行 Top 20 -> radar-latest.json
 """
@@ -278,7 +274,6 @@ def score_radar_candidate(item, ind):
     macd_up = bool(ind.get("macdTurningUp", False))
     macd_hist = ind.get("macdHist", 0.0) or 0.0
 
-    # 拉高 KD 黃金交叉 與 MACD 柱狀圖翻揚權重，降低純靠 K<=20 未轉強的給分
     if kd_golden and macd_up and k <= 65:
         score += 36
         reasons.append("金叉＋MACD翻揚雙確認")
@@ -392,15 +387,18 @@ def main():
         m_data = market_info.get(code, {})
         ind = calc_indicators(h_hist.get(code))
         if ind:
+            official_close = m_data.get("close")
+            resolved_price = round(float(official_close), 2) if (official_close is not None and float(official_close) > 0) else ind["price"]
+            ind_for_eval = {**ind, "price": resolved_price}
             pe = m_data.get("pe")
             yld = m_data.get("yieldRate")
-            light, label, action = evaluate_holding_health(h, ind, pe)
+            light, label, action = evaluate_holding_health(h, ind_for_eval, pe)
             trend = "up" if ind["kVal"] > ind["dVal"] else ("down" if ind["kVal"] < ind["dVal"] else "flat")
             out_holdings.append({
                 "code": code,
                 "name": h["name"],
                 "group": h["group"],
-                "currentPrice": ind["price"],
+                "currentPrice": resolved_price,
                 "kVal": ind["kVal"],
                 "dVal": ind["dVal"],
                 "kPrev": ind["kPrev"],
@@ -465,11 +463,13 @@ def main():
         if not ind:
             continue
         score, light, label, act, reason = score_radar_candidate(it, ind)
+        official_close = it.get("close")
+        resolved_price = round(float(official_close), 2) if (official_close is not None and float(official_close) > 0) else ind["price"]
         scored_list.append({
             "code": code,
             "name": it.get("name", code),
             "source": it["source"],
-            "price": ind["price"],
+            "price": resolved_price,
             "score": score,
             "light": light,
             "lightLabel": label,
