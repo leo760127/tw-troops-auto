@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14 21:22",
+  "updatedAt": "2026-12-14 21:31",
   "holdings": [
     {
       "code": "00919",
@@ -431,7 +431,7 @@
       "name": "強茂",
       "group": "突擊個股",
       "currentPrice": 85.1,
-      "kVal": 14.7,
+      "kVal": 14.6,
       "dVal": 28.2,
       "kPrev": 20.4,
       "dPrev": 35.0,
@@ -481,25 +481,25 @@
       "name": "九豪",
       "group": "突擊個股",
       "currentPrice": 33.25,
-      "kVal": 17.3,
-      "dVal": 32.7,
-      "kPrev": 25.4,
-      "dPrev": 40.4,
+      "kVal": 50.0,
+      "dVal": 50.0,
+      "kPrev": 50.0,
+      "dPrev": 50.0,
       "kdGoldenCross": false,
       "kdDeathCross": false,
-      "macdHist": 0.17,
-      "macdPrev": 0.363,
+      "macdHist": 0.0,
+      "macdPrev": 0.0,
       "macdTurningUp": false,
-      "bias20": -9.85,
-      "volRatio": 0.84,
+      "bias20": 0.0,
+      "volRatio": 1.0,
       "pe": null,
       "yieldRate": 0.0,
-      "trend": "down",
-      "trendNote": "先觀望不接刀",
-      "healthLight": "gray",
-      "healthLabel": "弱勢整理",
-      "healthAction": "先觀望不接刀",
-      "synced": true
+      "trend": "flat",
+      "trendNote": "沿用官方收盤價（K線待補齊）",
+      "healthLight": "yellow",
+      "healthLabel": "價值打底",
+      "healthAction": "沿用官方收盤價",
+      "synced": false
     }
   ]
 }
