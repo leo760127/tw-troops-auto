@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14 20:33",
+  "updatedAt": "2026-12-14 20:36",
   "holdings": [
     {
       "code": "00919",
@@ -544,9 +544,9 @@
   ],
   "capital": {
     "initialCost2026": 3905000,
-    "cashAvailable": 23747,
-    "pendingSettle": -18204,
-    "settleNote": "汐止-CMA 可用 $23,747 · 12/08(-$6,090) 12/09(-$12,114)"
+    "cashAvailable": 32992,
+    "pendingSettle": 0,
+    "settleNote": ""
   },
   "dividends": [
     {
