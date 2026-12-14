@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14 11:41",
+  "updatedAt": "2026-12-14 19:41",
   "holdings": [
     {
       "code": "00919",
@@ -1035,13 +1035,13 @@
     {
       "date": "2026-12-14",
       "totalCost": 4528880,
-      "totalValue": 3746617,
-      "coreVal": 1562251,
-      "accVal": 1542322,
-      "strikeVal": 642044,
-      "pnl": -788490,
-      "dailyPnl": 0,
-      "pnlPct": -17.41,
+      "totalValue": 3747755,
+      "coreVal": 1568791,
+      "accVal": 1558807,
+      "strikeVal": 620157,
+      "pnl": -787309,
+      "dailyPnl": 1181,
+      "pnlPct": -17.38,
       "note": "元大帳面 · 每日快照"
     },
     {
