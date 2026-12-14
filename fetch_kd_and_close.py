@@ -385,13 +385,14 @@ def main():
     for h in HOLDINGS:
         code = h["code"]
         m_data = market_info.get(code, {})
+        pe = m_data.get("pe")
+        yld = m_data.get("yieldRate")
+        official_close = m_data.get("close")
         ind = calc_indicators(h_hist.get(code))
+
         if ind:
-            official_close = m_data.get("close")
             resolved_price = round(float(official_close), 2) if (official_close is not None and float(official_close) > 0) else ind["price"]
             ind_for_eval = {**ind, "price": resolved_price}
-            pe = m_data.get("pe")
-            yld = m_data.get("yieldRate")
             light, label, action = evaluate_holding_health(h, ind_for_eval, pe)
             trend = "up" if ind["kVal"] > ind["dVal"] else ("down" if ind["kVal"] < ind["dVal"] else "flat")
             out_holdings.append({
@@ -418,6 +419,33 @@ def main():
                 "healthLabel": label,
                 "healthAction": action,
                 "synced": True,
+            })
+        else:
+            fallback_price = round(float(official_close), 2) if (official_close is not None and float(official_close) > 0) else round(float(h.get("avgCost", 0)), 2)
+            out_holdings.append({
+                "code": code,
+                "name": h["name"],
+                "group": h["group"],
+                "currentPrice": fallback_price,
+                "kVal": 50.0,
+                "dVal": 50.0,
+                "kPrev": 50.0,
+                "dPrev": 50.0,
+                "kdGoldenCross": False,
+                "kdDeathCross": False,
+                "macdHist": 0.0,
+                "macdPrev": 0.0,
+                "macdTurningUp": False,
+                "bias20": 0.0,
+                "volRatio": 1.0,
+                "pe": pe,
+                "yieldRate": yld,
+                "trend": "flat",
+                "trendNote": "沿用官方收盤價（K線待補齊）",
+                "healthLight": "yellow",
+                "healthLabel": "價值打底",
+                "healthAction": "沿用官方收盤價",
+                "synced": False,
             })
 
     with open("portfolio-latest.json", "w", encoding="utf-8") as f:
