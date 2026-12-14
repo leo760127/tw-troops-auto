@@ -3051,11 +3051,24 @@
                 }
                 const cloudManualTs = String(payload.manualUpdatedAt || '');
                 const cloudHasNewerManual = Boolean(cloudManualTs && (!manualUpdatedAt || cloudManualTs > manualUpdatedAt));
+                const syncedManualParts = [];
                 if (cloudHasNewerManual) {
-                  if (Array.isArray(payload.dividends) && payload.dividends.length) dividends = payload.dividends;
-                  if (Array.isArray(payload.snapshots) && payload.snapshots.length) snapshots = payload.snapshots;
-                  if (Array.isArray(payload.trades) && payload.trades.length) trades = payload.trades;
-                  if (payload.capital && typeof payload.capital === 'object') capital = { ...capital, ...payload.capital };
+                  if (Object.prototype.hasOwnProperty.call(payload, 'dividends') && Array.isArray(payload.dividends)) {
+                    dividends = payload.dividends;
+                    syncedManualParts.push('股息');
+                  }
+                  if (Object.prototype.hasOwnProperty.call(payload, 'snapshots') && Array.isArray(payload.snapshots)) {
+                    snapshots = payload.snapshots;
+                    syncedManualParts.push('損益快照');
+                  }
+                  if (Object.prototype.hasOwnProperty.call(payload, 'trades') && Array.isArray(payload.trades)) {
+                    trades = payload.trades;
+                    syncedManualParts.push('買賣交割');
+                  }
+                  if (payload.capital && typeof payload.capital === 'object') {
+                    capital = { ...capital, ...payload.capital };
+                    syncedManualParts.push('現金水位');
+                  }
                   touchManualUpdatedAt(cloudManualTs);
                 } else {
                   if (!manualUpdatedAt) {
@@ -3068,7 +3081,8 @@
                 saveData(false);
                 renderAll();
                 updatedFromFeed = true;
-                showStatus('✅ 已從 GitHub 自動更新來源同步最新收盤價、五燈號與 9,3,3 KD' + (payload.updatedAt ? ('（資料時間：' + payload.updatedAt + '）') : ''), false);
+                const manualSyncNote = syncedManualParts.length ? ('｜已同步較新手動資料：' + syncedManualParts.join('、')) : '';
+                showStatus('✅ 已從 GitHub 自動更新來源同步最新收盤價、五燈號與 9,3,3 KD' + (payload.updatedAt ? ('（資料時間：' + payload.updatedAt + '）') : '') + manualSyncNote, false);
               }
             }
           } catch (err) {

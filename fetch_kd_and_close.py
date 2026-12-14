@@ -1,6 +1,6 @@
 """
 1. 更新現有持股收盤價、9,3,3 KD、MACD、20MA乖離率、量比、PE/殖利率與「五燈號體檢」 -> portfolio-latest.json
-2. 排除現有持股，合併「手動觀察 (watchlist.txt)」＋「全市場基本面海選」-> 評分排行 Top 20 -> radar-latest.json
+2. 排除現有持股，合併「手動觀察 (watchlist.txt)」＋「全市場基本面海選」-> 評分排行 Top 10 -> radar-latest.json
 """
 
 import json
@@ -41,6 +41,7 @@ HOLDINGS = [
 
 HIGH_DIV_ETFS = {"00919", "00878", "00918", "0056", "00940", "00713", "00929"}
 MARKET_ETFS = {"0050", "009816", "006208"}
+PRESERVED_MANUAL_KEYS = ("manualUpdatedAt", "capital", "dividends", "snapshots", "trades")
 
 
 def fetch_json(url, timeout=20):
@@ -98,6 +99,19 @@ def extract_row_date(row):
         if parsed:
             return parsed
     return None
+
+
+def load_existing_portfolio_state(filepath="portfolio-latest.json"):
+    if not os.path.exists(filepath):
+        return {}
+    try:
+        with open(filepath, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            return {k: data[k] for k in PRESERVED_MANUAL_KEYS if k in data}
+    except Exception as e:
+        print("Load existing portfolio-latest.json warning:", e)
+    return {}
 
 
 def load_market_fundamentals():
@@ -455,6 +469,7 @@ def download_history_batch(code_market_list):
 
 def main():
     print(f"[{NOW_STR}] 開始執行台股三大部隊 v12.3 自動更新...")
+    preserved_state = load_existing_portfolio_state("portfolio-latest.json")
     market_info = load_market_fundamentals()
     print(f"已載入全市場總表：{len(market_info)} 檔")
 
@@ -547,9 +562,15 @@ def main():
                 "synced": False,
             })
 
+    portfolio_payload = {
+        "updatedAt": NOW_STR,
+        "marketDate": TODAY_STR,
+        **preserved_state,
+        "holdings": out_holdings,
+    }
     with open("portfolio-latest.json", "w", encoding="utf-8") as f:
-        json.dump({"updatedAt": NOW_STR, "marketDate": TODAY_STR, "holdings": out_holdings}, f, ensure_ascii=False, indent=2)
-    print(f"已寫入 portfolio-latest.json（{len(out_holdings)} 檔）")
+        json.dump(portfolio_payload, f, ensure_ascii=False, indent=2)
+    print(f"已寫入 portfolio-latest.json（{len(out_holdings)} 檔，保留手動欄位：{list(preserved_state.keys())}）")
 
     watchlist = load_watchlist("watchlist.txt")
 
