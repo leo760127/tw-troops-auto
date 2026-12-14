@@ -1243,6 +1243,18 @@
       let trades = [];
       let dividends = [];
       let capital = JSON.parse(JSON.stringify(DEFAULT_CAPITAL));
+      const KEY_MANUAL_TS = 'tw_troops_v12_8_manual_updated_at';
+      let manualUpdatedAt = '';
+      try { manualUpdatedAt = localStorage.getItem(KEY_MANUAL_TS) || ''; } catch (e) {}
+
+      function touchManualUpdatedAt(tsStr) {
+        const nextTs = tsStr || new Date().toISOString();
+        if (!manualUpdatedAt || nextTs >= manualUpdatedAt) {
+          manualUpdatedAt = nextTs;
+          try { localStorage.setItem(KEY_MANUAL_TS, manualUpdatedAt); } catch (e) {}
+        }
+        return manualUpdatedAt;
+      }
 
       let currentFilter = '全部';
       let calYear = 2026;
@@ -1527,13 +1539,19 @@
         } catch (e) { capital = JSON.parse(JSON.stringify(DEFAULT_CAPITAL)); }
       }
 
-      function saveData() {
+      function saveData(markManual) {
+        if (markManual) {
+          touchManualUpdatedAt(new Date().toISOString());
+        }
         try {
           localStorage.setItem(KEY_H, JSON.stringify(holdings));
           localStorage.setItem(KEY_S, JSON.stringify(snapshots));
           localStorage.setItem(KEY_T, JSON.stringify(trades));
           localStorage.setItem(KEY_D, JSON.stringify(dividends));
           localStorage.setItem(KEY_C, JSON.stringify(capital));
+          if (manualUpdatedAt) {
+            localStorage.setItem(KEY_MANUAL_TS, manualUpdatedAt);
+          }
         } catch (e) {}
       }
 
@@ -1971,7 +1989,7 @@
               if (!curNote.includes('扣匯費')) {
                 dividends[idx].note = curNote ? (curNote + '（已扣匯費$10）') : '已扣匯費$10';
               }
-              saveData();
+              saveData(true);
               renderAll();
               showStatus('✅ 已將 ' + dividends[idx].name + ' 股息（已扣匯費$10，實領 ' + fmtMoney(netAmt) + '）轉入「已領現金股息」帳本！', false);
             }
@@ -1982,7 +2000,7 @@
           btn.addEventListener('click', function() {
             const id = this.getAttribute('data-id');
             dividends = dividends.filter(x => x.id !== id);
-            saveData();
+            saveData(true);
             renderAll();
             showStatus('🗑️ 已移除該筆股息紀錄', false);
           });
@@ -2281,7 +2299,7 @@
               if (idx !== -1) {
                 holdings[idx].currentPrice = v;
                 holdings[idx].synced = true;
-                saveData();
+                saveData(true);
                 renderAll();
               }
             }
@@ -2368,7 +2386,7 @@
         capital.cashAvailable = Math.round(Number(document.getElementById('c-cash').value) || 0);
         capital.pendingSettle = Math.round(Number(document.getElementById('c-settle').value) || 0);
         capital.settleNote = document.getElementById('c-settle-note').value.trim();
-        saveData();
+        saveData(true);
         renderAll();
         document.getElementById('cap-modal').classList.remove('open');
         showStatus('✅ 已更新今年本金與可動用現金水位', false);
@@ -2574,7 +2592,7 @@
         selectedDate = todayISO;
         const p = todayISO.split('-');
         calYear = Number(p[0]); calMonth = Number(p[1]) - 1;
-        saveData(); renderAll();
+        saveData(true); renderAll();
         showStatus('💾 已寫入 ' + todayISO + ' 損益與三大部隊現值紀錄', false);
         pushStateToGitHub('chore: sync daily pnl snapshot ' + todayISO);
       }
@@ -2804,7 +2822,7 @@
           amount: netAmt,
           note: finalNote
         });
-        saveData(); renderAll(); closeDivModal();
+        saveData(true); renderAll(); closeDivModal();
         showStatus('✅ 已儲存股息紀錄', false);
       });
 
@@ -2861,7 +2879,7 @@
           if (remain === 0) holdings.splice(idx, 1);
           else { item.shares = remain; item.currentPrice = price; item.synced = true; }
         }
-        saveData(); renderAll(); closeTradeModal();
+        saveData(true); renderAll(); closeTradeModal();
         showStatus('✅ 已更新庫存與交易明細', false);
       });
 
@@ -2892,7 +2910,7 @@
       document.getElementById('btn-del-day').addEventListener('click', function() {
         const dt = document.getElementById('d-date').value;
         snapshots = snapshots.filter(s => s.date !== dt);
-        saveData(); renderAll(); closeDayModal();
+        saveData(true); renderAll(); closeDayModal();
       });
 
       document.getElementById('day-form').addEventListener('submit', function(e) {
@@ -2915,18 +2933,18 @@
         selectedDate = dt;
         const p = dt.split('-');
         calYear = Number(p[0]); calMonth = Number(p[1]) - 1;
-        saveData(); renderAll(); closeDayModal();
+        saveData(true); renderAll(); closeDayModal();
       });
 
       document.getElementById('btn-del-stock').addEventListener('click', function() {
         const id = document.getElementById('f-id').value;
-        if (id) { holdings = holdings.filter(x => x.id !== id); saveData(); renderAll(); closeStockModal(); }
+        if (id) { holdings = holdings.filter(x => x.id !== id); saveData(true); renderAll(); closeStockModal(); }
       });
 
       document.getElementById('btn-reset').addEventListener('click', function() {
         holdings = JSON.parse(JSON.stringify(DEFAULT_HOLDINGS));
         capital = JSON.parse(JSON.stringify(DEFAULT_CAPITAL));
-        saveData(); renderAll();
+        saveData(true); renderAll();
         showStatus('✅ 已還原為 12/7 戰情基準', false);
       });
 
@@ -2955,7 +2973,7 @@
           const idx = holdings.findIndex(x => x.id === id);
           if (idx !== -1) holdings[idx] = { ...holdings[idx], ...obj };
         } else { holdings.push(obj); }
-        saveData(); renderAll(); closeStockModal();
+        saveData(true); renderAll(); closeStockModal();
       });
 
       document.getElementById('btn-export-csv').addEventListener('click', function() {
@@ -3031,10 +3049,23 @@
                     };
                   });
                 }
-                if (Array.isArray(payload.dividends) && payload.dividends.length) dividends = payload.dividends;
-                if (Array.isArray(payload.snapshots) && payload.snapshots.length) snapshots = payload.snapshots;
-                if (payload.capital && typeof payload.capital === 'object') capital = { ...capital, ...payload.capital };
-                saveData();
+                const cloudManualTs = String(payload.manualUpdatedAt || '');
+                const cloudHasNewerManual = Boolean(cloudManualTs && (!manualUpdatedAt || cloudManualTs > manualUpdatedAt));
+                if (cloudHasNewerManual) {
+                  if (Array.isArray(payload.dividends) && payload.dividends.length) dividends = payload.dividends;
+                  if (Array.isArray(payload.snapshots) && payload.snapshots.length) snapshots = payload.snapshots;
+                  if (Array.isArray(payload.trades) && payload.trades.length) trades = payload.trades;
+                  if (payload.capital && typeof payload.capital === 'object') capital = { ...capital, ...payload.capital };
+                  touchManualUpdatedAt(cloudManualTs);
+                } else {
+                  if (!manualUpdatedAt) {
+                    if (Array.isArray(payload.dividends) && payload.dividends.length) dividends = payload.dividends;
+                    if (Array.isArray(payload.snapshots) && payload.snapshots.length) snapshots = payload.snapshots;
+                    if (Array.isArray(payload.trades) && payload.trades.length) trades = payload.trades;
+                    if (payload.capital && typeof payload.capital === 'object') capital = { ...capital, ...payload.capital };
+                  }
+                }
+                saveData(false);
                 renderAll();
                 updatedFromFeed = true;
                 showStatus('✅ 已從 GitHub 自動更新來源同步最新收盤價、五燈號與 9,3,3 KD' + (payload.updatedAt ? ('（資料時間：' + payload.updatedAt + '）') : ''), false);
@@ -3096,18 +3127,37 @@
             }
           }
 
+          const pushedManualTs = touchManualUpdatedAt(new Date().toISOString());
+          const baseHoldingsList = (existingObj.holdings && existingObj.holdings.length ? existingObj.holdings : holdings);
+          const mergedHoldingsOut = baseHoldingsList.map(h => {
+            const localH = holdings.find(x => x.code === h.code);
+            if (!localH) return h;
+            const cloudPrice = (h.currentPrice !== undefined && Number(h.currentPrice) > 0) ? Number(h.currentPrice) : Number(localH.currentPrice);
+            return {
+              ...h,
+              name: localH.name || h.name,
+              group: localH.group || h.group,
+              currentPrice: cloudPrice,
+              shares: localH.shares,
+              avgCost: localH.avgCost
+            };
+          });
+          const existingCodes = new Set(mergedHoldingsOut.map(x => x.code));
+          holdings.forEach(lh => {
+            if (!existingCodes.has(lh.code)) {
+              mergedHoldingsOut.push({ ...lh });
+            }
+          });
+
           const updatedPayload = {
             ...existingObj,
             updatedAt: new Date(Date.now() + 8 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 16),
+            manualUpdatedAt: pushedManualTs,
             capital: capital,
             dividends: dividends,
             snapshots: snapshots,
-            holdings: (existingObj.holdings && existingObj.holdings.length ? existingObj.holdings : holdings).map(h => {
-              const localH = holdings.find(x => x.code === h.code);
-              if (!localH) return h;
-              const cloudPrice = (h.currentPrice !== undefined && Number(h.currentPrice) > 0) ? Number(h.currentPrice) : Number(localH.currentPrice);
-              return { ...h, currentPrice: cloudPrice, shares: localH.shares, avgCost: localH.avgCost };
-            })
+            trades: trades,
+            holdings: mergedHoldingsOut
           };
 
           const jsonStr = JSON.stringify(updatedPayload, null, 2);
