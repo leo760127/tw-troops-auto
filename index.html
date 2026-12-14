@@ -1563,9 +1563,22 @@
         return 'text-flat';
       }
 
+      function getTwTimestamp() {
+        const nowTw = new Date(Date.now() + 8 * 3600 * 1000);
+        const y = nowTw.getUTCFullYear();
+        const m = String(nowTw.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(nowTw.getUTCDate()).padStart(2, '0');
+        const hh = String(nowTw.getUTCHours()).padStart(2, '0');
+        const mm = String(nowTw.getUTCMinutes()).padStart(2, '0');
+        const ss = String(nowTw.getUTCSeconds()).padStart(2, '0');
+        return y + '-' + m + '-' + d + ' ' + hh + ':' + mm + ':' + ss;
+      }
+
       function showStatus(msg, isWarn) {
         const bar = document.getElementById('status-bar');
-        bar.textContent = msg;
+        const stamp = getTwTimestamp();
+        const hasTime = /\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}/.test(String(msg || ''));
+        bar.textContent = hasTime ? msg : (msg + '（' + stamp + '）');
         bar.className = isWarn ? 'status-bar warn' : 'status-bar';
         bar.style.display = 'block';
       }
@@ -3024,7 +3037,7 @@
                 saveData();
                 renderAll();
                 updatedFromFeed = true;
-                showStatus('✅ 已從 GitHub 自動更新來源同步最新收盤價、五燈號與 9,3,3 KD', false);
+                showStatus('✅ 已從 GitHub 自動更新來源同步最新收盤價、五燈號與 9,3,3 KD' + (payload.updatedAt ? ('（資料時間：' + payload.updatedAt + '）') : ''), false);
               }
             }
           } catch (err) {
