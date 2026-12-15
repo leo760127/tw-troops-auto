@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-15 18:28",
+  "updatedAt": "2026-12-15 18:29",
   "marketDate": "2026-12-15",
-  "manualUpdatedAt": "2026-12-15T10:28:34.030Z",
+  "manualUpdatedAt": "2026-12-15T10:29:25.875Z",
   "capital": {
     "initialCost2026": 3905000,
     "cashAvailable": 14914,
@@ -2608,7 +2608,7 @@
       "pe": null,
       "yieldRate": null,
       "trend": "flat",
-      "trendNote": "沿用官方收盤價（K線待補齊）",
+      "trendNote": "盤整觀察",
       "healthLight": "yellow",
       "healthLabel": "價值打底",
       "healthAction": "沿用官方收盤價",
