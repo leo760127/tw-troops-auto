@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15 19:32",
+  "updatedAt": "2026-12-15 19:35",
   "marketDate": "2026-12-15",
   "manualUpdatedAt": "2026-12-15T10:29:25.875Z",
   "capital": {
@@ -2075,7 +2075,7 @@
       "perShare": 1.25,
       "stockPerShare": 0.0,
       "source": "TWSE",
-      "updatedAt": "2026-12-15 19:32"
+      "updatedAt": "2026-12-15 19:35"
     },
     {
       "id": "AUTO_00981A_2026-12-16_2027-01-10",
@@ -2089,7 +2089,7 @@
       "perShare": 0.16,
       "stockPerShare": 0.0,
       "source": "TWSE",
-      "updatedAt": "2026-12-15 19:32"
+      "updatedAt": "2026-12-15 19:35"
     },
     {
       "id": "AUTO_00918_2026-12-18_NA",
@@ -2103,7 +2103,7 @@
       "perShare": 0.0,
       "stockPerShare": 0.0,
       "source": "TWSE",
-      "updatedAt": "2026-12-15 19:32"
+      "updatedAt": "2026-12-15 19:35"
     }
   ],
   "holdings": [
@@ -2464,7 +2464,7 @@
       "group": "突擊個股",
       "currentPrice": 79.9,
       "priceDate": "2026-12-15",
-      "priceSource": "yfinance_only",
+      "priceSource": "official_close",
       "kVal": 7.9,
       "dVal": 17.0,
       "kPrev": 10.1,
@@ -2476,8 +2476,8 @@
       "macdTurningUp": false,
       "bias20": -20.32,
       "volRatio": 1.01,
-      "pe": null,
-      "yieldRate": null,
+      "pe": 10.71,
+      "yieldRate": 0.75,
       "trend": "down",
       "trendNote": "左側小額試單 (2026-12-15)",
       "healthLight": "blue",
@@ -2491,7 +2491,7 @@
       "group": "突擊個股",
       "currentPrice": 59.6,
       "priceDate": "2026-12-15",
-      "priceSource": "yfinance_only",
+      "priceSource": "official_close",
       "kVal": 14.5,
       "dVal": 27.0,
       "kPrev": 18.4,
@@ -2503,8 +2503,8 @@
       "macdTurningUp": false,
       "bias20": -10.5,
       "volRatio": 1.11,
-      "pe": null,
-      "yieldRate": null,
+      "pe": 18.57,
+      "yieldRate": 3.39,
       "trend": "down",
       "trendNote": "左側小額試單 (2026-12-15)",
       "healthLight": "blue",
@@ -2518,7 +2518,7 @@
       "group": "突擊個股",
       "currentPrice": 81.9,
       "priceDate": "2026-12-15",
-      "priceSource": "yfinance_only",
+      "priceSource": "official_close",
       "kVal": 12.5,
       "dVal": 23.7,
       "kPrev": 15.7,
@@ -2531,7 +2531,7 @@
       "bias20": -14.41,
       "volRatio": 0.78,
       "pe": null,
-      "yieldRate": null,
+      "yieldRate": 0.0,
       "trend": "down",
       "trendNote": "左側小額試單 (2026-12-15)",
       "healthLight": "blue",
@@ -2545,7 +2545,7 @@
       "group": "突擊個股",
       "currentPrice": 147.0,
       "priceDate": "2026-12-15",
-      "priceSource": "yfinance_only",
+      "priceSource": "official_close",
       "kVal": 21.6,
       "dVal": 34.8,
       "kPrev": 26.1,
@@ -2557,8 +2557,8 @@
       "macdTurningUp": false,
       "bias20": -5.5,
       "volRatio": 0.78,
-      "pe": null,
-      "yieldRate": null,
+      "pe": 11.45,
+      "yieldRate": 3.46,
       "trend": "down",
       "trendNote": "先觀望不接刀 (2026-12-15)",
       "healthLight": "gray",
@@ -2626,7 +2626,7 @@
       "group": "突擊個股",
       "currentPrice": 33.4,
       "priceDate": "2026-12-15",
-      "priceSource": "yfinance_only",
+      "priceSource": "official_close",
       "kVal": 15.5,
       "dVal": 27.0,
       "kPrev": 17.3,
@@ -2639,7 +2639,7 @@
       "bias20": -8.6,
       "volRatio": 0.83,
       "pe": null,
-      "yieldRate": null,
+      "yieldRate": 0.0,
       "trend": "down",
       "trendNote": "先觀望不接刀 (2026-12-15)",
       "healthLight": "gray",
