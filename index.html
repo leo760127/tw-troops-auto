@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="三大部隊戰情室" />
-  <title>台股三大部隊・個人資產戰情室 v12.10</title>
+  <title>台股三大部隊・個人資產戰情室 v12.8</title>
   <style>
     :root {
       --bg-body: #020617;
@@ -367,7 +367,7 @@
     <div class="container">
       <div class="header-top">
         <div class="title-wrap">
-          <h1><span class="dot-red"></span>台股三大部隊戰情室 v12.10</h1>
+          <h1><span class="dot-red"></span>台股三大部隊戰情室 v12.8</h1>
           <p>五燈號持股體檢 · Top 10 機會雷達 · 資金水位與週走勢</p>
         </div>
         <div class="btn-group">
@@ -709,7 +709,7 @@
           <div>
             <h2>📢 已公告預計可領股息（除息 / 發放行事曆）</h2>
             <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">
-              自動整合最新除權息公告與已登錄配息排程，清楚標示「除息日」與「預計發放日」；入帳當天點「確認已入帳」即轉入已領股息
+              已預載 2026/12 公告之 00919、00981A、00918 預計可領股息（跨年 2027/01 發放）；入帳當天點「確認已入帳」即轉入已領股息
             </p>
           </div>
           <button type="button" class="btn-amber" id="btn-add-upcoming-div">+ 手動加公告</button>
@@ -870,7 +870,7 @@
   <!-- 🔄 自動更新與跨裝置同步設定彈窗 -->
   <div id="autosync-modal" class="modal-backdrop">
     <div class="modal-box">
-      <h3>🔄 自動更新與跨裝置同步設定 (v12.10)</h3>
+      <h3>🔄 自動更新與跨裝置同步設定 (v12.8)</h3>
       <p style="font-size:12px; color:#94a3b8; margin-bottom:12px; line-height:1.55;">
         開啟戰情室時會自動嘗試抓取最新收盤價與你設定的自動更新 JSON 來源（GitHub Actions 產出的最新收盤、五燈號體檢與 Top 10 雷達 JSON）。
       </p>
@@ -928,12 +928,6 @@
           <div class="form-field" style="grid-column: span 2;">
             <label>交割備註（例如：12/08 -6,090、12/09 -12,114）</label>
             <input type="text" id="c-settle-note" />
-          </div>
-          <div class="form-field" style="grid-column: span 2; background: rgba(2, 6, 23, 0.55); border: 1px solid #334155; border-radius: 8px; padding: 8px 10px;">
-            <label style="display:flex; align-items:center; gap:8px; margin:0; color:#e2e8f0; font-size:12px; cursor:pointer;">
-              <input type="checkbox" id="c-auto-cash" style="width:auto;" checked />
-              <span>買賣記帳時自動加減可動用現金水位（買進扣交割支出、賣出加實領入帳；若有手續費/稅金尾差可隨時手動微調）</span>
-            </label>
           </div>
         </div>
         <div class="modal-actions" style="justify-content:flex-end;">
@@ -1064,20 +1058,6 @@
               <option value="0.001">ETF / 債券 (0.1%)</option>
             </select>
           </div>
-          <div class="form-field">
-            <label>實際手續費微調 (選填，留空自動算)</label>
-            <input type="number" id="t-custom-fee" min="0" step="1" placeholder="自動試算" />
-          </div>
-          <div class="form-field">
-            <label>實際證交稅微調 (選填，留空自動算)</label>
-            <input type="number" id="t-custom-tax" min="0" step="1" placeholder="自動試算" />
-          </div>
-          <div class="form-field" style="grid-column: span 2; background: rgba(2, 6, 23, 0.55); border: 1px solid #334155; border-radius: 8px; padding: 7px 10px;">
-            <label style="display:flex; align-items:center; gap:8px; margin:0; color:#e2e8f0; font-size:12px; cursor:pointer;">
-              <input type="checkbox" id="t-sync-cash" style="width:auto;" checked />
-              <span>本次成交同步加減「可動用現金水位」（手續費/稅金若有尾差，可於下方或現金水位視窗微調）</span>
-            </label>
-          </div>
         </div>
         <div class="preview-box tabular" id="trade-preview">
           請輸入成交股數與單價，系統將自動依<strong>元大 2.28 折</strong>（零股低消 $1 / 整張低消 $20）試算交割金額與更新後均價。
@@ -1199,8 +1179,7 @@
         initialCost2026: 3905000,
         cashAvailable: 23747,
         pendingSettle: -18204,
-        settleNote: '汐止-CMA 可用 $23,747 · 12/08(-$6,090) 12/09(-$12,114)',
-        autoCashSync: true
+        settleNote: '汐止-CMA 可用 $23,747 · 12/08(-$6,090) 12/09(-$12,114)'
       };
 
       const DEFAULT_DIVIDENDS = [
@@ -1264,7 +1243,7 @@
       let trades = [];
       let dividends = [];
       let capital = JSON.parse(JSON.stringify(DEFAULT_CAPITAL));
-      const KEY_MANUAL_TS = 'tw_troops_v12_10_manual_updated_at';
+      const KEY_MANUAL_TS = 'tw_troops_v12_8_manual_updated_at';
       let manualUpdatedAt = '';
       try { manualUpdatedAt = localStorage.getItem(KEY_MANUAL_TS) || ''; } catch (e) {}
 
@@ -1316,63 +1295,6 @@
       const DEFAULT_RADAR_URL = 'https://raw.githubusercontent.com/leo760127/tw-troops-auto/main/radar-latest.json';
       let radarData = { updatedAt: '', items: [] };
       let radarFilter = 'ALL';
-      const KEY_AUTO_DIV = 'tw_troops_v12_10_auto_div';
-      let autoDividendsList = [];
-      try {
-        const savedAutoDiv = JSON.parse(localStorage.getItem(KEY_AUTO_DIV));
-        if (Array.isArray(savedAutoDiv)) autoDividendsList = savedAutoDiv;
-      } catch (e) {}
-
-      function mergeAutoDividendsIntoCalendar(annList) {
-        if (!Array.isArray(annList) || !annList.length) return;
-        autoDividendsList = annList;
-        try { localStorage.setItem(KEY_AUTO_DIV, JSON.stringify(autoDividendsList)); } catch (e) {}
-
-        const holdingsByCode = {};
-        holdings.forEach(h => { holdingsByCode[String(h.code || '').trim().toUpperCase()] = h; });
-
-        annList.forEach(ann => {
-          const code = String(ann.code || '').trim().toUpperCase();
-          if (!code) return;
-          const hMatch = holdingsByCode[code];
-          const shares = Number(ann.shares) > 0 ? Number(ann.shares) : (hMatch ? Number(hMatch.shares) || 0 : 0);
-          const perShare = Number(ann.perShare) || 0;
-          const stockPerShare = Number(ann.stockPerShare) || 0;
-          const grossAmt = (shares > 0 && perShare > 0) ? Math.round(shares * perShare) : 0;
-          const netAmt = grossAmt > 0 ? Math.max(0, grossAmt - 10) : 0;
-          const exDate = ann.exDate || '';
-          const payDate = ann.payDate || '';
-          const group = (hMatch && hMatch.group) || ann.group || '核心地基';
-          const name = (hMatch && hMatch.name) || ann.name || code;
-
-          // 避免與既有的「已入帳」或「同除息日/同標的」公告重複
-          const alreadyExists = dividends.some(d =>
-            String(d.code || '').trim().toUpperCase() === code &&
-            ((exDate && d.exDate === exDate) || (payDate && d.payDate === payDate && Math.abs((Number(d.perShare) || 0) - perShare) < 0.001))
-          );
-          if (alreadyExists) return;
-
-          const stockNote = stockPerShare > 0 ? (' · 配股 ' + stockPerShare + ' 股/股') : '';
-          const estNote = ann.estimatedPayDate ? '（發放日依除息日推估，請以公告為準）' : '（已扣匯費$10）';
-          const autoId = 'AUTO_DIV_' + code + '_' + (exDate || payDate || Date.now());
-
-          dividends.unshift({
-            id: autoId,
-            status: 'UPCOMING',
-            isAutoAnnouncement: true,
-            code: code,
-            name: name,
-            group: group,
-            shares: shares,
-            exDate: exDate,
-            payDate: payDate,
-            perShare: perShare,
-            stockPerShare: stockPerShare,
-            amount: netAmt,
-            note: '🤖 自動公告' + (exDate ? (' 除息 ' + exDate) : '') + (payDate ? (' · 預計發放 ' + payDate) : '') + stockNote + estNote
-          });
-        });
-      }
 
       try {
         const savedRadar = JSON.parse(localStorage.getItem(KEY_RADAR));
@@ -1683,28 +1605,21 @@
         return /^00/.test(String(code || '').trim());
       }
 
-      function calcYuantaFees(side, shares, price, discount, taxRate, customFee, customTax) {
+      function calcYuantaFees(side, shares, price, discount, taxRate) {
         const gross = Math.round(shares * price);
         const rawFee = Math.floor(gross * 0.001425 * discount);
         const minFee = shares < 1000 ? 1 : 20;
-        const hasCustomFee = customFee !== undefined && customFee !== null && String(customFee).trim() !== '' && !isNaN(Number(customFee));
-        const hasCustomTax = customTax !== undefined && customTax !== null && String(customTax).trim() !== '' && !isNaN(Number(customTax));
-        const fee = gross > 0 ? (hasCustomFee ? Math.max(0, Math.round(Number(customFee))) : Math.max(minFee, rawFee)) : 0;
-        const tax = side === 'SELL' ? (hasCustomTax ? Math.max(0, Math.round(Number(customTax))) : Math.floor(gross * taxRate)) : 0;
+        const fee = gross > 0 ? Math.max(minFee, rawFee) : 0;
+        const tax = side === 'SELL' ? Math.floor(gross * taxRate) : 0;
         const netAmount = side === 'BUY' ? (gross + fee) : (gross - fee - tax);
         return { gross, fee, tax, netAmount, minFee };
       }
 
       function calcHoldingMetrics(h) {
-        const sharesNum = Number(h.shares) || 0;
-        const avgCostNum = Number(h.avgCost) || 0;
-        const curPriceNum = Number(h.currentPrice) || 0;
-        const cost = (h.totalCostExact !== undefined && h.totalCostExact !== null && sharesNum > 0)
-          ? Math.round(Number(h.totalCostExact))
-          : Math.round(sharesNum * avgCostNum);
-        const val = Math.round(sharesNum * curPriceNum);
+        const cost = Math.round(h.shares * h.avgCost);
+        const val = Math.round(h.shares * h.currentPrice);
         const taxRate = isEtfCode(h.code) ? 0.001 : 0.003;
-        const sellCalc = calcYuantaFees('SELL', sharesNum, curPriceNum, 0.228, taxRate);
+        const sellCalc = calcYuantaFees('SELL', h.shares, h.currentPrice, 0.228, taxRate);
         const estExitCost = sellCalc.fee + sellCalc.tax;
         const pnl = pnlMode === 'broker' ? (val - cost - estExitCost) : (val - cost);
         const pct = cost > 0 ? (pnl / cost) * 100 : 0;
@@ -2027,15 +1942,13 @@
         } else {
           upBody.innerHTML = upcomingList.map(d => {
             const bClass = d.group === '核心地基' ? 'badge-core' : (d.group === '加速器' ? 'badge-acc' : 'badge-strike');
-            const srcBadge = d.isAutoAnnouncement ? '<div style="margin-top:3px;"><span class="badge badge-core" style="font-size:9.5px;padding:1px 5px;">🤖 自動公告</span></div>' : '';
-            const stockTag = (Number(d.stockPerShare) > 0) ? ('<div style="font-size:10.5px;color:#38bdf8;margin-top:2px;">配股 ' + Number(d.stockPerShare).toFixed(3) + '</div>') : '';
             return '<tr>' +
-              '<td><span class="badge badge-upcoming">待發放</span>' + srcBadge + '</td>' +
+              '<td><span class="badge badge-upcoming">待發放</span></td>' +
               '<td><div style="font-weight:700;">' + d.name + '</div><div style="margin-top:2px;"><span style="color:#94a3b8;font-size:11px;margin-right:5px;">' + d.code + '</span><span class="badge ' + bClass + '" style="font-size:10px;padding:1px 5px;">' + d.group + '</span></div></td>' +
               '<td class="center" style="color:#cbd5e1;">' + (d.exDate || '--') + '</td>' +
               '<td class="center" style="font-weight:700;color:#fbbf24;">' + (d.payDate || '--') + '</td>' +
               '<td class="num">' + Number(d.shares).toLocaleString('en-US') + '</td>' +
-              '<td class="num">' + (d.perShare ? Number(d.perShare).toFixed(3) : '--') + stockTag + '</td>' +
+              '<td class="num">' + (d.perShare ? Number(d.perShare).toFixed(3) : '--') + '</td>' +
               '<td class="num" style="font-weight:700;color:#fbbf24;">' + fmtMoney(d.amount) + '</td>' +
               '<td class="center"><div style="display:flex;gap:5px;justify-content:center;">' +
                 '<button type="button" class="btn-teal btn-confirm-div" data-id="' + d.id + '" style="padding:4px 7px;font-size:11px;">確認已入帳</button>' +
@@ -2388,6 +2301,7 @@
                 holdings[idx].synced = true;
                 saveData(true);
                 renderAll();
+                showStatus('✅ 已更新 ' + holdings[idx].code + ' ' + holdings[idx].name + ' 現價為 ' + v.toFixed(2) + '，總現值已同步重算', false);
               }
             }
           });
@@ -2464,7 +2378,6 @@
         document.getElementById('c-cash').value = capital.cashAvailable;
         document.getElementById('c-settle').value = capital.pendingSettle;
         document.getElementById('c-settle-note').value = capital.settleNote || '';
-        document.getElementById('c-auto-cash').checked = capital.autoCashSync !== false;
         document.getElementById('cap-modal').classList.add('open');
       });
       document.getElementById('btn-close-cap').addEventListener('click', () => document.getElementById('cap-modal').classList.remove('open'));
@@ -2474,11 +2387,10 @@
         capital.cashAvailable = Math.round(Number(document.getElementById('c-cash').value) || 0);
         capital.pendingSettle = Math.round(Number(document.getElementById('c-settle').value) || 0);
         capital.settleNote = document.getElementById('c-settle-note').value.trim();
-        capital.autoCashSync = document.getElementById('c-auto-cash').checked;
         saveData(true);
         renderAll();
         document.getElementById('cap-modal').classList.remove('open');
-        showStatus('✅ 已更新今年本金與可動用現金水位（自動加減：' + (capital.autoCashSync ? '開啟' : '關閉') + '）', false);
+        showStatus('✅ 已更新今年本金與可動用現金水位', false);
       });
 
       function openDivModal(statusMode) {
@@ -2540,39 +2452,17 @@
           : '輸入每股配息金額後，系統將自動扣除 $10 匯費並計算入帳金額。';
       }
 
-      function getExactHoldingCost(h) {
-        const sh = Number(h.shares) || 0;
-        if (sh <= 0) return 0;
-        if (h.totalCostExact !== undefined && h.totalCostExact !== null && !isNaN(Number(h.totalCostExact))) {
-          return Number(h.totalCostExact);
-        }
-        return sh * (Number(h.avgCost) || 0);
-      }
-
-      function findHoldingIndexByCodeOrId(selVal, targetCode) {
-        if (selVal && selVal !== '__NEW__') {
-          const byId = holdings.findIndex(h => h.id === selVal);
-          if (byId !== -1) return byId;
-        }
-        const normCode = String(targetCode || '').trim().toUpperCase();
-        if (!normCode) return -1;
-        return holdings.findIndex(h => String(h.code || '').trim().toUpperCase() === normCode);
-      }
-
       function openTradeModal(defaultSide) {
         tradeSide = defaultSide || 'BUY';
         updateTradeSideUI();
         const sel = document.getElementById('t-select-stock');
-        let opts = holdings.map(h => '<option value="' + h.id + '">' + h.code + ' ' + h.name + ' (現有 ' + h.shares.toLocaleString('en-US') + '股 / 均價 ' + Number(h.avgCost).toFixed(2) + ')</option>').join('');
+        let opts = holdings.map(h => '<option value="' + h.id + '">' + h.code + ' ' + h.name + ' (現有 ' + h.shares.toLocaleString('en-US') + '股 / 均價 ' + h.avgCost.toFixed(2) + ')</option>').join('');
         opts += '<option value="__NEW__">➕ 建倉全新標的（手動輸入代號名稱）</option>';
         sel.innerHTML = opts;
         document.getElementById('t-date').value = todayISO;
         document.getElementById('t-shares').value = '';
         document.getElementById('t-price').value = '';
         document.getElementById('t-discount').value = '0.228';
-        document.getElementById('t-custom-fee').value = '';
-        document.getElementById('t-custom-tax').value = '';
-        document.getElementById('t-sync-cash').checked = (capital.autoCashSync !== false);
         onTradeStockChange();
         document.getElementById('trade-modal').classList.add('open');
       }
@@ -2595,13 +2485,12 @@
         const isNew = val === '__NEW__';
         document.getElementById('t-new-code-wrap').style.display = isNew ? 'block' : 'none';
         document.getElementById('t-new-name-wrap').style.display = isNew ? 'block' : 'none';
-        document.getElementById('t-price').value = '';
         if (!isNew) {
           const item = holdings.find(h => h.id === val);
           if (item) {
             document.getElementById('t-group').value = item.group;
             document.getElementById('t-tax-rate').value = isEtfCode(item.code) ? '0.001' : '0.003';
-            document.getElementById('t-price').value = item.currentPrice;
+            if (!document.getElementById('t-price').value) document.getElementById('t-price').value = item.currentPrice;
           }
         }
         updateTradePreview();
@@ -2609,44 +2498,34 @@
       function updateTradePreview() {
         const box = document.getElementById('trade-preview');
         const selVal = document.getElementById('t-select-stock').value;
-        const newCode = document.getElementById('t-new-code').value.trim().toUpperCase();
         const shares = Math.floor(Number(document.getElementById('t-shares').value) || 0);
         const price = Number(document.getElementById('t-price').value) || 0;
         const discount = Number(document.getElementById('t-discount').value) || 0.228;
         const taxRate = Number(document.getElementById('t-tax-rate').value) || 0.003;
-        const customFee = document.getElementById('t-custom-fee').value;
-        const customTax = document.getElementById('t-custom-tax').value;
-        const syncCashChecked = document.getElementById('t-sync-cash').checked;
         if (shares <= 0 || price <= 0) {
           box.innerHTML = '請輸入成交股數與單價，系統將自動依<strong>元大 2.28 折</strong>（零股低消 $1 / 整張低消 $20）試算交割金額與更新後均價。';
           return;
         }
-        const calc = calcYuantaFees(tradeSide, shares, price, discount, taxRate, customFee, customTax);
-        const feeRuleNote = (customFee !== '' && !isNaN(Number(customFee))) ? '自訂手續費' : (shares < 1000 ? '零股低消$1' : '整張低消$20');
-        const existingIdx = findHoldingIndexByCodeOrId(selVal, newCode);
-        const existing = existingIdx !== -1 ? holdings[existingIdx] : null;
-        const curCash = Number(capital.cashAvailable) || 0;
-        const nextCash = syncCashChecked ? (tradeSide === 'BUY' ? (curCash - calc.netAmount) : (curCash + calc.netAmount)) : curCash;
+        const calc = calcYuantaFees(tradeSide, shares, price, discount, taxRate);
+        const feeRuleNote = shares < 1000 ? '零股低消$1' : '整張低消$20';
+        const existing = selVal !== '__NEW__' ? holdings.find(h => h.id === selVal) : null;
         if (tradeSide === 'BUY') {
-          let newShares = shares, newCostExact = calc.netAmount;
+          let newShares = shares, newAvg = calc.netAmount / shares;
           if (existing) {
             newShares = existing.shares + shares;
-            newCostExact = getExactHoldingCost(existing) + calc.netAmount;
+            newAvg = (existing.shares * existing.avgCost + calc.netAmount) / newShares;
           }
-          const newAvg = newShares > 0 ? (newCostExact / newShares) : 0;
           box.innerHTML = '<div>成交價金：<strong>' + fmtMoney(calc.gross) + '</strong> ＋ 手續費 <strong>' + fmtMoney(calc.fee) + '</strong> (' + feeRuleNote + ')</div>' +
-            '<div>實際交割支出：<strong class="text-up">' + fmtMoney(calc.netAmount) + '</strong>' + (syncCashChecked ? (' · 現金水位預估 <strong>' + fmtMoney(nextCash) + '</strong>') : ' · <em>不自動改現金水位</em>') + '</div>' +
-            '<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #334155;">更新後庫存：<strong>' + newShares.toLocaleString('en-US') + ' 股</strong> · 新均價：<strong style="color:#38bdf8;">' + newAvg.toFixed(2) + ' 元</strong> · 總成本：<strong>' + fmtMoney(Math.round(newCostExact)) + '</strong></div>';
+            '<div>實際交割支出：<strong class="text-up">' + fmtMoney(calc.netAmount) + '</strong></div>' +
+            '<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #334155;">更新後庫存：<strong>' + newShares.toLocaleString('en-US') + ' 股</strong> · 新均價：<strong style="color:#38bdf8;">' + newAvg.toFixed(2) + ' 元</strong></div>';
         } else {
           if (!existing) { box.innerHTML = '<span class="text-up">⚠️ 賣出模式請選擇現有持股</span>'; return; }
           if (shares > existing.shares) { box.innerHTML = '<span class="text-up">⚠️ 賣出股數超過現有庫存</span>'; return; }
-          const prevCostExact = getExactHoldingCost(existing);
-          const sellCostBasis = existing.shares === shares ? Math.round(prevCostExact) : Math.round(prevCostExact * (shares / existing.shares));
+          const sellCostBasis = Math.round(shares * existing.avgCost);
           const realizedPnl = calc.netAmount - sellCostBasis;
-          const remain = existing.shares - shares;
           box.innerHTML = '<div>成交價金：<strong>' + fmtMoney(calc.gross) + '</strong> － 手續費 <strong>' + fmtMoney(calc.fee) + '</strong> － 證交稅 <strong>' + fmtMoney(calc.tax) + '</strong></div>' +
-            '<div>實際入帳：<strong>' + fmtMoney(calc.netAmount) + '</strong>（對應成本 ' + fmtMoney(sellCostBasis) + '）' + (syncCashChecked ? (' · 現金水位預估 <strong>' + fmtMoney(nextCash) + '</strong>') : '') + '</div>' +
-            '<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #334155;">本筆已實現損益：<strong class="' + pnlClass(realizedPnl) + '">' + fmtSigned(realizedPnl) + '</strong> · 剩餘 <strong>' + remain.toLocaleString('en-US') + ' 股</strong></div>';
+            '<div>實際入帳：<strong>' + fmtMoney(calc.netAmount) + '</strong>（對應成本 ' + fmtMoney(sellCostBasis) + '）</div>' +
+            '<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #334155;">本筆已實現損益：<strong class="' + pnlClass(realizedPnl) + '">' + fmtSigned(realizedPnl) + '</strong> · 剩餘 <strong>' + (existing.shares - shares).toLocaleString('en-US') + ' 股</strong></div>';
         }
       }
 
@@ -2959,10 +2838,6 @@
       document.getElementById('t-price').addEventListener('input', updateTradePreview);
       document.getElementById('t-discount').addEventListener('input', updateTradePreview);
       document.getElementById('t-tax-rate').addEventListener('change', updateTradePreview);
-      document.getElementById('t-custom-fee').addEventListener('input', updateTradePreview);
-      document.getElementById('t-custom-tax').addEventListener('input', updateTradePreview);
-      document.getElementById('t-new-code').addEventListener('input', updateTradePreview);
-      document.getElementById('t-sync-cash').addEventListener('change', updateTradePreview);
 
       document.getElementById('trade-form').addEventListener('submit', function(e) {
         e.preventDefault();
@@ -2973,65 +2848,40 @@
         const price = Number(document.getElementById('t-price').value) || 0;
         const discount = Number(document.getElementById('t-discount').value) || 0.228;
         const taxRate = Number(document.getElementById('t-tax-rate').value) || 0.003;
-        const customFee = document.getElementById('t-custom-fee').value;
-        const customTax = document.getElementById('t-custom-tax').value;
-        const syncCashChecked = document.getElementById('t-sync-cash').checked;
         if (shares <= 0 || price <= 0) return;
-        const calc = calcYuantaFees(tradeSide, shares, price, discount, taxRate, customFee, customTax);
-        let cashDelta = 0;
+        const calc = calcYuantaFees(tradeSide, shares, price, discount, taxRate);
 
         if (tradeSide === 'BUY') {
-          const inputCode = document.getElementById('t-new-code').value.trim().toUpperCase();
-          const existingIdx = findHoldingIndexByCodeOrId(selVal, inputCode);
-          if (existingIdx === -1) {
-            const code = inputCode;
+          if (selVal === '__NEW__') {
+            const code = document.getElementById('t-new-code').value.trim().toUpperCase();
             const name = document.getElementById('t-new-name').value.trim();
             if (!code || !name) { showStatus('⚠️ 請輸入新標的代號與名稱', true); return; }
-            const totalCostExact = calc.netAmount;
-            const newAvg = Number((totalCostExact / shares).toFixed(4));
-            holdings.push({ id: code + '_' + Date.now(), code, name, group, shares, avgCost: newAvg, totalCostExact, currentPrice: price, market: 'TW', kVal: 50, dVal: 50, trend: 'up', trendNote: '新進建倉', synced: true });
+            const newAvg = Number((calc.netAmount / shares).toFixed(2));
+            holdings.push({ id: code + '_' + Date.now(), code, name, group, shares, avgCost: newAvg, currentPrice: price, market: 'TW', kVal: 50, dVal: 50, trend: 'up', trendNote: '新進建倉', synced: true });
             trades.unshift({ id: 'T_' + Date.now(), date: dt, side: 'BUY', code, name, group, shares, price, fee: calc.fee, tax: 0, netAmount: calc.netAmount, realizedPnl: 0 });
           } else {
-            const item = holdings[existingIdx];
-            const prevCostExact = getExactHoldingCost(item);
+            const idx = holdings.findIndex(h => h.id === selVal);
+            if (idx === -1) return;
+            const item = holdings[idx];
             const newShares = item.shares + shares;
-            const newCostExact = prevCostExact + calc.netAmount;
-            item.avgCost = Number((newCostExact / newShares).toFixed(4));
-            item.totalCostExact = newCostExact;
-            item.shares = newShares;
-            item.currentPrice = price;
-            item.synced = true;
+            item.avgCost = Number(((item.shares * item.avgCost + calc.netAmount) / newShares).toFixed(2));
+            item.shares = newShares; item.currentPrice = price; item.synced = true;
             trades.unshift({ id: 'T_' + Date.now(), date: dt, side: 'BUY', code: item.code, name: item.name, group: item.group, shares, price, fee: calc.fee, tax: 0, netAmount: calc.netAmount, realizedPnl: 0 });
           }
-          cashDelta = -calc.netAmount;
         } else {
-          const existingIdx = findHoldingIndexByCodeOrId(selVal, '');
-          if (existingIdx === -1) return;
-          const item = holdings[existingIdx];
+          const idx = holdings.findIndex(h => h.id === selVal);
+          if (idx === -1) return;
+          const item = holdings[idx];
           if (shares > item.shares) { showStatus('⚠️ 賣出股數不可大於現有庫存', true); return; }
-          const prevCostExact = getExactHoldingCost(item);
-          const sellCostBasis = item.shares === shares ? Math.round(prevCostExact) : Math.round(prevCostExact * (shares / item.shares));
+          const sellCostBasis = Math.round(shares * item.avgCost);
           const realizedPnl = calc.netAmount - sellCostBasis;
           const remain = item.shares - shares;
           trades.unshift({ id: 'T_' + Date.now(), date: dt, side: 'SELL', code: item.code, name: item.name, group: item.group, shares, price, fee: calc.fee, tax: calc.tax, netAmount: calc.netAmount, realizedPnl });
-          if (remain === 0) {
-            holdings.splice(existingIdx, 1);
-          } else {
-            const remainCostExact = Math.max(0, prevCostExact - sellCostBasis);
-            item.shares = remain;
-            item.totalCostExact = remainCostExact;
-            item.avgCost = remain > 0 ? Number((remainCostExact / remain).toFixed(4)) : 0;
-            item.currentPrice = price;
-            item.synced = true;
-          }
-          cashDelta = calc.netAmount;
-        }
-
-        if (syncCashChecked && cashDelta !== 0) {
-          capital.cashAvailable = Math.round((Number(capital.cashAvailable) || 0) + cashDelta);
+          if (remain === 0) holdings.splice(idx, 1);
+          else { item.shares = remain; item.currentPrice = price; item.synced = true; }
         }
         saveData(true); renderAll(); closeTradeModal();
-        showStatus('✅ 已更新庫存與交易明細' + (syncCashChecked && cashDelta !== 0 ? ('｜現金水位已變動 ' + fmtSigned(cashDelta)) : ''), false);
+        showStatus('✅ 已更新庫存與交易明細', false);
       });
 
       document.getElementById('btn-sync').addEventListener('click', () => runAutoUpdatePipeline(true));
@@ -3170,133 +3020,44 @@
             if (resp.ok) {
               const payload = await resp.json();
               if (payload && typeof payload === 'object') {
-                if (Array.isArray(payload.holdings) && payload.holdings.length) {
-                  const cloudHoldingsMap = {};
-                  payload.holdings.forEach(nh => {
-                    if (nh && nh.code) cloudHoldingsMap[String(nh.code).trim().toUpperCase()] = nh;
-                  });
-                  const prevMap = {};
-                  holdings.forEach(h => { prevMap[String(h.code).trim().toUpperCase()] = h; });
-                  const defMap = {};
-                  DEFAULT_HOLDINGS.forEach(dh => { defMap[String(dh.code).trim().toUpperCase()] = dh; });
-
-                  const cloudManualTsForHoldings = String(payload.manualUpdatedAt || '');
-                  const cloudHasNewerManualForHoldings = Boolean(cloudManualTsForHoldings && (!manualUpdatedAt || cloudManualTsForHoldings > manualUpdatedAt));
-                  const localHasManualHistory = Boolean(manualUpdatedAt);
-
-                  if (cloudHasNewerManualForHoldings) {
-                    holdings = payload.holdings.map(nh => {
-                      const codeKey = String(nh.code || '').trim().toUpperCase();
-                      const old = prevMap[codeKey] || {};
-                      const def = defMap[codeKey] || {};
-                      const resolvedShares = (nh.shares !== undefined && Number(nh.shares) >= 0)
-                        ? Number(nh.shares)
-                        : ((old.shares !== undefined && Number(old.shares) >= 0) ? Number(old.shares) : (Number(def.shares) || 0));
-                      const resolvedAvgCost = (nh.avgCost !== undefined && Number(nh.avgCost) > 0)
-                        ? Number(nh.avgCost)
-                        : ((old.avgCost !== undefined && Number(old.avgCost) > 0) ? Number(old.avgCost) : (Number(def.avgCost) || 0));
-                      const resolvedPrice = (nh.currentPrice !== undefined && Number(nh.currentPrice) > 0)
-                        ? Number(nh.currentPrice)
-                        : ((old.currentPrice !== undefined && Number(old.currentPrice) > 0) ? Number(old.currentPrice) : (Number(def.currentPrice) || 0));
-                      return {
-                        ...def,
-                        ...old,
-                        ...nh,
-                        id: nh.id || old.id || codeKey,
-                        code: codeKey,
-                        name: nh.name || old.name || def.name || codeKey,
-                        shares: resolvedShares,
-                        avgCost: resolvedAvgCost,
-                        currentPrice: resolvedPrice,
-                        group: nh.group || old.group || def.group || '核心地基'
-                      };
-                    });
-                  } else if (localHasManualHistory) {
-                    holdings = holdings.map(lh => {
-                      const codeKey = String(lh.code || '').trim().toUpperCase();
-                      const nh = cloudHoldingsMap[codeKey];
-                      if (!nh) return lh;
-                      const resolvedPrice = (nh.currentPrice !== undefined && Number(nh.currentPrice) > 0)
-                        ? Number(nh.currentPrice)
-                        : Number(lh.currentPrice);
-                      return {
-                        ...lh,
-                        currentPrice: resolvedPrice,
-                        priceDate: nh.priceDate || lh.priceDate,
-                        priceSource: nh.priceSource || lh.priceSource,
-                        kVal: nh.kVal !== undefined ? nh.kVal : lh.kVal,
-                        dVal: nh.dVal !== undefined ? nh.dVal : lh.dVal,
-                        kPrev: nh.kPrev !== undefined ? nh.kPrev : lh.kPrev,
-                        dPrev: nh.dPrev !== undefined ? nh.dPrev : lh.dPrev,
-                        kdGoldenCross: nh.kdGoldenCross !== undefined ? nh.kdGoldenCross : lh.kdGoldenCross,
-                        kdDeathCross: nh.kdDeathCross !== undefined ? nh.kdDeathCross : lh.kdDeathCross,
-                        macdHist: nh.macdHist !== undefined ? nh.macdHist : lh.macdHist,
-                        macdPrev: nh.macdPrev !== undefined ? nh.macdPrev : lh.macdPrev,
-                        macdTurningUp: nh.macdTurningUp !== undefined ? nh.macdTurningUp : lh.macdTurningUp,
-                        bias20: nh.bias20 !== undefined ? nh.bias20 : lh.bias20,
-                        volRatio: nh.volRatio !== undefined ? nh.volRatio : lh.volRatio,
-                        pe: nh.pe !== undefined ? nh.pe : lh.pe,
-                        yieldRate: nh.yieldRate !== undefined ? nh.yieldRate : lh.yieldRate,
-                        trend: nh.trend || lh.trend,
-                        trendNote: nh.trendNote || lh.trendNote,
-                        healthLight: nh.healthLight || lh.healthLight,
-                        healthLabel: nh.healthLabel || lh.healthLabel,
-                        healthAction: nh.healthAction || lh.healthAction,
-                        synced: true
-                      };
-                    });
-                  } else {
-                    holdings = payload.holdings.map(nh => {
-                      const codeKey = String(nh.code || '').trim().toUpperCase();
-                      const old = prevMap[codeKey] || {};
-                      const def = defMap[codeKey] || {};
-                      const resolvedShares = (old.shares !== undefined && Number(old.shares) > 0)
-                        ? Number(old.shares)
-                        : ((nh.shares !== undefined && Number(nh.shares) > 0) ? Number(nh.shares) : (Number(def.shares) || 0));
-                      const resolvedAvgCost = (old.avgCost !== undefined && Number(old.avgCost) > 0)
-                        ? Number(old.avgCost)
-                        : ((nh.avgCost !== undefined && Number(nh.avgCost) > 0) ? Number(nh.avgCost) : (Number(def.avgCost) || 0));
-                      const resolvedPrice = (nh.currentPrice !== undefined && Number(nh.currentPrice) > 0)
-                        ? Number(nh.currentPrice)
-                        : ((old.currentPrice !== undefined && Number(old.currentPrice) > 0) ? Number(old.currentPrice) : (Number(def.currentPrice) || 0));
-                      return {
-                        ...def,
-                        ...old,
-                        ...nh,
-                        id: old.id || nh.id || codeKey,
-                        code: codeKey,
-                        name: nh.name || old.name || def.name || codeKey,
-                        shares: resolvedShares,
-                        avgCost: resolvedAvgCost,
-                        currentPrice: resolvedPrice,
-                        group: old.group || nh.group || def.group || '核心地基'
-                      };
-                    });
-                  }
-                }
-                if (Array.isArray(payload.autoDividends) && payload.autoDividends.length) {
-                  mergeAutoDividendsIntoCalendar(payload.autoDividends);
-                }
                 const cloudManualTs = String(payload.manualUpdatedAt || '');
                 const cloudHasNewerManual = Boolean(cloudManualTs && (!manualUpdatedAt || cloudManualTs > manualUpdatedAt));
-                const syncedManualParts = [];
+                if (Array.isArray(payload.holdings) && payload.holdings.length) {
+                  const prevMap = {};
+                  holdings.forEach(h => { prevMap[h.code] = h; });
+                  const defMap = {};
+                  DEFAULT_HOLDINGS.forEach(dh => { defMap[dh.code] = dh; });
+                  holdings = payload.holdings.map(nh => {
+                    const old = prevMap[nh.code] || {};
+                    const def = defMap[nh.code] || {};
+                    const resolvedShares = cloudHasNewerManual
+                      ? ((nh.shares !== undefined && Number(nh.shares) > 0) ? Number(nh.shares) : (Number(old.shares) || Number(def.shares) || 0))
+                      : ((old.shares !== undefined && Number(old.shares) > 0) ? Number(old.shares) : ((nh.shares !== undefined && Number(nh.shares) > 0) ? Number(nh.shares) : (Number(def.shares) || 0)));
+                    const resolvedAvgCost = cloudHasNewerManual
+                      ? ((nh.avgCost !== undefined && Number(nh.avgCost) > 0) ? Number(nh.avgCost) : (Number(old.avgCost) || Number(def.avgCost) || 0))
+                      : ((old.avgCost !== undefined && Number(old.avgCost) > 0) ? Number(old.avgCost) : ((nh.avgCost !== undefined && Number(nh.avgCost) > 0) ? Number(nh.avgCost) : (Number(def.avgCost) || 0)));
+                    const resolvedPrice = cloudHasNewerManual
+                      ? ((nh.currentPrice !== undefined && Number(nh.currentPrice) > 0) ? Number(nh.currentPrice) : (Number(old.currentPrice) || Number(def.currentPrice) || 0))
+                      : ((nh.currentPrice !== undefined && Number(nh.currentPrice) > 0) ? Number(nh.currentPrice) : ((old.currentPrice !== undefined && Number(old.currentPrice) > 0) ? Number(old.currentPrice) : (Number(def.currentPrice) || 0)));
+                    return {
+                      ...def,
+                      ...old,
+                      ...nh,
+                      id: old.id || nh.id || nh.code,
+                      name: nh.name || old.name || def.name || nh.code,
+                      shares: resolvedShares,
+                      avgCost: resolvedAvgCost,
+                      currentPrice: resolvedPrice,
+                      group: nh.group || old.group || def.group || '核心地基',
+                      synced: true
+                    };
+                  });
+                }
                 if (cloudHasNewerManual) {
-                  if (Object.prototype.hasOwnProperty.call(payload, 'dividends') && Array.isArray(payload.dividends)) {
-                    dividends = payload.dividends;
-                    syncedManualParts.push('股息');
-                  }
-                  if (Object.prototype.hasOwnProperty.call(payload, 'snapshots') && Array.isArray(payload.snapshots)) {
-                    snapshots = payload.snapshots;
-                    syncedManualParts.push('損益快照');
-                  }
-                  if (Object.prototype.hasOwnProperty.call(payload, 'trades') && Array.isArray(payload.trades)) {
-                    trades = payload.trades;
-                    syncedManualParts.push('買賣交割');
-                  }
-                  if (payload.capital && typeof payload.capital === 'object') {
-                    capital = { ...capital, ...payload.capital };
-                    syncedManualParts.push('現金水位');
-                  }
+                  if (Array.isArray(payload.dividends) && payload.dividends.length) dividends = payload.dividends;
+                  if (Array.isArray(payload.snapshots) && payload.snapshots.length) snapshots = payload.snapshots;
+                  if (Array.isArray(payload.trades) && payload.trades.length) trades = payload.trades;
+                  if (payload.capital && typeof payload.capital === 'object') capital = { ...capital, ...payload.capital };
                   touchManualUpdatedAt(cloudManualTs);
                 } else {
                   if (!manualUpdatedAt) {
@@ -3309,8 +3070,7 @@
                 saveData(false);
                 renderAll();
                 updatedFromFeed = true;
-                const manualSyncNote = syncedManualParts.length ? ('｜已同步較新手動資料：' + syncedManualParts.join('、')) : '';
-                showStatus('✅ 已從 GitHub 自動更新來源同步最新收盤價、五燈號與 9,3,3 KD' + (payload.updatedAt ? ('（資料時間：' + payload.updatedAt + '）') : '') + manualSyncNote, false);
+                showStatus('✅ 已從 GitHub 自動更新來源同步最新收盤價、五燈號與 9,3,3 KD' + (payload.updatedAt ? ('（資料時間：' + payload.updatedAt + '）') : ''), false);
               }
             }
           } catch (err) {
@@ -3326,7 +3086,7 @@
       }
 
 
-      const KEY_GH_TOKEN = 'tw_troops_v12_10_gh_token';
+      const KEY_GH_TOKEN = 'tw_troops_v12_8_gh_token';
       let ghPushToken = '';
       try { ghPushToken = localStorage.getItem(KEY_GH_TOKEN) || ''; } catch (e) {}
 
@@ -3370,27 +3130,27 @@
           }
 
           const pushedManualTs = touchManualUpdatedAt(new Date().toISOString());
-          const existingHoldingsMap = {};
-          if (Array.isArray(existingObj.holdings)) {
-            existingObj.holdings.forEach(h => {
-              if (h && h.code) existingHoldingsMap[String(h.code).trim().toUpperCase()] = h;
-            });
-          }
-          const mergedHoldingsOut = holdings.map(localH => {
-            const codeKey = String(localH.code || '').trim().toUpperCase();
-            const cloudH = existingHoldingsMap[codeKey] || {};
-            const resolvedPrice = (Number(localH.currentPrice) > 0)
-              ? Number(localH.currentPrice)
-              : ((cloudH.currentPrice !== undefined && Number(cloudH.currentPrice) > 0) ? Number(cloudH.currentPrice) : 0);
+          const baseHoldingsList = (existingObj.holdings && existingObj.holdings.length ? existingObj.holdings : holdings);
+          const mergedHoldingsOut = baseHoldingsList.map(h => {
+            const localH = holdings.find(x => x.code === h.code);
+            if (!localH) return h;
+            const localPrice = (localH.currentPrice !== undefined && Number(localH.currentPrice) > 0) ? Number(localH.currentPrice) : null;
+            const cloudPrice = (h.currentPrice !== undefined && Number(h.currentPrice) > 0) ? Number(h.currentPrice) : 0;
+            const finalPrice = localPrice !== null ? localPrice : cloudPrice;
             return {
-              ...cloudH,
-              ...localH,
-              code: codeKey,
-              currentPrice: resolvedPrice,
-              shares: Number(localH.shares) || 0,
-              avgCost: Number(localH.avgCost) || 0,
-              totalCostExact: getExactHoldingCost(localH)
+              ...h,
+              name: localH.name || h.name,
+              group: localH.group || h.group,
+              currentPrice: finalPrice,
+              shares: localH.shares,
+              avgCost: localH.avgCost
             };
+          });
+          const existingCodes = new Set(mergedHoldingsOut.map(x => x.code));
+          holdings.forEach(lh => {
+            if (!existingCodes.has(lh.code)) {
+              mergedHoldingsOut.push({ ...lh });
+            }
           });
 
           const updatedPayload = {
