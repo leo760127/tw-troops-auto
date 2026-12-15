@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-15 18:27",
+  "updatedAt": "2026-12-15 18:28",
   "marketDate": "2026-12-15",
-  "manualUpdatedAt": "2026-12-15T10:27:49.615Z",
+  "manualUpdatedAt": "2026-12-15T10:28:34.030Z",
   "capital": {
     "initialCost2026": 3905000,
     "cashAvailable": 14914,
@@ -2591,7 +2591,7 @@
       "code": "6217",
       "name": "中探針",
       "group": "突擊個股",
-      "currentPrice": 226.95,
+      "currentPrice": 81.9,
       "priceDate": "2026-12-14",
       "priceSource": "fallback_cost",
       "kVal": 50,
