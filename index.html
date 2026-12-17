@@ -517,6 +517,8 @@
       </div>
 
       <div class="table-card">
+        <div class="table-head-bar">
+          <h2>三大部隊資產總結表（含股息降本參考）</h2>
           <div style="display:flex; gap:8px;">
             <button type="button" class="btn-slate" id="btn-export-json">備份JSON</button>
             <button type="button" class="btn-sky" style="padding:5px 10px;" id="btn-export-csv">匯出 CSV</button>
@@ -1559,6 +1561,45 @@
             localStorage.setItem(KEY_MANUAL_TS, manualUpdatedAt);
           }
         } catch (e) {}
+      }
+
+      function syncUpcomingDividendShares(targetCode) {
+        const filterCode = targetCode ? String(targetCode).trim().toUpperCase() : '';
+        const updatedNames = [];
+        const needManualCheck = [];
+
+        dividends.forEach(d => {
+          // 僅處理「待發放」且「有填寫有效 YYYY-MM-DD 除息日」的紀錄
+          if (d.status !== 'UPCOMING') return;
+          const ex = String(d.exDate || '').trim();
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(ex)) return;
+          // 已過除息日：鎖定不更新
+          if (todayISO > ex) return;
+
+          const code = String(d.code || '').trim().toUpperCase();
+          if (filterCode && code !== filterCode) return;
+
+          const h = holdings.find(x => String(x.code || '').trim().toUpperCase() === code);
+          // 若找不到該檔或股數 <= 0（已出清），保留原公告股數不歸零
+          if (!h || Number(h.shares) <= 0) return;
+
+          const newShares = Math.floor(Number(h.shares));
+          if (Number(d.shares) === newShares) return;
+
+          d.shares = newShares;
+          const ps = Number(d.perShare) || 0;
+          if (ps > 0) {
+            d.amount = Math.max(0, Math.round(newShares * ps) - 10);
+          } else {
+            needManualCheck.push(d.name || code);
+          }
+          updatedNames.push((d.name || code) + '→' + newShares.toLocaleString('en-US') + '股');
+        });
+
+        if (updatedNames.length > 0) {
+          saveData(true); // 更新 manualUpdatedAt，方便跨裝置同步
+        }
+        return { updatedNames, needManualCheck };
       }
 
       function fmtMoney(n) {
@@ -3004,8 +3045,14 @@
           if (remain === 0) holdings.splice(idx, 1);
           else { item.shares = remain; item.currentPrice = price; item.synced = true; }
         }
+        const tradedCode = selVal === '__NEW__' ? '' : (holdings.find(h => h.id === selVal)?.code || '');
+        const divSync = syncUpcomingDividendShares(tradedCode);
         saveData(true); renderAll(); closeTradeModal();
-        showStatus('✅ 已更新庫存與交易明細', false);
+        if (divSync.updatedNames.length) {
+          showStatus('✅ 已更新庫存與交易明細；並同步未除息股息股數：' + divSync.updatedNames.join('、') + (divSync.needManualCheck.length ? '（無每股配息金額，請手動確認：' + divSync.needManualCheck.join('、') + '）' : ''), false);
+        } else {
+          showStatus('✅ 已更新庫存與交易明細', false);
+        }
       });
 
       document.getElementById('btn-sync').addEventListener('click', () => runAutoUpdatePipeline(true));
@@ -3256,20 +3303,27 @@
             liveMissing.push(h.name);
           }
         });
-        saveData(false);
+        const divSync = syncUpcomingDividendShares();
+        if (!divSync.updatedNames.length) {
+          saveData(false);
+        }
         renderAll();
+        const divSyncMsg = divSync.updatedNames.length
+          ? ('｜已同步未除息股數：' + divSync.updatedNames.join('、') + (divSync.needManualCheck.length ? '（請手動確認金額：' + divSync.needManualCheck.join('、') + '）' : ''))
+          : '';
 
         if (liveFetchedAny) {
           showStatus(
             (updatedFromFeed ? '✅ 已同步雲端資料並重抓 ' : '✅ 已重抓 ') +
             liveHit + '/' + holdings.length + ' 檔最新收盤價' +
-            (liveMissing.length ? ('（沿用最後價格：' + liveMissing.join('、') + '）') : ''),
+            (liveMissing.length ? ('（沿用最後價格：' + liveMissing.join('、') + '）') : '') +
+            divSyncMsg,
             false
           );
         } else if (!updatedFromFeed) {
-          showStatus('⚠️ 目前網路環境無法取得公開收盤行情，已保留現有價格', true);
+          showStatus('⚠️ 目前網路環境無法取得公開收盤行情，已保留現有價格' + divSyncMsg, true);
         } else {
-          showStatus('✅ 已同步雲端資料（公開收盤行情暂無新回應，已保留現有價格）', false);
+          showStatus('✅ 已同步雲端資料（公開收盤行情暫無新回應，已保留現有價格）' + divSyncMsg, false);
         }
 
         await fetchRadarFeed(false);
