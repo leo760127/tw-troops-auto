@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-17 22:21",
+  "updatedAt": "2026-12-17 23:20",
   "marketDate": "2026-12-17",
-  "manualUpdatedAt": "2026-12-17T14:21:44.702Z",
+  "manualUpdatedAt": "2026-12-17T15:20:32.150Z",
   "capital": {
     "initialCost2026": 3905000,
     "cashAvailable": 14914,
@@ -10,6 +10,19 @@
     "autoCashSync": true
   },
   "dividends": [
+    {
+      "id": "DIV_1797520791677",
+      "status": "UPCOMING",
+      "code": "00918",
+      "name": "大華優利高填息30",
+      "group": "核心地基",
+      "shares": 3361,
+      "exDate": "2026-12-18",
+      "payDate": "2027-01-13",
+      "perShare": 1.55,
+      "amount": 5200,
+      "note": "已扣匯費$10"
+    },
     {
       "id": "DIV_1797293480614",
       "status": "UPCOMING",
@@ -61,19 +74,6 @@
       "perShare": 1.25,
       "amount": 31812,
       "note": "12/16除息 · 1/13發放"
-    },
-    {
-      "id": "UP_00918",
-      "status": "UPCOMING",
-      "code": "00918",
-      "name": "大華優利高填息30",
-      "group": "核心地基",
-      "shares": 2931,
-      "exDate": "2026-12-18",
-      "payDate": "2027-01-13",
-      "perShare": 1.55,
-      "amount": 4543,
-      "note": "12/18除息 · 1/13發放"
     },
     {
       "id": "D_940_0102",
