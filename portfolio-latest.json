@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-17 15:37",
+  "updatedAt": "2026-12-17 22:21",
   "marketDate": "2026-12-17",
-  "manualUpdatedAt": "2026-12-16T07:49:31.675Z",
+  "manualUpdatedAt": "2026-12-17T14:21:44.702Z",
   "capital": {
     "initialCost2026": 3905000,
     "cashAvailable": 14914,
@@ -493,6 +493,18 @@
     }
   ],
   "snapshots": [
+    {
+      "date": "2026-12-17",
+      "totalCost": 4546959,
+      "totalValue": 3909691,
+      "coreVal": 1579568,
+      "accVal": 1673651,
+      "strikeVal": 656472,
+      "pnl": -643741,
+      "dailyPnl": 175217,
+      "pnlPct": -14.16,
+      "note": "元大帳面 · 每日快照"
+    },
     {
       "date": "2026-12-16",
       "totalCost": 4546959,
@@ -2097,7 +2109,7 @@
       "payDate": "2027-01-10",
       "estimatedPayDate": true,
       "perShare": 1.25,
-      "stockPerShare": 0.0,
+      "stockPerShare": 0,
       "source": "TWSE",
       "updatedAt": "2026-12-17 15:37"
     },
@@ -2111,7 +2123,7 @@
       "payDate": "2027-01-10",
       "estimatedPayDate": true,
       "perShare": 0.16,
-      "stockPerShare": 0.0,
+      "stockPerShare": 0,
       "source": "TWSE",
       "updatedAt": "2026-12-17 15:37"
     },
@@ -2125,7 +2137,7 @@
       "payDate": "2027-01-12",
       "estimatedPayDate": true,
       "perShare": 1.55,
-      "stockPerShare": 0.0,
+      "stockPerShare": 0,
       "source": "TWSE",
       "updatedAt": "2026-12-17 15:37"
     }
@@ -2138,7 +2150,7 @@
       "currentPrice": 25.57,
       "priceDate": "2026-12-17",
       "priceSource": "yfinance_newer_date",
-      "kVal": 16.0,
+      "kVal": 16,
       "dVal": 15.5,
       "kPrev": 6.7,
       "dPrev": 15.2,
@@ -2156,7 +2168,9 @@
       "healthLight": "blue",
       "healthLabel": "超跌低買",
       "healthAction": "越跌越買撿便宜",
-      "synced": true
+      "synced": true,
+      "shares": 25450,
+      "avgCost": 23.64
     },
     {
       "code": "009816",
@@ -2183,7 +2197,9 @@
       "healthLight": "blue",
       "healthLabel": "超跌低買",
       "healthAction": "越跌越買撿便宜",
-      "synced": true
+      "synced": true,
+      "shares": 42125,
+      "avgCost": 11.62
     },
     {
       "code": "00878",
@@ -2210,7 +2226,9 @@
       "healthLight": "blue",
       "healthLabel": "超跌低買",
       "healthAction": "越跌越買撿便宜",
-      "synced": true
+      "synced": true,
+      "shares": 6020,
+      "avgCost": 21.01
     },
     {
       "code": "0050",
@@ -2219,9 +2237,9 @@
       "currentPrice": 89.95,
       "priceDate": "2026-12-17",
       "priceSource": "yfinance_newer_date",
-      "kVal": 19.0,
+      "kVal": 19,
       "dVal": 21.6,
-      "kPrev": 11.0,
+      "kPrev": 11,
       "dPrev": 22.9,
       "kdGoldenCross": false,
       "kdDeathCross": false,
@@ -2237,7 +2255,9 @@
       "healthLight": "blue",
       "healthLabel": "超跌低買",
       "healthAction": "越跌越買撿便宜",
-      "synced": true
+      "synced": true,
+      "shares": 1199,
+      "avgCost": 75.77
     },
     {
       "code": "00918",
@@ -2264,7 +2284,9 @@
       "healthLight": "blue",
       "healthLabel": "超跌低買",
       "healthAction": "越跌越買撿便宜",
-      "synced": true
+      "synced": true,
+      "shares": 3361,
+      "avgCost": 32.4331
     },
     {
       "code": "00981A",
@@ -2291,7 +2313,9 @@
       "healthLight": "yellow",
       "healthLabel": "價值打底",
       "healthAction": "觀察等雙確認",
-      "synced": true
+      "synced": true,
+      "shares": 24580,
+      "avgCost": 21.43
     },
     {
       "code": "00982A",
@@ -2303,7 +2327,7 @@
       "kVal": 25.3,
       "dVal": 26.4,
       "kPrev": 13.9,
-      "dPrev": 27.0,
+      "dPrev": 27,
       "kdGoldenCross": false,
       "kdDeathCross": false,
       "macdHist": 0.027,
@@ -2318,7 +2342,9 @@
       "healthLight": "yellow",
       "healthLabel": "價值打底",
       "healthAction": "觀察等雙確認",
-      "synced": true
+      "synced": true,
+      "shares": 25863,
+      "avgCost": 16.6
     },
     {
       "code": "00991A",
@@ -2328,9 +2354,9 @@
       "priceDate": "2026-12-17",
       "priceSource": "yfinance_newer_date",
       "kVal": 20.9,
-      "dVal": 23.0,
+      "dVal": 23,
       "kPrev": 11.3,
-      "dPrev": 24.0,
+      "dPrev": 24,
       "kdGoldenCross": false,
       "kdDeathCross": false,
       "macdHist": 0.009,
@@ -2345,7 +2371,9 @@
       "healthLight": "yellow",
       "healthLabel": "價值打底",
       "healthAction": "觀察等雙確認",
-      "synced": true
+      "synced": true,
+      "shares": 31885,
+      "avgCost": 18.6268
     },
     {
       "code": "00988A",
@@ -2357,7 +2385,7 @@
       "kVal": 31.5,
       "dVal": 33.2,
       "kPrev": 20.5,
-      "dPrev": 34.0,
+      "dPrev": 34,
       "kdGoldenCross": false,
       "kdDeathCross": false,
       "macdHist": 0.093,
@@ -2372,13 +2400,15 @@
       "healthLight": "yellow",
       "healthLabel": "價值打底",
       "healthAction": "觀察等雙確認",
-      "synced": true
+      "synced": true,
+      "shares": 27110,
+      "avgCost": 13.89
     },
     {
       "code": "2313",
       "name": "華通",
       "group": "突擊個股",
-      "currentPrice": 186.0,
+      "currentPrice": 186,
       "priceDate": "2026-12-17",
       "priceSource": "yfinance_newer_date",
       "kVal": 31.5,
@@ -2399,17 +2429,19 @@
       "healthLight": "yellow",
       "healthLabel": "價值打底",
       "healthAction": "觀察等雙確認",
-      "synced": true
+      "synced": true,
+      "shares": 688,
+      "avgCost": 244.28
     },
     {
       "code": "2449",
       "name": "京元電子",
       "group": "突擊個股",
-      "currentPrice": 172.0,
+      "currentPrice": 172,
       "priceDate": "2026-12-17",
       "priceSource": "yfinance_newer_date",
-      "kVal": 32.0,
-      "dVal": 25.0,
+      "kVal": 32,
+      "dVal": 25,
       "kPrev": 15.9,
       "dPrev": 21.5,
       "kdGoldenCross": true,
@@ -2426,7 +2458,9 @@
       "healthLight": "green",
       "healthLabel": "升溫買點",
       "healthAction": "金叉＋MACD翻揚可加碼",
-      "synced": true
+      "synced": true,
+      "shares": 774,
+      "avgCost": 284.4
     },
     {
       "code": "2406",
@@ -2453,7 +2487,9 @@
       "healthLight": "green",
       "healthLabel": "升溫買點",
       "healthAction": "金叉＋MACD翻揚可加碼",
-      "synced": true
+      "synced": true,
+      "shares": 4150,
+      "avgCost": 43.76
     },
     {
       "code": "6155",
@@ -2462,7 +2498,7 @@
       "currentPrice": 40.8,
       "priceDate": "2026-12-17",
       "priceSource": "yfinance_newer_date",
-      "kVal": 32.0,
+      "kVal": 32,
       "dVal": 23.7,
       "kPrev": 16.6,
       "dPrev": 19.5,
@@ -2472,7 +2508,7 @@
       "macdPrev": 0.05,
       "macdTurningUp": true,
       "bias20": -3.02,
-      "volRatio": 2.0,
+      "volRatio": 2,
       "pe": 26.77,
       "yieldRate": 2.08,
       "trend": "up",
@@ -2480,7 +2516,9 @@
       "healthLight": "green",
       "healthLabel": "升溫買點",
       "healthAction": "金叉＋MACD翻揚可加碼",
-      "synced": true
+      "synced": true,
+      "shares": 1945,
+      "avgCost": 80.83
     },
     {
       "code": "6693",
@@ -2492,7 +2530,7 @@
       "kVal": 20.3,
       "dVal": 16.8,
       "kPrev": 10.9,
-      "dPrev": 15.0,
+      "dPrev": 15,
       "kdGoldenCross": true,
       "kdDeathCross": false,
       "macdHist": -0.038,
@@ -2507,7 +2545,9 @@
       "healthLight": "blue",
       "healthLabel": "超跌低買",
       "healthAction": "左側小額試單",
-      "synced": true
+      "synced": true,
+      "shares": 730,
+      "avgCost": 233.79
     },
     {
       "code": "5425",
@@ -2516,7 +2556,7 @@
       "currentPrice": 65.5,
       "priceDate": "2026-12-17",
       "priceSource": "yfinance_newer_date",
-      "kVal": 39.0,
+      "kVal": 39,
       "dVal": 29.9,
       "kPrev": 22.1,
       "dPrev": 25.4,
@@ -2534,7 +2574,9 @@
       "healthLight": "green",
       "healthLabel": "升溫買點",
       "healthAction": "金叉＋MACD翻揚可加碼",
-      "synced": true
+      "synced": true,
+      "shares": 590,
+      "avgCost": 122.62
     },
     {
       "code": "6217",
@@ -2546,7 +2588,7 @@
       "kVal": 30.2,
       "dVal": 24.1,
       "kPrev": 15.7,
-      "dPrev": 21.0,
+      "dPrev": 21,
       "kdGoldenCross": true,
       "kdDeathCross": false,
       "macdHist": 0.759,
@@ -2555,19 +2597,21 @@
       "bias20": -3.84,
       "volRatio": 0.96,
       "pe": null,
-      "yieldRate": 0.0,
+      "yieldRate": 0,
       "trend": "up",
       "trendNote": "金叉＋MACD翻揚可加碼 (2026-12-17)",
       "healthLight": "green",
       "healthLabel": "升溫買點",
       "healthAction": "金叉＋MACD翻揚可加碼",
-      "synced": true
+      "synced": true,
+      "shares": 393,
+      "avgCost": 226.95
     },
     {
       "code": "3357",
       "name": "臺慶科",
       "group": "突擊個股",
-      "currentPrice": 158.0,
+      "currentPrice": 158,
       "priceDate": "2026-12-17",
       "priceSource": "yfinance_newer_date",
       "kVal": 44.3,
@@ -2588,7 +2632,9 @@
       "healthLight": "green",
       "healthLabel": "升溫買點",
       "healthAction": "金叉＋MACD翻揚可加碼",
-      "synced": true
+      "synced": true,
+      "shares": 189,
+      "avgCost": 283.77
     },
     {
       "code": "2481",
@@ -2615,7 +2661,9 @@
       "healthLight": "green",
       "healthLabel": "升溫買點",
       "healthAction": "金叉＋MACD翻揚可加碼",
-      "synced": true
+      "synced": true,
+      "shares": 307,
+      "avgCost": 194.49
     },
     {
       "code": "8422",
@@ -2626,7 +2674,7 @@
       "priceSource": "yfinance_newer_date",
       "kVal": 70.9,
       "dVal": 66.4,
-      "kPrev": 64.0,
+      "kPrev": 64,
       "dPrev": 64.1,
       "kdGoldenCross": true,
       "kdDeathCross": false,
@@ -2642,7 +2690,9 @@
       "healthLight": "yellow",
       "healthLabel": "價值打底",
       "healthAction": "觀察等雙確認",
-      "synced": true
+      "synced": true,
+      "shares": 592,
+      "avgCost": 30.79
     },
     {
       "code": "6127",
@@ -2653,7 +2703,7 @@
       "priceSource": "yfinance_newer_date",
       "kVal": 35.6,
       "dVal": 28.3,
-      "kPrev": 20.0,
+      "kPrev": 20,
       "dPrev": 24.7,
       "kdGoldenCross": true,
       "kdDeathCross": false,
@@ -2663,13 +2713,15 @@
       "bias20": -1.03,
       "volRatio": 1.16,
       "pe": null,
-      "yieldRate": 0.0,
+      "yieldRate": 0,
       "trend": "up",
       "trendNote": "金叉＋MACD翻揚可加碼 (2026-12-17)",
       "healthLight": "green",
       "healthLabel": "升溫買點",
       "healthAction": "金叉＋MACD翻揚可加碼",
-      "synced": true
+      "synced": true,
+      "shares": 176,
+      "avgCost": 69.1
     }
   ]
 }
