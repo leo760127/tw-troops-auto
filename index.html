@@ -508,9 +508,15 @@
         </div>
       </div>
 
-      <div class="table-card">
+            <div class="table-card">
         <div class="table-head-bar">
-          <h2>三大部隊資產總結表（含股息降本參考）</h2>
+          <h2>🎯 三大部隊目標比重、地基 1:1 與現金水位區間</h2>
+          <span style="font-size:11px; color:var(--text-muted);" id="target-cash-band-badge">低檔 10% / 中性 20% / 高檔 30%</span>
+        </div>
+        <div style="padding:12px 14px;" class="tabular" id="target-allocation-panel"></div>
+      </div>
+
+      <div class="table-card">
           <div style="display:flex; gap:8px;">
             <button type="button" class="btn-slate" id="btn-export-json">備份JSON</button>
             <button type="button" class="btn-sky" style="padding:5px 10px;" id="btn-export-csv">匯出 CSV</button>
@@ -2233,6 +2239,124 @@
 
         document.getElementById('tab-holdings-label').textContent = '📋 庫存與體檢燈號 (' + holdings.length + ')';
 
+      function renderTargetAllocationPanel(stats, grandVal, cashVal) {
+        const panel = document.getElementById('target-allocation-panel');
+        if (!panel) return;
+
+        const targets = [
+          { name: '核心地基', targetPct: 45, color: '#38bdf8' },
+          { name: '加速器', targetPct: 45, color: '#a855f7' },
+          { name: '突擊個股', targetPct: 10, color: '#f59e0b' }
+        ];
+
+        const troopRowsHtml = targets.map(t => {
+          const st = stats.find(x => x.name === t.name) || { val: 0 };
+          const actualPct = grandVal > 0 ? (st.val / grandVal) * 100 : 0;
+          const diffPct = actualPct - t.targetPct;
+          const targetVal = Math.round(grandVal * (t.targetPct / 100));
+          const gapVal = Math.round(st.val - targetVal);
+          const diffColor = Math.abs(diffPct) <= 3 ? '#34d399' : (diffPct > 0 ? '#fb7185' : '#38bdf8');
+          const diffLabel = (diffPct > 0 ? '+' : '') + diffPct.toFixed(1) + '% (' + fmtSigned(gapVal) + ')';
+          return '<div style="background:rgba(2,6,23,0.58);border:1px solid #1e293b;border-radius:10px;padding:9px 11px;margin-bottom:8px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;">' +
+              '<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + t.color + ';margin-right:6px;"></span>' + t.name + ' <span style="color:#94a3b8;font-weight:500;">(目標 ' + t.targetPct + '%)</span></span>' +
+              '<span style="color:' + diffColor + ';">現況 ' + actualPct.toFixed(1) + '% · 差 ' + diffLabel + '</span>' +
+            '</div>' +
+            '<div style="font-size:11px;color:#94a3b8;margin-top:4px;display:flex;justify-content:space-between;">' +
+              '<span>現值 ' + fmtMoney(st.val) + '</span>' +
+              '<span>目標水位 ' + fmtMoney(targetVal) + '</span>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        // 地基內部：高股息 vs 市值型 (目標 1:1 = 50% : 50%)
+        const baseHoldings = holdings.filter(h => h.group === '核心地基');
+        let highDivVal = 0;
+        let marketEtfVal = 0;
+        let baseOtherVal = 0;
+        baseHoldings.forEach(h => {
+          const v = Math.round((Number(h.shares) || 0) * (Number(h.currentPrice) || 0));
+          const aType = classifyAssetType(h.code, h.group);
+          if (aType === 'high_div') highDivVal += v;
+          else if (aType === 'market_etf') marketEtfVal += v;
+          else baseOtherVal += v;
+        });
+        const coreTotalVal = stats.find(x => x.name === '核心地基')?.val || (highDivVal + marketEtfVal + baseOtherVal);
+        const hdPct = coreTotalVal > 0 ? (highDivVal / coreTotalVal) * 100 : 0;
+        const mePct = coreTotalVal > 0 ? (marketEtfVal / coreTotalVal) * 100 : 0;
+        const pairBase = highDivVal + marketEtfVal;
+        const halfPair = Math.round(pairBase / 2);
+        const hdDiffHalf = highDivVal - halfPair;
+
+        const coreSplitHtml = '<div style="background:rgba(2,6,23,0.58);border:1px solid rgba(56,189,248,0.28);border-radius:10px;padding:10px 12px;">' +
+          '<div style="font-size:12.5px;font-weight:700;color:#38bdf8;margin-bottom:6px;">⚖️ 核心地基內部配置（目標 高股息 : 市值型 = 1 : 1）</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">' +
+            '<div style="background:rgba(15,23,42,0.85);padding:8px;border-radius:8px;border:1px solid #1e293b;">' +
+              '<div style="color:#94a3b8;font-size:11px;">高股息 ETF（00919/00878/00918等）</div>' +
+              '<div style="font-weight:700;color:#2dd4bf;margin-top:2px;">' + fmtMoney(highDivVal) + ' <span style="font-size:11px;">(' + hdPct.toFixed(1) + '%)</span></div>' +
+            '</div>' +
+            '<div style="background:rgba(15,23,42,0.85);padding:8px;border-radius:8px;border:1px solid #1e293b;">' +
+              '<div style="color:#94a3b8;font-size:11px;">市值型 ETF（0050/009816等）</div>' +
+              '<div style="font-weight:700;color:#38bdf8;margin-top:2px;">' + fmtMoney(marketEtfVal) + ' <span style="font-size:11px;">(' + mePct.toFixed(1) + '%)</span></div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="font-size:11px;color:#cbd5e1;margin-top:7px;">' +
+            '1:1 平衡參考（高股息＋市值型合計 ' + fmtMoney(pairBase) + '，各半 ' + fmtMoney(halfPair) + '）：高股息目前 ' +
+            (hdDiffHalf >= 0 ? ('多出 ' + fmtMoney(hdDiffHalf)) : ('少 ' + fmtMoney(Math.abs(hdDiffHalf)))) +
+            (baseOtherVal > 0 ? (' · 地基其他標的 ' + fmtMoney(baseOtherVal)) : '') +
+          '</div>' +
+        '</div>';
+
+        // 現金水位區間：持股總值的 10%（股市低檔）/ 20%（中性）/ 30%（股市高檔）
+        const c10 = Math.round(grandVal * 0.10);
+        const c20 = Math.round(grandVal * 0.20);
+        const c30 = Math.round(grandVal * 0.30);
+        const actualCashRatio = grandVal > 0 ? (cashVal / grandVal) * 100 : 0;
+
+        let regimeText = '低於低檔 10% 建議水位';
+        let regimeColor = '#fb7185';
+        if (actualCashRatio >= 30) {
+          regimeText = '已達高檔 30% 防禦水位';
+          regimeColor = '#34d399';
+        } else if (actualCashRatio >= 20) {
+          regimeText = '位於 20%～30% 中高檔區間';
+          regimeColor = '#38bdf8';
+        } else if (actualCashRatio >= 10) {
+          regimeText = '位於 10%～20% 低檔至中性區間';
+          regimeColor = '#fbbf24';
+        }
+
+        const cashBandHtml = '<div style="background:rgba(2,6,23,0.58);border:1px solid rgba(45,212,191,0.28);border-radius:10px;padding:10px 12px;margin-top:8px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+            '<span style="font-size:12.5px;font-weight:700;color:#2dd4bf;">💧 現金水位目標區間（佔持股現值 ' + actualCashRatio.toFixed(1) + '%）</span>' +
+            '<span style="font-size:11.5px;font-weight:700;color:' + regimeColor + ';">' + regimeText + '</span>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;font-size:11.5px;">' +
+            '<div style="background:rgba(15,23,42,0.85);padding:7px 8px;border-radius:8px;border:1px solid #1e293b;">' +
+              '<div style="color:#38bdf8;font-weight:700;">股市低檔 (10%)</div>' +
+              '<div style="font-weight:700;margin-top:2px;">' + fmtMoney(c10) + '</div>' +
+              '<div style="color:#94a3b8;font-size:10.5px;">差額 ' + fmtSigned(cashVal - c10) + '</div>' +
+            '</div>' +
+            '<div style="background:rgba(15,23,42,0.85);padding:7px 8px;border-radius:8px;border:1px solid #1e293b;">' +
+              '<div style="color:#fbbf24;font-weight:700;">中性區間 (20%)</div>' +
+              '<div style="font-weight:700;margin-top:2px;">' + fmtMoney(c20) + '</div>' +
+              '<div style="color:#94a3b8;font-size:10.5px;">差額 ' + fmtSigned(cashVal - c20) + '</div>' +
+            '</div>' +
+            '<div style="background:rgba(15,23,42,0.85);padding:7px 8px;border-radius:8px;border:1px solid #1e293b;">' +
+              '<div style="color:#fb7185;font-weight:700;">股市高檔 (30%)</div>' +
+              '<div style="font-weight:700;margin-top:2px;">' + fmtMoney(c30) + '</div>' +
+              '<div style="color:#94a3b8;font-size:10.5px;">差額 ' + fmtSigned(cashVal - c30) + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+        panel.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;">' +
+          '<div>' + troopRowsHtml + '</div>' +
+          '<div>' + coreSplitHtml + cashBandHtml + '</div>' +
+        '</div>';
+      }
+
+        renderTargetAllocationPanel(stats, grandVal, cashVal);
         renderPieChart(stats, grandVal);
         renderNextMonthDividendsBox(upcomingList);
 
@@ -3068,9 +3192,7 @@
                   }
                 }
                 saveData(false);
-                renderAll();
                 updatedFromFeed = true;
-                showStatus('✅ 已從 GitHub 自動更新來源同步最新收盤價、五燈號與 9,3,3 KD' + (payload.updatedAt ? ('（資料時間：' + payload.updatedAt + '）') : ''), false);
               }
             }
           } catch (err) {
@@ -3079,9 +3201,77 @@
             }
           }
         }
-        if (!updatedFromFeed) {
-          await syncPricesAndKD(false);
+
+        // 方法二：無論是否讀到雲端 JSON，都再向 TWSE / TPEx 重抓一次最新收盤價並疊加；抓不到則保留現有價格
+        const livePriceMap = {};
+        let liveFetchedAny = false;
+        try {
+          const r1 = await fetch('https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL');
+          if (r1.ok) {
+            const d1 = await r1.json();
+            if (Array.isArray(d1)) {
+              d1.forEach(it => {
+                if (it.Code && it.ClosingPrice) {
+                  const p = parseFloat(String(it.ClosingPrice).replace(/,/g, ''));
+                  if (!isNaN(p) && p > 0) {
+                    livePriceMap[it.Code.trim().toUpperCase()] = p;
+                    liveFetchedAny = true;
+                  }
+                }
+              });
+            }
+          }
+        } catch (e) {}
+        try {
+          const r2 = await fetch('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes');
+          if (r2.ok) {
+            const d2 = await r2.json();
+            if (Array.isArray(d2)) {
+              d2.forEach(it => {
+                const code = it.SecuritiesCompanyCode || it.Code;
+                const close = it.Close || it.ClosingPrice;
+                if (code && close) {
+                  const p = parseFloat(String(close).replace(/,/g, ''));
+                  if (!isNaN(p) && p > 0) {
+                    livePriceMap[String(code).trim().toUpperCase()] = p;
+                    liveFetchedAny = true;
+                  }
+                }
+              });
+            }
+          }
+        } catch (e) {}
+
+        let liveHit = 0;
+        const liveMissing = [];
+        holdings.forEach(h => {
+          const c = String(h.code || '').trim().toUpperCase();
+          if (livePriceMap[c]) {
+            h.currentPrice = livePriceMap[c];
+            h.synced = true;
+            liveHit++;
+          } else {
+            // 保留最後更新的價格（不覆蓋、不退回成本價）
+            h.synced = false;
+            liveMissing.push(h.name);
+          }
+        });
+        saveData(false);
+        renderAll();
+
+        if (liveFetchedAny) {
+          showStatus(
+            (updatedFromFeed ? '✅ 已同步雲端資料並重抓 ' : '✅ 已重抓 ') +
+            liveHit + '/' + holdings.length + ' 檔最新收盤價' +
+            (liveMissing.length ? ('（沿用最後價格：' + liveMissing.join('、') + '）') : ''),
+            false
+          );
+        } else if (!updatedFromFeed) {
+          showStatus('⚠️ 目前網路環境無法取得公開收盤行情，已保留現有價格', true);
+        } else {
+          showStatus('✅ 已同步雲端資料（公開收盤行情暂無新回應，已保留現有價格）', false);
         }
+
         await fetchRadarFeed(false);
       }
 
