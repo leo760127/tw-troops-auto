@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-21 18:01",
+  "updatedAt": "2026-12-21 18:03",
   "marketDate": "2026-12-21",
-  "manualUpdatedAt": "2026-12-21T10:01:57.270Z",
+  "manualUpdatedAt": "2026-12-21T10:03:59.497Z",
   "capital": {
     "initialCost2026": 3905000,
     "cashAvailable": 14854,
@@ -496,13 +496,13 @@
     {
       "date": "2026-12-21",
       "totalCost": 4546959,
-      "totalValue": 3963822,
+      "totalValue": 3964483,
       "coreVal": 1618297,
       "accVal": 1687803,
-      "strikeVal": 657722,
-      "pnl": -589686,
-      "dailyPnl": 94967,
-      "pnlPct": -12.97,
+      "strikeVal": 658383,
+      "pnl": -589027,
+      "dailyPnl": 95626,
+      "pnlPct": -12.95,
       "note": "元大帳面 · 每日快照"
     },
     {
@@ -2647,7 +2647,7 @@
       "code": "3357",
       "name": "臺慶科",
       "group": "突擊個股",
-      "currentPrice": 157.5,
+      "currentPrice": 161,
       "priceDate": "2026-12-18",
       "priceSource": "official_close_only",
       "kVal": 50,
