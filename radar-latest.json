@@ -1,22 +1,22 @@
 {
-  "updatedAt": "2026-12-21 15:54",
+  "updatedAt": "2026-12-22 15:42",
   "items": [
     {
       "code": "2845",
       "name": "遠東銀",
       "source": "SCAN",
-      "price": 11.5,
-      "score": 70,
+      "price": 11.4,
+      "score": 60,
       "light": "blue",
       "lightLabel": "超跌低買",
       "action": "低檔超賣＋動能翻揚分批低接",
-      "pe": 11.34,
-      "yieldRate": 5.5,
-      "kVal": 13.9,
-      "dVal": 10.6,
-      "bias20": -3.14,
-      "volRatio": 1.38,
-      "reason": "低PE(11.3) + 殖利率5.5% + MACD柱狀向上翻揚",
+      "pe": 11.39,
+      "yieldRate": 5.48,
+      "kVal": 11.8,
+      "dVal": 11.0,
+      "bias20": -3.57,
+      "volRatio": 0.96,
+      "reason": "低PE(11.4) + 殖利率5.5% + MACD柱狀向上翻揚",
       "rank": 1
     }
   ]
