@@ -1,11 +1,13 @@
 """
 1. 更新現有持股收盤價、9,3,3 KD、MACD、20MA乖離率、量比、PE/殖利率與「五燈號體檢」 -> portfolio-latest.json
-2. 排除現有持股，合併「手動觀察 (watchlist.txt)」＋「全市場基本面海選」-> 評分排行 Top 10 -> radar-latest.json
+2. 排除現有持股，合併「手動觀察 (watchlist.txt)」＋「同業相對PE海選（含金融/電子/航運/傳產/ETF）」-> 評分排行 Top 10 -> radar-latest.json
 """
 
 import json
 import os
 import re
+import statistics
+import time
 from datetime import datetime, timezone, timedelta
 import urllib.request
 import pandas as pd
@@ -15,6 +17,14 @@ import yfinance as yf
 TZ_TW = timezone(timedelta(hours=8))
 NOW_STR = datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M")
 TODAY_STR = datetime.now(TZ_TW).strftime("%Y-%m-%d")
+
+# 避免 GitHub Actions 寫入 yfinance 時區快取造成 database is locked
+YF_CACHE_DIR = "/tmp/yf_tz_cache"
+os.makedirs(YF_CACHE_DIR, exist_ok=True)
+try:
+    yf.set_tz_cache_location(YF_CACHE_DIR)
+except Exception:
+    pass
 
 HOLDINGS = [
     {"code": "00919", "name": "群益台灣精選高息", "group": "核心地基", "market": "TW", "avgCost": 23.64},
@@ -41,7 +51,53 @@ HOLDINGS = [
 
 HIGH_DIV_ETFS = {"00919", "00878", "00918", "0056", "00940", "00713", "00929"}
 MARKET_ETFS = {"0050", "009816", "006208"}
+TRAD_PREFIXES = ("11", "12", "13", "14", "15", "16", "17", "20", "21", "22", "25", "27", "29", "99")
 PRESERVED_MANUAL_KEYS = ("manualUpdatedAt", "capital", "dividends", "snapshots", "trades")
+
+
+def sector_group(code):
+    c = str(code).strip().upper()
+    if c.startswith("00"):
+        return "ETF"
+    if c.startswith("28"):
+        return "FIN"
+    if c.startswith("26"):
+        return "SHIP"
+    if c.startswith(TRAD_PREFIXES):
+        return "TRAD"
+    return "TECH_OTHER"
+
+
+def peer_bucket(code, market):
+    sg = sector_group(code)
+    if sg == "ETF":
+        return "ETF"
+    if sg == "FIN":
+        return f"FIN_{market}"
+    if sg == "SHIP":
+        return "SHIP"
+    if sg == "TRAD":
+        return f"TRAD_{market}"
+    return f"TECH_{market}"
+
+
+def compute_peer_median_pe(market_info):
+    buckets = {}
+    for code, it in market_info.items():
+        if not code.isdigit() or str(code).startswith("00"):
+            continue
+        pe = it.get("pe")
+        if pe is None or not (0 < pe < 200):
+            continue
+        b = peer_bucket(code, it.get("market", "TW"))
+        buckets.setdefault(b, []).append(float(pe))
+    medians = {}
+    for b, vals in buckets.items():
+        if len(vals) >= 4:
+            medians[b] = statistics.median(vals)
+    all_pe = [v for vals in buckets.values() for v in vals]
+    medians["_ALL"] = statistics.median(all_pe) if all_pe else 18.0
+    return medians
 
 
 def fetch_json(url, timeout=20):
@@ -335,30 +391,43 @@ def evaluate_holding_health(h, ind, pe):
     return "yellow", "價值打底", ("續抱領息" if asset == "high_div" else "觀察等雙確認")
 
 
-def score_radar_candidate(item, ind):
+def score_radar_candidate(item, ind, peer_medians):
     score = 0
     reasons = []
     pe = item.get("pe")
     pb = item.get("pb")
     yld = item.get("yieldRate")
-    is_etf = str(item["code"]).startswith("00")
+    code = str(item["code"]).upper()
+    sg = sector_group(code)
 
-    if is_etf:
+    if sg == "ETF":
         score += 14
         if yld and yld >= 5.0:
             score += 10
             reasons.append(f"高息{yld:.1f}%")
     else:
-        if pe and 0 < pe <= 15:
-            score += 20
-            reasons.append(f"低PE({pe:.1f})")
-        elif pe and 15 < pe <= 20:
-            score += 10
-            reasons.append(f"PE合理({pe:.1f})")
+        bucket = peer_bucket(code, item.get("market", "TW"))
+        peer_pe = peer_medians.get(bucket) or peer_medians.get("_ALL", 18.0)
+        if pe and pe > 0 and peer_pe > 0:
+            rel_pe = pe / peer_pe
+            if rel_pe <= 0.75:
+                score += 22
+                reasons.append(f"同業折價(PE {pe:.1f} vs {peer_pe:.1f})")
+            elif rel_pe <= 1.05:
+                score += 14
+                reasons.append(f"同業合理(PE {pe:.1f} vs {peer_pe:.1f})")
+            elif rel_pe <= 1.35:
+                score += 6
+                reasons.append(f"略高同業(PE {pe:.1f})")
+            else:
+                score -= 8
+        elif pe is not None and pe <= 0:
+            score -= 10
+
         if yld and yld >= 4.5:
-            score += 6
+            score += 5
             reasons.append(f"殖利率{yld:.1f}%")
-        elif pb and 0 < pb <= 1.4:
+        elif pb and 0 < pb <= 1.5:
             score += 5
             reasons.append(f"低PB({pb:.1f})")
 
@@ -428,7 +497,7 @@ def score_radar_candidate(item, ind):
     else:
         light, label, act = "yellow", "價值打底", "等待雙訊號共振再出手"
 
-    return score, light, label, act, " + ".join(reasons[:3]) or "嚴格篩選候選"
+    return score, light, label, act, " + ".join(reasons[:3]) or "同業相對評分候選"
 
 
 def load_watchlist(filepath="watchlist.txt"):
@@ -448,22 +517,33 @@ def download_history_batch(code_market_list):
     if not yf_tickers:
         return {}
     result = {}
-    chunk_size = 40
+    chunk_size = 30
     for i in range(0, len(yf_tickers), chunk_size):
         chunk = yf_tickers[i:i + chunk_size]
-        try:
-            data = yf.download(chunk, period="3mo", interval="1d", group_by="ticker", progress=False, threads=True)
-            if len(chunk) == 1:
-                t = chunk[0]
-                code = t.split(".")[0]
-                result[code] = data
-            else:
-                for t in chunk:
+        for attempt in range(2):
+            try:
+                data = yf.download(
+                    chunk,
+                    period="3mo",
+                    interval="1d",
+                    group_by="ticker",
+                    progress=False,
+                    threads=False,
+                )
+                if len(chunk) == 1:
+                    t = chunk[0]
                     code = t.split(".")[0]
-                    if t in data.columns.get_level_values(0):
-                        result[code] = data[t]
-        except Exception as e:
-            print("yf.download chunk error:", e)
+                    result[code] = data
+                else:
+                    for t in chunk:
+                        code = t.split(".")[0]
+                        if hasattr(data, "columns") and isinstance(data.columns, pd.MultiIndex):
+                            if t in data.columns.get_level_values(0):
+                                result[code] = data[t]
+                break
+            except Exception as e:
+                print(f"yf.download chunk attempt {attempt + 1} error:", e)
+                time.sleep(1.5)
     return result
 
 
@@ -497,18 +577,13 @@ def parse_roc_or_iso_date(raw_val):
 
 
 def fetch_dividend_announcements(holdings_list):
-    """
-    查詢上市/上櫃除權息預告與近期股利資訊，篩選與現有持股相關且尚未過期或近期除息/發放的公告。
-    """
     target_codes = {str(h["code"]).strip().upper(): h for h in holdings_list}
     announcements = []
-
     endpoints = [
         ("TWSE", "https://openapi.twse.com.tw/v1/exchangeReport/TWT48U_ALL"),
         ("TPEx", "https://www.tpex.org.tw/openapi/v1/tpex_ex_dividend_rights"),
         ("TPEx_ALT", "https://www.tpex.org.tw/openapi/v1/mops_ex_dividend_rights"),
     ]
-
     for src_name, url in endpoints:
         try:
             rows = fetch_json(url)
@@ -523,43 +598,23 @@ def fetch_dividend_announcements(holdings_list):
                 ).strip().upper()
                 if code not in target_codes:
                     continue
-
                 ex_raw = (
-                    r.get("Date")
-                    or r.get("ExDividendDate")
-                    or r.get("ExRightsDate")
-                    or r.get("除權息日期")
-                    or r.get("除息日")
-                    or r.get("除權日")
+                    r.get("Date") or r.get("ExDividendDate") or r.get("ExRightsDate")
+                    or r.get("除權息日期") or r.get("除息日") or r.get("除權日")
                 )
                 pay_raw = (
-                    r.get("PaymentDate")
-                    or r.get("DividendPaymentDate")
-                    or r.get("CashDividendPaymentDate")
-                    or r.get("發放日")
-                    or r.get("股利發放日")
-                    or r.get("現金股利發放日")
+                    r.get("PaymentDate") or r.get("DividendPaymentDate") or r.get("CashDividendPaymentDate")
+                    or r.get("發放日") or r.get("股利發放日") or r.get("現金股利發放日")
                 )
                 cash_div = to_float(
-                    r.get("CashDividend")
-                    or r.get("CashEarningsDistribution")
-                    or r.get("現金股利")
-                    or r.get("每股現金股利")
+                    r.get("CashDividend") or r.get("CashEarningsDistribution") or r.get("現金股利") or r.get("每股現金股利")
                 )
                 stock_div = to_float(
-                    r.get("StockDividend")
-                    or r.get("BonusShares")
-                    or r.get("無償配股率")
-                    or r.get("每股無償配股")
+                    r.get("StockDividend") or r.get("BonusShares") or r.get("無償配股率") or r.get("每股無償配股")
                 )
-                event_type = str(
-                    r.get("EventType") or r.get("除權息") or ("除息" if (cash_div or 0) > 0 else "除權息")
-                ).strip()
-
+                event_type = str(r.get("EventType") or r.get("除權息") or ("除息" if (cash_div or 0) > 0 else "除權息")).strip()
                 ex_date = parse_roc_or_iso_date(ex_raw)
                 pay_date = parse_roc_or_iso_date(pay_raw)
-
-                # 若無明確發放日，台股多數於除息日後約 18~28 個日曆日發放，可標示為預估發放日
                 estimated_pay = False
                 if not pay_date and ex_date and (cash_div or 0) > 0:
                     try:
@@ -568,12 +623,9 @@ def fetch_dividend_announcements(holdings_list):
                         estimated_pay = True
                     except Exception:
                         pass
-
-                # 僅保留近期（含前 30 天至今與未來）的除息或發放公告
                 ref_date = pay_date or ex_date
                 if ref_date and ref_date < (datetime.strptime(TODAY_STR, "%Y-%m-%d") - timedelta(days=30)).strftime("%Y-%m-%d"):
                     continue
-
                 h_info = target_codes[code]
                 announcements.append({
                     "id": f"AUTO_{code}_{ex_date or 'NA'}_{pay_date or 'NA'}",
@@ -592,7 +644,6 @@ def fetch_dividend_announcements(holdings_list):
         except Exception as e:
             print(f"Dividend announcement fetch warning ({src_name}):", e)
 
-    # 去重（依 code + exDate + payDate + perShare）
     dedup = {}
     for item in announcements:
         key = (item["code"], item.get("exDate"), item.get("payDate"), item.get("perShare"), item.get("stockPerShare"))
@@ -605,7 +656,8 @@ def main():
     print(f"[{NOW_STR}] 開始執行台股三大部隊 v12.3 自動更新...")
     preserved_state = load_existing_portfolio_state("portfolio-latest.json")
     market_info = load_market_fundamentals()
-    print(f"已載入全市場總表：{len(market_info)} 檔")
+    peer_medians = compute_peer_median_pe(market_info)
+    print(f"已載入全市場總表：{len(market_info)} 檔 | 同業 PE 中位數：{peer_medians}")
 
     h_pairs = [(h["code"], h["market"]) for h in HOLDINGS]
     h_hist = download_history_batch(h_pairs)
@@ -712,21 +764,37 @@ def main():
 
     watchlist = load_watchlist("watchlist.txt")
 
-    scan_candidates = []
+    # 跨大類分流候選：同業估值折價/合理、航運/傳產量能、電子/動能高量
+    value_pool = []
+    ship_trad_pool = []
+    tech_momentum_pool = []
+
     for code, it in market_info.items():
         if not code.isdigit() and not code.startswith("00"):
             continue
         if len(code) > 6 or not it.get("close") or it["close"] < 10:
             continue
-        if it["volLots"] < 1000 or it["chgPct"] > 7.0:
+        if it["volLots"] < 600 or it["chgPct"] > 8.0:
             continue
+        sg = sector_group(code)
         pe, pb, yld = it.get("pe"), it.get("pb"), it.get("yieldRate")
-        is_val = (pe is not None and 0 < pe <= 22) or (yld is not None and yld >= 4.5) or (pb is not None and 0 < pb <= 1.6)
-        if is_val:
-            scan_candidates.append(it)
+        bucket = peer_bucket(code, it.get("market", "TW"))
+        peer_pe = peer_medians.get(bucket) or peer_medians.get("_ALL", 18.0)
 
-    scan_candidates.sort(key=lambda x: x["volLots"], reverse=True)
-    scan_top = scan_candidates[:100]
+        rel_ok = (pe is not None and 0 < pe <= peer_pe * 1.2)
+        is_val = rel_ok or (yld is not None and yld >= 4.5) or (pb is not None and 0 < pb <= 1.6)
+        if is_val:
+            value_pool.append(it)
+        if sg in ("SHIP", "TRAD") and it["volLots"] >= 1200:
+            ship_trad_pool.append(it)
+        elif sg == "TECH_OTHER" and it["volLots"] >= 2500:
+            tech_momentum_pool.append(it)
+
+    value_pool.sort(key=lambda x: x["volLots"], reverse=True)
+    ship_trad_pool.sort(key=lambda x: x["volLots"], reverse=True)
+    tech_momentum_pool.sort(key=lambda x: x["volLots"], reverse=True)
+
+    scan_top = value_pool[:50] + ship_trad_pool[:30] + tech_momentum_pool[:30]
 
     held_codes = {str(h["code"]).strip().upper() for h in HOLDINGS}
     merged = {}
@@ -748,7 +816,7 @@ def main():
         ind = calc_indicators(r_hist.get(code))
         if not ind:
             continue
-        score, light, label, act, reason = score_radar_candidate(it, ind)
+        score, light, label, act, reason = score_radar_candidate(it, ind, peer_medians)
         resolved_price, _, _ = resolve_latest_price(
             official_close=it.get("close"),
             official_date=it.get("closeDate"),
@@ -760,6 +828,7 @@ def main():
             "code": code,
             "name": it.get("name", code),
             "source": it["source"],
+            "sector": sector_group(code),
             "price": resolved_price,
             "score": score,
             "light": light,
@@ -769,20 +838,47 @@ def main():
             "yieldRate": it.get("yieldRate"),
             "kVal": ind["kVal"],
             "dVal": ind["dVal"],
+            "kdGoldenCross": ind["kdGoldenCross"],
+            "macdTurningUp": ind["macdTurningUp"],
             "bias20": ind["bias20"],
             "volRatio": ind["volRatio"],
             "reason": reason,
         })
 
-    strict_filtered = [x for x in scored_list if x["score"] >= 55 and (x.get("kdGoldenCross") or x.get("macdTurningUp") or (x.get("kVal", 50) <= 20))]
+    strict_filtered = [
+        x for x in scored_list
+        if x["score"] >= 55 and (x.get("kdGoldenCross") or x.get("macdTurningUp") or (x.get("kVal", 50) <= 20))
+    ]
     strict_filtered.sort(key=lambda x: x["score"], reverse=True)
-    top10 = strict_filtered[:10]
+
+    # Top 10 跨大類分散上限（不足 10 檔再由高分候補遞補）
+    sector_caps = {"FIN": 3, "SHIP": 3, "TRAD": 4, "ETF": 3, "TECH_OTHER": 6}
+    sector_counts = {k: 0 for k in sector_caps}
+    top10 = []
+    overflow = []
+
+    for row in strict_filtered:
+        sg = row.get("sector") or sector_group(row["code"])
+        cap = sector_caps.get(sg, 5)
+        if sector_counts.get(sg, 0) >= cap:
+            overflow.append(row)
+            continue
+        top10.append(row)
+        sector_counts[sg] = sector_counts.get(sg, 0) + 1
+        if len(top10) == 10:
+            break
+
+    for row in overflow:
+        if len(top10) == 10:
+            break
+        top10.append(row)
+
     for idx, row in enumerate(top10, 1):
         row["rank"] = idx
 
     with open("radar-latest.json", "w", encoding="utf-8") as f:
         json.dump({"updatedAt": NOW_STR, "items": top10}, f, ensure_ascii=False, indent=2)
-    print(f"已寫入 radar-latest.json（嚴格篩選 Top {len(top10)}）")
+    print(f"已寫入 radar-latest.json（嚴格篩選 Top {len(top10)}，分佈：{sector_counts}）")
 
 
 if __name__ == "__main__":
