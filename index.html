@@ -2278,87 +2278,6 @@
         }).join('');
       }
 
-      function renderAll() {
-        const groups = [
-          { name: '核心地基', color: '#38bdf8', badgeClass: 'badge-core' },
-          { name: '加速器', color: '#a855f7', badgeClass: 'badge-acc' },
-          { name: '突擊個股', color: '#f59e0b', badgeClass: 'badge-strike' }
-        ];
-
-        const receivedList = dividends.filter(d => d.status === 'RECEIVED');
-        const upcomingList = dividends.filter(d => d.status === 'UPCOMING').sort((a, b) => (a.payDate || '').localeCompare(b.payDate || ''));
-
-        const ytdDivTotal = receivedList.reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
-        const ytdRealizedTotal = trades.filter(t => t.side === 'SELL').reduce((acc, t) => acc + (Number(t.realizedPnl) || 0), 0);
-        const ytdTotalPocket = ytdDivTotal + ytdRealizedTotal;
-
-        const monthlyAvgDiv = Math.round(ytdDivTotal / 12);
-        const monthlyAvgRealized = Math.round(ytdRealizedTotal / 12);
-        const monthlyAvgPocket = Math.round(ytdTotalPocket / 12);
-
-        let grandCost = 0, grandVal = 0, grandPnl = 0, grandExitCost = 0;
-        const stats = groups.map(g => {
-          const list = holdings.filter(h => h.group === g.name);
-          const gDiv = receivedList.filter(d => d.group === g.name).reduce((s, d) => s + (Number(d.amount) || 0), 0);
-          let cost = 0, val = 0, pnl = 0;
-          list.forEach(h => {
-            const m = calcHoldingMetrics(h);
-            cost += m.cost;
-            val += m.val;
-            pnl += m.pnl;
-            grandExitCost += m.estExitCost;
-          });
-          const adjCost = Math.max(0, cost - gDiv);
-          const pct = cost > 0 ? (pnl / cost) * 100 : 0;
-          grandCost += cost;
-          grandVal += val;
-          grandPnl += pnl;
-          return { ...g, count: list.length, cost, adjCost, gDiv, val, pnl, pct };
-        });
-
-        const grandPct = grandCost > 0 ? (grandPnl / grandCost) * 100 : 0;
-        const grandAdjCost = Math.max(0, grandCost - ytdDivTotal);
-
-        document.getElementById('kpi-cost').textContent = fmtMoney(grandCost);
-        document.getElementById('kpi-after-div-cost').textContent = '股息降本後：' + fmtMoney(grandAdjCost);
-        document.getElementById('kpi-val').textContent = fmtMoney(grandVal);
-        document.getElementById('kpi-fee-note').textContent = pnlMode === 'broker'
-          ? ('已預扣賣出稅費約 -' + fmtMoney(grandExitCost))
-          : ('未扣賣出稅費 (預估稅費約 ' + fmtMoney(grandExitCost) + ')');
-
-        document.getElementById('kpi-pnl-label').textContent = pnlMode === 'broker' ? '當時未實現損益' : '純價差未實現損益';
-        const kpiPnl = document.getElementById('kpi-pnl');
-        kpiPnl.textContent = fmtSigned(grandPnl);
-        kpiPnl.className = 'kpi-val ' + pnlClass(grandPnl);
-        document.getElementById('kpi-pct').textContent = (grandPct > 0 ? '+' : '') + grandPct.toFixed(2) + '%';
-
-        const elYtdDiv = document.getElementById('kpi-ytd-div');
-        if (elYtdDiv) {
-          elYtdDiv.textContent = ytdDivTotal > 0 ? ('+$' + Math.round(ytdDivTotal).toLocaleString('en-US')) : fmtMoney(ytdDivTotal);
-          elYtdDiv.className = ytdDivTotal > 0 ? 'kpi-val text-up' : 'kpi-val text-teal';
-        }
-        document.getElementById('kpi-monthly-avg-div').textContent = '12月攤算月均：' + fmtMoney(monthlyAvgDiv) + '/月';
-
-        const cashVal = Number(capital.cashAvailable) || 0;
-        const settleVal = Number(capital.pendingSettle) || 0;
-        const afterSettle = cashVal + settleVal;
-        document.getElementById('cap-initial').textContent = fmtMoney(capital.initialCost2026);
-        document.getElementById('cap-cash').textContent = fmtMoney(cashVal);
-        document.getElementById('cap-after-settle').textContent = '扣待交割後：' + fmtSigned(afterSettle);
-        document.getElementById('settle-summary-note').textContent = capital.settleNote || ('可用 ' + fmtMoney(cashVal) + ' · 待交割 ' + fmtSigned(settleVal));
-
-        const elReal = document.getElementById('cap-realized');
-        elReal.textContent = fmtSigned(ytdRealizedTotal);
-        elReal.className = 'kpi-val ' + pnlClass(ytdRealizedTotal);
-        document.getElementById('cap-realized-avg').textContent = '月平均已實現：' + fmtSigned(monthlyAvgRealized) + '/月';
-
-        const elPocket = document.getElementById('cap-total-pocket');
-        elPocket.textContent = fmtSigned(ytdTotalPocket);
-        elPocket.className = 'kpi-val ' + pnlClass(ytdTotalPocket);
-        document.getElementById('cap-pocket-avg').textContent = '月均現金落袋：' + fmtSigned(monthlyAvgPocket) + '/月';
-
-        document.getElementById('tab-holdings-label').textContent = '📋 庫存與體檢燈號 (' + holdings.length + ')';
-
       function renderTargetAllocationPanel(stats, grandVal, cashVal) {
         const panel = document.getElementById('target-allocation-panel');
         if (!panel) return;
@@ -2476,9 +2395,90 @@
         '</div>';
       }
 
-        renderTargetAllocationPanel(stats, grandVal, cashVal);
-        renderPieChart(stats, grandVal);
-        renderNextMonthDividendsBox(upcomingList);
+      function renderAll() {
+        const groups = [
+          { name: '核心地基', color: '#38bdf8', badgeClass: 'badge-core' },
+          { name: '加速器', color: '#a855f7', badgeClass: 'badge-acc' },
+          { name: '突擊個股', color: '#f59e0b', badgeClass: 'badge-strike' }
+        ];
+
+        const receivedList = dividends.filter(d => d.status === 'RECEIVED');
+        const upcomingList = dividends.filter(d => d.status === 'UPCOMING').sort((a, b) => (a.payDate || '').localeCompare(b.payDate || ''));
+
+        const ytdDivTotal = receivedList.reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
+        const ytdRealizedTotal = trades.filter(t => t.side === 'SELL').reduce((acc, t) => acc + (Number(t.realizedPnl) || 0), 0);
+        const ytdTotalPocket = ytdDivTotal + ytdRealizedTotal;
+
+        const monthlyAvgDiv = Math.round(ytdDivTotal / 12);
+        const monthlyAvgRealized = Math.round(ytdRealizedTotal / 12);
+        const monthlyAvgPocket = Math.round(ytdTotalPocket / 12);
+
+        let grandCost = 0, grandVal = 0, grandPnl = 0, grandExitCost = 0;
+        const stats = groups.map(g => {
+          const list = holdings.filter(h => h.group === g.name);
+          const gDiv = receivedList.filter(d => d.group === g.name).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+          let cost = 0, val = 0, pnl = 0;
+          list.forEach(h => {
+            const m = calcHoldingMetrics(h);
+            cost += m.cost;
+            val += m.val;
+            pnl += m.pnl;
+            grandExitCost += m.estExitCost;
+          });
+          const adjCost = Math.max(0, cost - gDiv);
+          const pct = cost > 0 ? (pnl / cost) * 100 : 0;
+          grandCost += cost;
+          grandVal += val;
+          grandPnl += pnl;
+          return { ...g, count: list.length, cost, adjCost, gDiv, val, pnl, pct };
+        });
+
+        const grandPct = grandCost > 0 ? (grandPnl / grandCost) * 100 : 0;
+        const grandAdjCost = Math.max(0, grandCost - ytdDivTotal);
+
+        document.getElementById('kpi-cost').textContent = fmtMoney(grandCost);
+        document.getElementById('kpi-after-div-cost').textContent = '股息降本後：' + fmtMoney(grandAdjCost);
+        document.getElementById('kpi-val').textContent = fmtMoney(grandVal);
+        document.getElementById('kpi-fee-note').textContent = pnlMode === 'broker'
+          ? ('已預扣賣出稅費約 -' + fmtMoney(grandExitCost))
+          : ('未扣賣出稅費 (預估稅費約 ' + fmtMoney(grandExitCost) + ')');
+
+        document.getElementById('kpi-pnl-label').textContent = pnlMode === 'broker' ? '當時未實現損益' : '純價差未實現損益';
+        const kpiPnl = document.getElementById('kpi-pnl');
+        kpiPnl.textContent = fmtSigned(grandPnl);
+        kpiPnl.className = 'kpi-val ' + pnlClass(grandPnl);
+        document.getElementById('kpi-pct').textContent = (grandPct > 0 ? '+' : '') + grandPct.toFixed(2) + '%';
+
+        const elYtdDiv = document.getElementById('kpi-ytd-div');
+        if (elYtdDiv) {
+          elYtdDiv.textContent = ytdDivTotal > 0 ? ('+$' + Math.round(ytdDivTotal).toLocaleString('en-US')) : fmtMoney(ytdDivTotal);
+          elYtdDiv.className = ytdDivTotal > 0 ? 'kpi-val text-up' : 'kpi-val text-teal';
+        }
+        document.getElementById('kpi-monthly-avg-div').textContent = '12月攤算月均：' + fmtMoney(monthlyAvgDiv) + '/月';
+
+        const cashVal = Number(capital.cashAvailable) || 0;
+        const settleVal = Number(capital.pendingSettle) || 0;
+        const afterSettle = cashVal + settleVal;
+        document.getElementById('cap-initial').textContent = fmtMoney(capital.initialCost2026);
+        document.getElementById('cap-cash').textContent = fmtMoney(cashVal);
+        document.getElementById('cap-after-settle').textContent = '扣待交割後：' + fmtSigned(afterSettle);
+        document.getElementById('settle-summary-note').textContent = capital.settleNote || ('可用 ' + fmtMoney(cashVal) + ' · 待交割 ' + fmtSigned(settleVal));
+
+        const elReal = document.getElementById('cap-realized');
+        elReal.textContent = fmtSigned(ytdRealizedTotal);
+        elReal.className = 'kpi-val ' + pnlClass(ytdRealizedTotal);
+        document.getElementById('cap-realized-avg').textContent = '月平均已實現：' + fmtSigned(monthlyAvgRealized) + '/月';
+
+        const elPocket = document.getElementById('cap-total-pocket');
+        elPocket.textContent = fmtSigned(ytdTotalPocket);
+        elPocket.className = 'kpi-val ' + pnlClass(ytdTotalPocket);
+        document.getElementById('cap-pocket-avg').textContent = '月均現金落袋：' + fmtSigned(monthlyAvgPocket) + '/月';
+
+        document.getElementById('tab-holdings-label').textContent = '📋 庫存與體檢燈號 (' + holdings.length + ')';
+
+        try { renderTargetAllocationPanel(stats, grandVal, cashVal); } catch (e) { console.error('renderTargetAllocationPanel error:', e); }
+        try { renderPieChart(stats, grandVal); } catch (e) { console.error('renderPieChart error:', e); }
+        try { renderNextMonthDividendsBox(upcomingList); } catch (e) { console.error('renderNextMonthDividendsBox error:', e); }
 
         document.getElementById('summary-tbody').innerHTML = stats.map(s => {
           const ratio = grandVal > 0 ? (s.val / grandVal) * 100 : 0;
@@ -2586,12 +2586,12 @@
           elWDiff.className = pnlClass(dailyWealthDiff);
         }
 
-        renderWeeklyNetChart();
-        renderMonthlyCashflowChart();
-        renderDividendsTables();
-        renderTradesTable();
-        renderCalendar();
-        renderRadarTable();
+        try { renderWeeklyNetChart(); } catch (e) { console.error('renderWeeklyNetChart error:', e); }
+        try { renderMonthlyCashflowChart(); } catch (e) { console.error('renderMonthlyCashflowChart error:', e); }
+        try { renderDividendsTables(); } catch (e) { console.error('renderDividendsTables error:', e); }
+        try { renderTradesTable(); } catch (e) { console.error('renderTradesTable error:', e); }
+        try { renderCalendar(); } catch (e) { console.error('renderCalendar error:', e); }
+        try { renderRadarTable(); } catch (e) { console.error('renderRadarTable error:', e); }
 
         const histEl = document.getElementById('history-list');
         const sortedDesc = [...snapshots].sort((a, b) => b.date.localeCompare(a.date));
