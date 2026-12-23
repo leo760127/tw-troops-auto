@@ -3534,6 +3534,53 @@
         btnPushGh.addEventListener('click', () => pushStateToGitHub(''));
       }
 
+            const btnPushGh = document.getElementById('btn-push-github-state');
+      if (btnPushGh) {
+        btnPushGh.addEventListener('click', () => pushStateToGitHub(''));
+      }
+
+      async function triggerMarketWorkflow() {
+        const tok = (inpAsToken ? inpAsToken.value.trim() : '') || ghPushToken;
+        if (!tok) {
+          showStatus('⚠️ 請先在「⚙️ 自動更新設定」填入 GitHub Token（需開啟 Actions: Read and write 權限）', true);
+          return;
+        }
+        const btn = document.getElementById('btn-trigger-workflow');
+        if (btn) btn.disabled = true;
+        showStatus('🚀 正在觸發 GitHub Actions 重新抓收盤與算 KD...', false);
+
+        try {
+          const workflowFile = 'update-market.yml';
+          const url = 'https://api.github.com/repos/leo760127/tw-troops-auto/actions/workflows/' + workflowFile + '/dispatches';
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Authorization': 'Bearer ' + tok,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ ref: 'main' })
+          });
+
+          if (resp.status === 204) {
+            showStatus('✅ 已送出重跑排程指令！約 1～2 分鐘跑完後，再按「🔄 同步收盤與KD」抓最新結果。', false);
+          } else {
+            const errTxt = await resp.text();
+            showStatus('⚠️ 觸發失敗（HTTP ' + resp.status + '）：' + errTxt.slice(0, 140), true);
+          }
+        } catch (err) {
+          showStatus('⚠️ 觸發過程發生錯誤：' + err.message, true);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      const btnTriggerWf = document.getElementById('btn-trigger-workflow');
+      if (btnTriggerWf) {
+        btnTriggerWf.addEventListener('click', triggerMarketWorkflow);
+      }
+
+      const btnOpenAs = document.getElementById('btn-open-autosync');
       const btnOpenAs = document.getElementById('btn-open-autosync');
       const modalAs = document.getElementById('autosync-modal');
       const btnCloseAs = document.getElementById('btn-close-autosync');
