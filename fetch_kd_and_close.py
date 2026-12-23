@@ -159,15 +159,20 @@ def extract_row_date(row):
 
 def load_existing_portfolio_state(filepath="portfolio-latest.json"):
     if not os.path.exists(filepath):
-        return {}
+        return {}, {}
     try:
         with open(filepath, "r", encoding="utf-8") as f:
             data = json.load(f)
         if isinstance(data, dict):
-            return {k: data[k] for k in PRESERVED_MANUAL_KEYS if k in data}
+            preserved = {k: data[k] for k in PRESERVED_MANUAL_KEYS if k in data}
+            prev_holdings = {}
+            for item in (data.get("holdings") or []):
+                if isinstance(item, dict) and item.get("code"):
+                    prev_holdings[str(item["code"]).strip().upper()] = item
+            return preserved, prev_holdings
     except Exception as e:
         print("Load existing portfolio-latest.json warning:", e)
-    return {}
+    return {}, {}
 
 
 def load_market_fundamentals():
@@ -654,7 +659,7 @@ def fetch_dividend_announcements(holdings_list):
 
 def main():
     print(f"[{NOW_STR}] 開始執行台股三大部隊 v12.3 自動更新...")
-    preserved_state = load_existing_portfolio_state("portfolio-latest.json")
+    preserved_state, prev_holdings_map = load_existing_portfolio_state("portfolio-latest.json")
     market_info = load_market_fundamentals()
     peer_medians = compute_peer_median_pe(market_info)
     print(f"已載入全市場總表：{len(market_info)} 檔 | 同業 PE 中位數：{peer_medians}")
@@ -712,14 +717,30 @@ def main():
                 "synced": True,
             })
         else:
+            prev_h = prev_holdings_map.get(code, {})
+            prev_price = to_float(prev_h.get("currentPrice"))
+            prev_date = prev_h.get("priceDate")
             fallback_price, price_date, price_src = resolve_latest_price(
                 official_close=official_close,
                 official_date=official_date,
-                yf_price=None,
-                yf_date=None,
+                yf_price=prev_price,
+                yf_date=prev_date,
                 fallback_cost=h.get("avgCost", 0),
             )
             date_tag = f" ({price_date})" if price_date else ""
+            kept_k = to_float(prev_h.get("kVal"), 50.0)
+            kept_d = to_float(prev_h.get("dVal"), 50.0)
+            kept_k_prev = to_float(prev_h.get("kPrev"), kept_k)
+            kept_d_prev = to_float(prev_h.get("dPrev"), kept_d)
+            kept_macd_hist = to_float(prev_h.get("macdHist"), 0.0)
+            kept_macd_prev = to_float(prev_h.get("macdPrev"), 0.0)
+            kept_macd_up = bool(prev_h.get("macdTurningUp", False))
+            kept_bias20 = to_float(prev_h.get("bias20"), 0.0)
+            kept_vol_ratio = to_float(prev_h.get("volRatio"), 1.0)
+            kept_trend = prev_h.get("trend") or "flat"
+            kept_light = prev_h.get("healthLight") or "yellow"
+            kept_label = prev_h.get("healthLabel") or "價值打底"
+            kept_action = prev_h.get("healthAction") or "沿用官方收盤價"
             out_holdings.append({
                 "code": code,
                 "name": h["name"],
@@ -727,25 +748,25 @@ def main():
                 "currentPrice": fallback_price,
                 "priceDate": price_date,
                 "priceSource": price_src,
-                "kVal": 50.0,
-                "dVal": 50.0,
-                "kPrev": 50.0,
-                "dPrev": 50.0,
-                "kdGoldenCross": False,
-                "kdDeathCross": False,
-                "macdHist": 0.0,
-                "macdPrev": 0.0,
-                "macdTurningUp": False,
-                "bias20": 0.0,
-                "volRatio": 1.0,
+                "kVal": kept_k,
+                "dVal": kept_d,
+                "kPrev": kept_k_prev,
+                "dPrev": kept_d_prev,
+                "kdGoldenCross": bool(prev_h.get("kdGoldenCross", False)),
+                "kdDeathCross": bool(prev_h.get("kdDeathCross", False)),
+                "macdHist": kept_macd_hist,
+                "macdPrev": kept_macd_prev,
+                "macdTurningUp": kept_macd_up,
+                "bias20": kept_bias20,
+                "volRatio": kept_vol_ratio,
                 "pe": pe,
                 "yieldRate": yld,
-                "trend": "flat",
-                "trendNote": f"沿用官方收盤價（K線待補齊）{date_tag}",
-                "healthLight": "yellow",
-                "healthLabel": "價值打底",
-                "healthAction": "沿用官方收盤價",
-                "synced": False,
+                "trend": kept_trend,
+                "trendNote": f"沿用官方收盤價（保留前次KD）{date_tag}",
+                "healthLight": kept_light,
+                "healthLabel": kept_label,
+                "healthAction": kept_action,
+                "synced": bool(official_close is not None and float(official_close) > 0),
             })
 
     auto_dividends = fetch_dividend_announcements(HOLDINGS)
