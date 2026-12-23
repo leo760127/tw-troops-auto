@@ -3534,11 +3534,6 @@
         btnPushGh.addEventListener('click', () => pushStateToGitHub(''));
       }
 
-            const btnPushGh = document.getElementById('btn-push-github-state');
-      if (btnPushGh) {
-        btnPushGh.addEventListener('click', () => pushStateToGitHub(''));
-      }
-
       async function triggerMarketWorkflow() {
         const tok = (inpAsToken ? inpAsToken.value.trim() : '') || ghPushToken;
         if (!tok) {
@@ -3580,7 +3575,6 @@
         btnTriggerWf.addEventListener('click', triggerMarketWorkflow);
       }
 
-      const btnOpenAs = document.getElementById('btn-open-autosync');
       const btnOpenAs = document.getElementById('btn-open-autosync');
       const modalAs = document.getElementById('autosync-modal');
       const btnCloseAs = document.getElementById('btn-close-autosync');
