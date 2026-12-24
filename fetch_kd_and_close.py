@@ -677,19 +677,26 @@ def main():
         official_date = m_data.get("closeDate")
         ind = calc_indicators(h_hist.get(code))
 
+        prev_h = prev_holdings_map.get(code, {}) if isinstance(prev_holdings_map, dict) else {}
+        kept_shares = int(prev_h["shares"]) if prev_h.get("shares") not in (None, "", 0) and float(prev_h.get("shares") or 0) > 0 else h.get("shares")
+        kept_avg_cost = round(float(prev_h["avgCost"]), 2) if prev_h.get("avgCost") not in (None, "", 0) and float(prev_h.get("avgCost") or 0) > 0 else h.get("avgCost", 0)
+        h_eval = {**h, "avgCost": kept_avg_cost}
+        if kept_shares is not None:
+            h_eval["shares"] = kept_shares
+
         if ind:
             resolved_price, price_date, price_src = resolve_latest_price(
                 official_close=official_close,
                 official_date=official_date,
                 yf_price=ind["price"],
                 yf_date=ind.get("lastDate"),
-                fallback_cost=h.get("avgCost", 0),
+                fallback_cost=kept_avg_cost,
             )
             ind_for_eval = {**ind, "price": resolved_price}
-            light, label, action = evaluate_holding_health(h, ind_for_eval, pe)
+            light, label, action = evaluate_holding_health(h_eval, ind_for_eval, pe)
             trend = "up" if ind["kVal"] > ind["dVal"] else ("down" if ind["kVal"] < ind["dVal"] else "flat")
             date_tag = f" ({price_date})" if price_date else ""
-            out_holdings.append({
+            entry = {
                 "code": code,
                 "name": h["name"],
                 "group": h["group"],
@@ -715,7 +722,12 @@ def main():
                 "healthLabel": label,
                 "healthAction": action,
                 "synced": True,
-            })
+            }
+            if kept_shares is not None:
+                entry["shares"] = kept_shares
+            if kept_avg_cost is not None and kept_avg_cost > 0:
+                entry["avgCost"] = kept_avg_cost
+            out_holdings.append(entry)
         else:
             prev_h = prev_holdings_map.get(code, {})
             prev_price = to_float(prev_h.get("currentPrice"))
@@ -741,7 +753,7 @@ def main():
             kept_light = prev_h.get("healthLight") or "yellow"
             kept_label = prev_h.get("healthLabel") or "價值打底"
             kept_action = prev_h.get("healthAction") or "沿用官方收盤價"
-            out_holdings.append({
+            fallback_entry = {
                 "code": code,
                 "name": h["name"],
                 "group": h["group"],
@@ -767,7 +779,12 @@ def main():
                 "healthLabel": kept_label,
                 "healthAction": kept_action,
                 "synced": bool(official_close is not None and float(official_close) > 0),
-            })
+            }
+            if kept_shares is not None:
+                fallback_entry["shares"] = kept_shares
+            if kept_avg_cost is not None and kept_avg_cost > 0:
+                fallback_entry["avgCost"] = kept_avg_cost
+            out_holdings.append(fallback_entry)
 
     auto_dividends = fetch_dividend_announcements(HOLDINGS)
     print(f"已查詢持股除權息公告：{len(auto_dividends)} 筆")
