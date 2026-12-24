@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-24 17:32",
+  "updatedAt": "2026-12-24 17:35",
   "marketDate": "2026-12-24",
-  "manualUpdatedAt": "2026-12-24T09:32:22.283Z",
+  "manualUpdatedAt": "2026-12-24T09:35:16.926Z",
   "capital": {
     "initialCost2026": 3905000,
     "cashAvailable": 14854,
@@ -493,6 +493,18 @@
     }
   ],
   "snapshots": [
+    {
+      "date": "2026-12-24",
+      "totalCost": 4547050,
+      "totalValue": 3791453,
+      "coreVal": 1582461,
+      "accVal": 1586517,
+      "strikeVal": 622475,
+      "pnl": -761845,
+      "dailyPnl": 84991,
+      "pnlPct": -16.75,
+      "note": "元大帳面 · 每日快照"
+    },
     {
       "date": "2026-12-23",
       "totalCost": 4546959,
