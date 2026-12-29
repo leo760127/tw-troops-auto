@@ -544,9 +544,10 @@ def download_history_batch(code_market_list):
             try:
                 data = yf.download(
                     chunk,
-                    period="3mo",
+                    period="1y",
                     interval="1d",
                     group_by="ticker",
+                    auto_adjust=False,
                     progress=False,
                     threads=False,
                 )
