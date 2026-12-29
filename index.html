@@ -1374,15 +1374,36 @@
           return { light: 'blue', icon: '🔵', label: '超跌低買', action: assetType === 'stock' ? '左側小額試單' : '越跌越買撿便宜' };
         }
 
+        const isLowZone = k <= 20;
+        const macdHistDelta = (h.macdHistDelta !== undefined && h.macdHistDelta !== null) ? Number(h.macdHistDelta) : (macdHist - macdPrev);
+        const nearGoldenCross = isLowZone && (k < d) && ((d - k) <= 3.5) && (macdUp || macdHistDelta > 0);
+        const lowGoldenCross = isLowZone && (k > d) && (kdGolden || macdUp);
+
+        if (lowGoldenCross) {
+          return { light: 'green', icon: '🟢', label: '低檔金叉', action: assetType === 'high_div' ? '分批加碼領息' : '20下金叉＋動能翻揚' };
+        }
+
         if (k > d && k <= 60 && macdUp && (kdGolden || h.trend === 'up')) {
           return { light: 'green', icon: '🟢', label: '升溫買點', action: assetType === 'high_div' ? '分批加碼領息' : '金叉＋MACD翻揚可加碼' };
         }
 
         if (k < d && (kdDeath || bias < -1.5 || h.trend === 'down') && macdWeak) {
-          return { light: 'gray', icon: '⚪', label: '弱勢整理', action: '先觀望不接刀' };
+          return {
+            light: 'gray',
+            icon: '⚪',
+            label: '弱勢整理',
+            action: nearGoldenCross ? '⚡ 準金叉觀察 · 不接刀' : '先觀望不接刀'
+          };
         }
 
-        return { light: 'yellow', icon: '🟡', label: '價值打底', action: assetType === 'high_div' ? '續抱領息' : '觀察等雙確認' };
+        return {
+          light: 'yellow',
+          icon: '🟡',
+          label: '價值打底',
+          action: nearGoldenCross
+            ? (assetType === 'high_div' ? '⚡ 準金叉觀察 · 續抱領息' : '⚡ 準金叉觀察 · 等雙確認')
+            : (assetType === 'high_div' ? '續抱領息' : '觀察等雙確認')
+        };
       }
 
       const KEY_MANUAL_WATCH = 'tw_troops_v12_manual_watch';
