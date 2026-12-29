@@ -457,12 +457,18 @@ def score_radar_candidate(item, ind, peer_medians):
     macd_up = bool(ind.get("macdTurningUp", False))
     macd_hist = ind.get("macdHist", 0.0) or 0.0
 
-    if kd_golden and macd_up and k <= 65:
-        score += 36
-        reasons.append("金叉＋MACD翻揚雙確認")
+    if kd_golden and macd_up and k <= 20:
+        score += 42
+        reasons.append("低檔(≤20)金叉＋MACD雙確認")
+    elif kd_golden and k <= 20:
+        score += 28
+        reasons.append("低檔(≤20)KD金叉")
+    elif kd_golden and macd_up and k <= 35:
+        score += 26
+        reasons.append("中低檔金叉＋MACD雙確認")
     elif kd_golden and k <= 65:
-        score += 24
-        reasons.append("KD黃金交叉")
+        score += 10
+        reasons.append("中檔金叉(留意反壓)")
 
     if macd_up and macd_hist > 0:
         score += 20
@@ -510,12 +516,14 @@ def score_radar_candidate(item, ind, peer_medians):
 
     score = max(0, min(100, int(round(score))))
 
-    if k <= 20 and macd_up:
+    if k <= 20 and kd_golden and macd_up:
+        light, label, act = "green", "低檔金叉", "20下金叉＋MACD雙確認"
+    elif k <= 20 and macd_up:
         light, label, act = "blue", "超跌低買", "低檔超賣＋動能翻揚分批低接"
-    elif kd_golden and macd_up and k <= 60:
-        light, label, act = "green", "升溫買點", "金叉與MACD雙確認可分批買進"
+    elif kd_golden and macd_up and k <= 35:
+        light, label, act = "green", "升溫買點", "中低檔雙確認可試單"
     else:
-        light, label, act = "yellow", "價值打底", "等待雙訊號共振再出手"
+        light, label, act = "yellow", "價值打底", "等待低檔雙訊號共振"
 
     return score, light, label, act, " + ".join(reasons[:3]) or "同業相對評分候選"
 
@@ -902,9 +910,13 @@ def main():
             "reason": reason,
         })
 
+    # 嚴格只抓「低檔 (KD <= 20)」或「中低檔 (KD <= 35) 金叉＋MACD翻揚雙確認」，排除聯電這種 40~55 中軸假金叉
     strict_filtered = [
         x for x in scored_list
-        if x["score"] >= 55 and (x.get("kdGoldenCross") or x.get("macdTurningUp") or (x.get("kVal", 50) <= 20))
+        if x["score"] >= 55 and (
+            (x.get("kVal", 50) <= 20 and (x.get("kdGoldenCross") or x.get("macdTurningUp")))
+            or (x.get("kVal", 50) <= 35 and x.get("kdGoldenCross") and x.get("macdTurningUp"))
+        )
     ]
     strict_filtered.sort(key=lambda x: x["score"], reverse=True)
 
