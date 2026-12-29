@@ -369,10 +369,16 @@ def evaluate_holding_health(h, ind, pe):
     is_profit = price > cost if cost > 0 else False
     k, d, bias = ind["kVal"], ind["dVal"], ind["bias20"]
     k_up = k > d
+    kd_golden = bool(ind.get("kdGoldenCross", False))
     kd_death = bool(ind.get("kdDeathCross", False))
     macd_up = bool(ind.get("macdTurningUp", False))
     macd_hist = ind.get("macdHist", 0.0) or 0.0
-    macd_weak = (not macd_up) and (macd_hist <= 0 or (ind.get("macdHistDelta", 0.0) or 0.0) < 0)
+    macd_delta = ind.get("macdHistDelta", 0.0) or 0.0
+    macd_weak = (not macd_up) and (macd_hist <= 0 or macd_delta < 0)
+
+    is_low_zone = k <= 20
+    near_low_gc = is_low_zone and (not k_up) and ((d - k) <= 3.5) and (macd_up or macd_delta > 0)
+    low_gc = is_low_zone and k_up and (kd_golden or macd_up)
 
     if asset != "high_div" and is_profit:
         red_bias = 8.0 if asset == "market_etf" else (10.0 if asset == "active_etf" else 12.0)
@@ -386,14 +392,23 @@ def evaluate_holding_health(h, ind, pe):
         act = "左側小額試單" if asset == "stock" else "越跌越買撿便宜"
         return "blue", "超跌低買", act
 
-    if k_up and k <= 60 and macd_up and (ind.get("kdGoldenCross", False) or ind["volRatio"] >= 1.1):
+    if low_gc:
+        act = "分批加碼領息" if asset == "high_div" else "20下金叉＋動能翻揚"
+        return "green", "低檔金叉", act
+
+    if k_up and k <= 60 and macd_up and (kd_golden or ind["volRatio"] >= 1.1):
         act = "分批加碼領息" if asset == "high_div" else "金叉＋MACD翻揚可加碼"
         return "green", "升溫買點", act
 
     if (not k_up) and (kd_death or bias < -1.5) and macd_weak:
-        return "gray", "弱勢整理", "先觀望不接刀"
+        act = "⚡ 準金叉觀察 · 不接刀" if near_low_gc else "先觀望不接刀"
+        return "gray", "弱勢整理", act
 
-    return "yellow", "價值打底", ("續抱領息" if asset == "high_div" else "觀察等雙確認")
+    if near_low_gc:
+        act = "⚡ 準金叉觀察 · 續抱領息" if asset == "high_div" else "⚡ 準金叉觀察 · 等雙確認"
+    else:
+        act = "續抱領息" if asset == "high_div" else "觀察等雙確認"
+    return "yellow", "價值打底", act
 
 
 def score_radar_candidate(item, ind, peer_medians):
@@ -711,6 +726,7 @@ def main():
                 "kdDeathCross": ind["kdDeathCross"],
                 "macdHist": ind["macdHist"],
                 "macdPrev": ind["macdPrev"],
+                "macdHistDelta": ind["macdHistDelta"],
                 "macdTurningUp": ind["macdTurningUp"],
                 "bias20": ind["bias20"],
                 "volRatio": ind["volRatio"],
@@ -746,6 +762,7 @@ def main():
             kept_d_prev = to_float(prev_h.get("dPrev"), kept_d)
             kept_macd_hist = to_float(prev_h.get("macdHist"), 0.0)
             kept_macd_prev = to_float(prev_h.get("macdPrev"), 0.0)
+            kept_macd_delta = to_float(prev_h.get("macdHistDelta"), round(kept_macd_hist - kept_macd_prev, 3))
             kept_macd_up = bool(prev_h.get("macdTurningUp", False))
             kept_bias20 = to_float(prev_h.get("bias20"), 0.0)
             kept_vol_ratio = to_float(prev_h.get("volRatio"), 1.0)
@@ -768,6 +785,7 @@ def main():
                 "kdDeathCross": bool(prev_h.get("kdDeathCross", False)),
                 "macdHist": kept_macd_hist,
                 "macdPrev": kept_macd_prev,
+                "macdHistDelta": kept_macd_delta,
                 "macdTurningUp": kept_macd_up,
                 "bias20": kept_bias20,
                 "volRatio": kept_vol_ratio,
