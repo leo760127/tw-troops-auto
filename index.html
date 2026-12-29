@@ -416,9 +416,7 @@
           <span style="font-size:13px; font-weight:700; color:#38bdf8;">💼 資金水位與已實現現金流（各裝置獨立本機儲存）</span>
           <button type="button" class="btn-slate" id="btn-edit-capital" style="padding:3px 8px; font-size:11px; color:#38bdf8;">✏️ 調整本金/現金水位</button>
         </div>
-        <div style="font-size:11px; color:var(--text-muted);" id="settle-summary-note">
-          汐止-CMA 可用 $23,747 · 12/08(-$6,090) 12/09(-$12,114) 待交割 -$18,204
-        </div>
+        <div style="font-size:11px; color:var(--text-muted); display:none;" id="settle-summary-note"></div>
       </div>
       <div class="cash-cards" style="grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));">
         <div class="mini-box">
@@ -942,7 +940,7 @@
             <input type="number" id="c-settle" required />
           </div>
           <div class="form-field" style="grid-column: span 2;">
-            <label>交割備註（例如：12/08 -6,090、12/09 -12,114）</label>
+            <label>交割備註（選填，無則留空）</label>
             <input type="text" id="c-settle-note" />
           </div>
         </div>
@@ -1194,8 +1192,8 @@
       const DEFAULT_CAPITAL = {
         initialCost2026: 3905000,
         cashAvailable: 23747,
-        pendingSettle: -18204,
-        settleNote: '汐止-CMA 可用 $23,747 · 12/08(-$6,090) 12/09(-$12,114)'
+        pendingSettle: 0,
+        settleNote: ''
       };
 
       const DEFAULT_DIVIDENDS = [
@@ -2462,7 +2460,17 @@
         document.getElementById('cap-initial').textContent = fmtMoney(capital.initialCost2026);
         document.getElementById('cap-cash').textContent = fmtMoney(cashVal);
         document.getElementById('cap-after-settle').textContent = '扣待交割後：' + fmtSigned(afterSettle);
-        document.getElementById('settle-summary-note').textContent = capital.settleNote || ('可用 ' + fmtMoney(cashVal) + ' · 待交割 ' + fmtSigned(settleVal));
+        const settleNoteEl = document.getElementById('settle-summary-note');
+        if (settleNoteEl) {
+          const noteTxt = String(capital.settleNote || '').trim();
+          if (noteTxt || settleVal !== 0) {
+            settleNoteEl.textContent = noteTxt || ('待交割 ' + fmtSigned(settleVal));
+            settleNoteEl.style.display = '';
+          } else {
+            settleNoteEl.textContent = '';
+            settleNoteEl.style.display = 'none';
+          }
+        }
 
         const elReal = document.getElementById('cap-realized');
         elReal.textContent = fmtSigned(ytdRealizedTotal);
@@ -3371,19 +3379,26 @@
 
         let liveHit = 0;
         const liveMissing = [];
+        const twTodayStr = new Date(Date.now() + 8 * 3600 * 1000).toISOString().split('T')[0];
         holdings.forEach(h => {
           const c = String(h.code || '').trim().toUpperCase();
-          if (livePriceMap[c]) {
+          const hasTodayCloudPrice = updatedFromFeed && h.priceDate && String(h.priceDate) >= twTodayStr && Number(h.currentPrice) > 0;
+          if (hasTodayCloudPrice) {
+            // 雲端 JSON 已有今日收盤價，不再讓可能落後的瀏覽器 OpenAPI 硬蓋
+            h.synced = true;
+            liveHit++;
+          } else if (livePriceMap[c] && !updatedFromFeed) {
+            // 僅在雲端 JSON 無法讀取時，才以瀏覽器直抓 OpenAPI 補齊
             h.currentPrice = livePriceMap[c];
             h.synced = true;
             liveHit++;
+          } else if (updatedFromFeed) {
+            // 以雲端 JSON 為單一準則：依 priceDate 是否為今日決定燈號
+            h.synced = Boolean(h.priceDate && String(h.priceDate) >= twTodayStr);
+            if (!h.synced) liveMissing.push(h.name);
           } else if (liveFetchedAny) {
-            // 公開行情有成功回應但查無此檔，才標記未更新（橘燈）
             h.synced = false;
             liveMissing.push(h.name);
-          } else {
-            // 公開行情暫無回應時，保留雲端或既有同步狀態燈號，不誤蓋成橘燈
-            if (updatedFromFeed) h.synced = true;
           }
         });
         const divSync = syncUpcomingDividendShares();
