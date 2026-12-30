@@ -377,8 +377,10 @@ def evaluate_holding_health(h, ind, pe):
     macd_weak = (not macd_up) and (macd_hist <= 0 or macd_delta < 0)
 
     is_low_zone = k <= 20
-    near_low_gc = is_low_zone and (not k_up) and ((d - k) <= 3.5) and (macd_up or macd_delta > 0)
-    low_gc = is_low_zone and k_up and (kd_golden or macd_up)
+    macd_recover = macd_up or (macd_delta > 0)
+    touch_bottom_hint = is_low_zone and (macd_delta > 0)
+    near_low_gc = is_low_zone and (not k_up) and ((d - k) <= 3.5) and macd_recover
+    low_gc = is_low_zone and kd_golden and k_up
 
     if asset != "high_div" and is_profit:
         red_bias = 8.0 if asset == "market_etf" else (10.0 if asset == "active_etf" else 12.0)
@@ -386,28 +388,28 @@ def evaluate_holding_health(h, ind, pe):
         if (k >= 85 and (kd_death or macd_weak or bias >= red_bias * 0.7)) or (bias >= red_bias and (kd_death or macd_weak)) or (k >= 80 and kd_death and macd_weak):
             return "red", "高檔賣點", red_act
 
-    blue_bias = -5.0 if asset == "high_div" else (-7.0 if asset == "market_etf" else (-8.0 if asset == "active_etf" else -10.0))
-    pe_ok = (asset != "stock") or (pe is None or pe > 0)
-    if (k <= 20 or bias <= blue_bias) and pe_ok and (macd_up or k <= 15):
-        act = "左側小額試單" if asset == "stock" else "越跌越買撿便宜"
-        return "blue", "超跌低買", act
-
     if low_gc:
-        act = "分批加碼領息" if asset == "high_div" else "20下金叉＋動能翻揚"
+        act = "分批加碼領息" if asset == "high_div" else "20下剛金叉確認"
         return "green", "低檔金叉", act
 
+    blue_bias = -5.0 if asset == "high_div" else (-7.0 if asset == "market_etf" else (-8.0 if asset == "active_etf" else -10.0))
+    pe_ok = (asset != "stock") or (pe is None or pe > 0)
+    if (is_low_zone or bias <= blue_bias) and pe_ok and macd_recover:
+        hint_prefix = "觸底觀察 · " if touch_bottom_hint else ""
+        act = hint_prefix + ("左側小額試單" if asset == "stock" else "越跌越買撿便宜")
+        return "blue", "超跌低買", act
+
     if k_up and k <= 60 and macd_up and (kd_golden or ind["volRatio"] >= 1.1):
-        act = "分批加碼領息" if asset == "high_div" else "金叉＋MACD翻揚可加碼"
+        act = "分批加碼領息" if asset == "high_div" else ("金叉＋MACD翻揚可加碼" if kd_golden else "動能續強偏多")
         return "green", "升溫買點", act
 
     if (not k_up) and (kd_death or bias < -1.5) and macd_weak:
-        act = "⚡ 準金叉觀察 · 不接刀" if near_low_gc else "先觀望不接刀"
+        prefix = "⚡ 準金叉觀察 · " if near_low_gc else ("觸底觀察 · " if touch_bottom_hint else "")
+        act = prefix + ("不接刀" if near_low_gc else "先觀望不接刀")
         return "gray", "弱勢整理", act
 
-    if near_low_gc:
-        act = "⚡ 準金叉觀察 · 續抱領息" if asset == "high_div" else "⚡ 準金叉觀察 · 等雙確認"
-    else:
-        act = "續抱領息" if asset == "high_div" else "觀察等雙確認"
+    y_prefix = "⚡ 準金叉觀察 · " if near_low_gc else ("觸底觀察 · " if touch_bottom_hint else "")
+    act = y_prefix + ("續抱領息" if asset == "high_div" else "觀察等雙確認")
     return "yellow", "價值打底", act
 
 
