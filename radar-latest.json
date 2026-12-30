@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30 15:43",
+  "updatedAt": "2026-12-30 22:25",
   "items": [
     {
       "code": "2801",
@@ -86,27 +86,6 @@
       "rank": 4
     },
     {
-      "code": "2468",
-      "name": "華經",
-      "source": "SCAN",
-      "sector": "TECH_OTHER",
-      "price": 65.0,
-      "score": 60,
-      "light": "green",
-      "lightLabel": "升溫買點",
-      "action": "中低檔雙確認可試單",
-      "pe": 45.07,
-      "yieldRate": 1.63,
-      "kVal": 22.3,
-      "dVal": 20.0,
-      "kdGoldenCross": true,
-      "macdTurningUp": true,
-      "bias20": -7.23,
-      "volRatio": 1.12,
-      "reason": "中低檔金叉＋MACD雙確認 + MACD柱狀向上翻揚 + K>D低檔偏多",
-      "rank": 5
-    },
-    {
       "code": "2892",
       "name": "第一金",
       "source": "SCAN",
@@ -125,7 +104,7 @@
       "bias20": -6.99,
       "volRatio": 0.9,
       "reason": "略高同業(PE 14.7) + 低PB(1.5) + MACD柱狀向上翻揚",
-      "rank": 6
+      "rank": 5
     }
   ]
 }
